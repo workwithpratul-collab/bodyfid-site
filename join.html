@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Find Your Plan &amp; Book a Free Demo | BODYFID Raipur</title>
+  <meta name="description" content="Answer a few quick questions about your goal and timing, then send them to BODYFID on WhatsApp. Book a free demo at our Raipur gym.">
+  <link rel="canonical" href="https://DOMAIN.example/join.html">
+  <meta name="theme-color" content="#18191B">
+
+  <!-- Motion guard: hides only the big headline until js/animations.js animates
+       it in. Removes itself after 3 s no matter what, so text never stays hidden. -->
+  <script>
+    (function (d) {
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      d.documentElement.classList.add("fx-pending");
+      setTimeout(function () { d.documentElement.classList.remove("fx-pending"); }, 3000);
+    })(document);
+  </script>
+
+  <!-- Social sharing (Open Graph + Twitter). share.jpg is 1200×630. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BODYFID Fitness Center">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:url" content="https://DOMAIN.example/join.html">
+  <meta property="og:title" content="Find Your Plan &amp; Book a Free Demo | BODYFID Raipur">
+  <meta property="og:description" content="Answer a few quick questions about your goal and timing, then send them to BODYFID on WhatsApp. Book a free demo at our Raipur gym.">
+  <meta property="og:image" content="https://DOMAIN.example/assets/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BODYFID Fitness Center logo over the training floor">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Find Your Plan &amp; Book a Free Demo | BODYFID Raipur">
+  <meta name="twitter:description" content="Answer a few quick questions about your goal and timing, then send them to BODYFID on WhatsApp. Book a free demo at our Raipur gym.">
+  <meta name="twitter:image" content="https://DOMAIN.example/assets/img/share.jpg">
+
+  <!-- Brand icons -->
+  <link rel="icon" href="assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/img/brand/icon-512.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png" sizes="180x180">
+
+  <!-- Fonts: Anton (headlines) + Inter 400/500 (everything else) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Anton (latin) is preloaded: the hero headline uses it. font-display: swap via &display=swap -->
+  <link rel="preload" href="https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&display=swap">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
+  <!-- Lenis base styles (smooth scroll, set up in js/animations.js) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
+
+  <!-- Site styles: order matters (tokens → base → components → sections) -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+</head>
+<body>
+
+<!-- SHARED:HEADER:START — identical on every page (only aria-current changes) -->
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- 1a. Scroll progress bar (Phase 2: ScrollTrigger "Scroll Progress") -->
+<div class="progress-bar" data-fx="scroll-progress" aria-hidden="true"></div>
+
+<!-- 1b. Header -->
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="index.html">
+      <img class="brand__logo" src="assets/img/brand/logo-wordmark.png" alt="BODYFID Fitness Center" width="2317" height="561">
+    </a>
+
+    <nav class="site-nav" aria-label="Main">
+      <ul class="site-nav__list" role="list">
+        <li><a class="site-nav__link" href="programs.html">Programs</a></li>
+        <li><a class="site-nav__link" href="trainers.html">Trainers</a></li>
+        <li><a class="site-nav__link" href="membership.html">Membership</a></li>
+        <li><a class="site-nav__link" href="about.html">About</a></li>
+        <li><a class="site-nav__link" href="join.html" aria-current="page">Join</a></li>
+      </ul>
+    </nav>
+
+    <a class="btn btn--primary btn--sm site-header__cta" href="join.html?extra=demo" data-fx="magnet">Book a free demo</a>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu" data-menu-toggle>
+      <span class="menu-toggle__lines" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<!-- 1c. Full-screen mobile menu (Phase 2: links stagger in) -->
+<div class="mobile-menu" id="mobile-menu" data-menu aria-label="Menu" role="dialog" aria-modal="true">
+  <ul class="mobile-menu__list" role="list" data-fx="stagger-menu">
+    <li><a class="mobile-menu__link" href="index.html">Home</a></li>
+    <li><a class="mobile-menu__link" href="programs.html">Programs</a></li>
+    <li><a class="mobile-menu__link" href="trainers.html">Trainers</a></li>
+    <li><a class="mobile-menu__link" href="membership.html">Membership</a></li>
+    <li><a class="mobile-menu__link" href="about.html">About</a></li>
+    <li><a class="mobile-menu__link" href="join.html" aria-current="page">Join</a></li>
+  </ul>
+  <div class="mobile-menu__footer">
+    <a class="btn btn--primary btn--block" href="join.html?extra=demo">Book a free demo</a>
+    <!-- Phone comes from js/config.js (PHONE). No number yet → "coming soon" state. -->
+    <a class="btn btn--ghost btn--block is-pending" data-link="phone" aria-disabled="true">
+      <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+      Call the gym
+    </a>
+    <div class="mobile-menu__meta">
+      <img class="emblem emblem--sm" src="assets/img/brand/emblem-192.png" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+      <p class="mobile-menu__hours">Morning <span data-config="hours-morning">6–11 AM</span> · Evening <span data-config="hours-evening">5–10 PM</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- 1d. Mobile sticky bottom bar (hidden on desktop) -->
+<div class="bottom-bar">
+  <a class="btn btn--primary" href="join.html">Join</a>
+  <!-- WhatsApp number comes from js/config.js (WHATSAPP_NUMBER) -->
+  <a class="btn btn--surface is-pending" data-link="whatsapp" aria-disabled="true">
+    <svg class="icon icon--sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+    WhatsApp
+  </a>
+</div>
+<!-- SHARED:HEADER:END -->
+
+<main id="main">
+
+  <section class="page-hero" aria-labelledby="page-title">
+    <div class="container">
+      <h1 class="h-display" id="page-title" data-fx="split-text">Find your plan</h1>
+      <p class="lede" data-fx-enter>Six quick steps: your goal, experience and timing. Then send your answers to us on WhatsApp.</p>
+    </div>
+  </section>
+  <section class="section join" aria-label="Find your plan form">
+    <div class="container join__grid">
+      <div class="join__form">
+        <!-- Without JavaScript the form can't build the WhatsApp message,
+             so the call / WhatsApp buttons beside it are the fallback. -->
+        <noscript><p class="note-box">This form needs JavaScript. Please call or message us instead.</p></noscript>
+
+      <form class="stepper" data-stepper novalidate aria-label="Find your plan">
+        <!-- Progress: bar + numbered dots (React Bits "Stepper" look). Shown by js/form.js -->
+        <div class="stepper__progress" data-stepper-progress hidden>
+          <ol class="stepper__dots" role="list">
+            <li class="stepper__dot" data-dot="0"><span class="stepper__dot-num" aria-hidden="true">1</span><span class="stepper__dot-label">Goal</span></li>
+            <li class="stepper__dot" data-dot="1"><span class="stepper__dot-num" aria-hidden="true">2</span><span class="stepper__dot-label">Experience</span></li>
+            <li class="stepper__dot" data-dot="2"><span class="stepper__dot-num" aria-hidden="true">3</span><span class="stepper__dot-label">Time</span></li>
+            <li class="stepper__dot" data-dot="3"><span class="stepper__dot-num" aria-hidden="true">4</span><span class="stepper__dot-label">Extras</span></li>
+            <li class="stepper__dot" data-dot="4"><span class="stepper__dot-num" aria-hidden="true">5</span><span class="stepper__dot-label">Details</span></li>
+            <li class="stepper__dot" data-dot="5"><span class="stepper__dot-num" aria-hidden="true">6</span><span class="stepper__dot-label">Review</span></li>
+          </ol>
+          <div class="stepper__bar" aria-hidden="true"><span class="stepper__fill" data-progress-fill></span></div>
+          <p class="sr-only" data-step-status aria-live="polite"></p>
+        </div>
+
+        <div class="stepper__panels">
+
+        <fieldset class="step-panel" data-step="goal" id="step-goal">
+          <legend class="step-panel__legend">
+            <span class="step-panel__count">Step 1 of 6</span>
+            <span class="step-panel__q" tabindex="-1">What’s your goal?</span>
+          </legend>
+          <div class="choice-grid">
+            <label class="choice">
+              <input class="choice__input" type="radio" name="goal" value="Lose weight" data-slug="weight-loss" required>
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Lose weight</span>
+                <span class="choice__hint">Burn fat, feel lighter</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input class="choice__input" type="radio" name="goal" value="Build muscle" data-slug="build-muscle">
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Build muscle</span>
+                <span class="choice__hint">Add size and shape</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input class="choice__input" type="radio" name="goal" value="Get stronger" data-slug="strength">
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Get stronger</span>
+                <span class="choice__hint">Lift heavier, safely</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input class="choice__input" type="radio" name="goal" value="Get fit overall" data-slug="fitness">
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Get fit overall</span>
+                <span class="choice__hint">More energy and stamina</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input class="choice__input" type="radio" name="goal" value="Personal training" data-slug="personal-training">
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Personal training</span>
+                <span class="choice__hint">A coach one to one</span>
+              </span>
+            </label>
+          </div>
+          <p class="field-error" id="err-goal" data-error-for="goal" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="step-panel" data-step="experience" id="step-experience">
+          <legend class="step-panel__legend">
+            <span class="step-panel__count">Step 2 of 6</span>
+            <span class="step-panel__q" tabindex="-1">Your training so far</span>
+          </legend>
+          <p class="step-panel__help">Beginners are welcome. This just helps a coach plan your first sessions.</p>
+          <div class="choice-grid choice-grid--3">
+            <label class="choice">
+              <input class="choice__input" type="radio" name="experience" value="Complete beginner" required>
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Complete beginner</span>
+                <span class="choice__hint">Never trained, or not in years</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input class="choice__input" type="radio" name="experience" value="Trained before">
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Trained before</span>
+                <span class="choice__hint">I know the basics and want to restart</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input class="choice__input" type="radio" name="experience" value="Train regularly">
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Train regularly</span>
+                <span class="choice__hint">I’m in the gym most weeks</span>
+              </span>
+            </label>
+          </div>
+          <p class="field-error" id="err-experience" data-error-for="experience" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="step-panel" data-step="time" id="step-time">
+          <legend class="step-panel__legend">
+            <span class="step-panel__count">Step 3 of 6</span>
+            <span class="step-panel__q" tabindex="-1">When will you train?</span>
+          </legend>
+          <div class="segmented">
+            <label class="choice">
+              <input class="choice__input" type="radio" name="time" value="Morning (6–11 AM)" required>
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Morning</span>
+                <span class="choice__hint"><span data-config="hours-morning">6–11 AM</span></span>
+              </span>
+            </label>
+            <label class="choice">
+              <input class="choice__input" type="radio" name="time" value="Evening (5–10 PM)">
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Evening</span>
+                <span class="choice__hint"><span data-config="hours-evening">5–10 PM</span></span>
+              </span>
+            </label>
+          </div>
+          <p class="field-error" id="err-time" data-error-for="time" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="step-panel" data-step="extras" id="step-extras">
+          <legend class="step-panel__legend">
+            <span class="step-panel__count">Step 4 of 6</span>
+            <span class="step-panel__q" tabindex="-1">Anything extra?</span>
+          </legend>
+          <p class="step-panel__help">Optional. Pick as many as you like, or skip this step.</p>
+          <div class="choice-grid choice-grid--check">
+            <label class="choice">
+              <input class="choice__input" type="checkbox" name="extras" value="Diet plan">
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Diet plan</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input class="choice__input" type="checkbox" name="extras" value="Free demo session" data-slug="demo">
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Free demo session</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input class="choice__input" type="checkbox" name="extras" value="Steam bath">
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Steam bath</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input class="choice__input" type="checkbox" name="extras" value="Not sure yet" data-exclusive>
+              <span class="choice__box">
+                <span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="choice__title">Not sure yet</span>
+              </span>
+            </label>
+          </div>
+          <p class="field-error" id="err-extras" data-error-for="extras" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="step-panel" data-step="details" id="step-details">
+          <legend class="step-panel__legend">
+            <span class="step-panel__count">Step 5 of 6</span>
+            <span class="step-panel__q" tabindex="-1">How do we reach you?</span>
+          </legend>
+          <div class="fields">
+            <div class="field">
+              <label class="field__label" for="f-name">Your name</label>
+              <input class="field__input" id="f-name" name="name" type="text" autocomplete="name" autocapitalize="words" required aria-describedby="err-name">
+              <p class="field-error" id="err-name" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-phone">Phone number</label>
+              <div class="field__prefix-wrap">
+                <span class="field__prefix" aria-hidden="true">+91</span>
+                <input class="field__input field__input--prefixed" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" required aria-describedby="hint-phone err-phone">
+              </div>
+              <p class="field__hint" id="hint-phone">10-digit mobile number.</p>
+              <p class="field-error" id="err-phone" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-note">Anything else? <span class="field__optional">(optional)</span></label>
+              <textarea class="field__input field__input--area" id="f-note" name="note" rows="3" placeholder="Injuries, questions, the days you can come in…"></textarea>
+            </div>
+          </div>
+          <p class="field-error" id="err-details" data-error-for="details" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="step-panel" data-step="review" id="step-review">
+          <legend class="step-panel__legend">
+            <span class="step-panel__count">Step 6 of 6</span>
+            <span class="step-panel__q" tabindex="-1">Check your answers</span>
+          </legend>
+          <dl class="review" data-review></dl>
+          <div class="send-box">
+            <a class="btn btn--primary btn--block send-box__btn" data-send hidden target="_blank" rel="noopener"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg> Send on WhatsApp</a>
+            <div class="send-box__soon" data-send-soon hidden>
+              <p class="send-box__title">WhatsApp number coming soon</p>
+              <p>Until then, call us or walk in during gym hours and mention your answers. We’ll set you up.</p>
+              <a class="btn btn--primary btn--block is-pending" data-link="phone" aria-disabled="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> Call the gym</a>
+            </div>
+            <p class="send-box__note">Nothing is saved on this website. Your answers only leave this page when you send them on WhatsApp.</p>
+          </div>
+          <p class="field-error" id="err-review" data-error-for="review" aria-live="polite"></p>
+        </fieldset>
+        </div>
+
+        <div class="stepper__nav" data-stepper-nav hidden>
+          <button class="btn btn--ghost stepper__back" type="button" data-back>Back</button>
+          <button class="btn btn--primary stepper__next" type="submit" data-next>Next <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      </div>
+
+      <aside class="join__aside" aria-labelledby="join-aside-title">
+        <h2 class="detail-label" id="join-aside-title">Rather talk to someone?</h2>
+        <p>Call or message us and we’ll help you pick a plan and book your free demo.</p>
+        <div class="join__aside-actions">
+          <a class="btn btn--surface btn--block is-pending" data-link="whatsapp" aria-disabled="true" data-wa-text="Hi BODYFID, I'd like to know more about joining."><svg class="icon icon--sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg> Message on WhatsApp</a>
+          <a class="btn btn--ghost btn--block is-pending" data-link="phone" aria-disabled="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> Call the gym</a>
+        </div>
+        <h2 class="detail-label">Gym timings</h2>
+        <dl class="hours">
+            <div><dt>Morning</dt><dd data-config="hours-morning">6–11 AM</dd></div>
+            <div><dt>Evening</dt><dd data-config="hours-evening">5–10 PM</dd></div>
+          </dl>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<!-- SHARED:FOOTER:START — identical on every page -->
+<!-- ================================================================
+     14. FOOTER
+     ================================================================ -->
+<footer class="site-footer">
+  <!-- Background layer: the giant low-contrast BODYFID sits BEHIND the columns.
+       Its top edge lines up with the centre of the emblem seal. Decorative. -->
+  <div class="site-footer__bg" aria-hidden="true">
+    <p class="site-footer__wordmark">BODYFID</p>
+  </div>
+  <div class="site-footer__seal">
+    <img class="emblem emblem--seal" src="assets/img/brand/emblem-192.png" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+  </div>
+
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <a class="brand" href="index.html">
+        <img class="brand__logo" src="assets/img/brand/logo-wordmark.png" alt="BODYFID Fitness Center" width="2317" height="561" loading="lazy">
+      </a>
+      <p>BODYFID Fitness Center. Strength, fat loss and coaching in Raipur since 2021.</p>
+      <ul class="socials" role="list">
+        <!-- All three links come from js/config.js -->
+        <li><a href="https://www.instagram.com/bodyfid_fitness__center/" aria-label="BODYFID on Instagram" data-link="instagram" target="_blank" rel="noopener">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a></li>
+        <li><a class="is-pending" aria-label="Message BODYFID on WhatsApp" data-link="whatsapp" aria-disabled="true">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+        </a></li>
+        <li><a class="is-pending" aria-label="Call BODYFID" data-link="phone" aria-disabled="true">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+        </a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-title">Timings</h2>
+      <dl class="hours">
+        <div><dt>Morning</dt><dd data-config="hours-morning">6–11 AM</dd></div>
+        <div><dt>Evening</dt><dd data-config="hours-evening">5–10 PM</dd></div>
+      </dl>
+    </div>
+
+    <nav aria-label="Footer">
+      <h2 class="footer-title">Explore</h2>
+      <ul class="footer-list" role="list">
+        <li><a href="programs.html">Programs</a></li>
+        <li><a href="trainers.html">Trainers</a></li>
+        <li><a href="membership.html">Membership</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="join.html">Join</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="footer-title">Visit</h2>
+      <!-- Address + map come from js/config.js (ADDRESS, MAP_EMBED) -->
+      <address class="footer-address" data-config="address">Anurag Tower, <span class="is-placeholder">[area]</span>, Raipur, Chhattisgarh</address>
+      <div class="media-ph footer-map" data-config="map" role="img" aria-label="Map coming soon">
+        <span class="media-ph__label">Google Map goes here</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container site-footer__bottom">
+    <p>© <span data-year>2026</span> BODYFID Fitness Center, Raipur</p>
+    <p>Train hard. Stay kind.</p>
+  </div>
+
+</footer>
+
+<!-- Detail panel used by program and coach cards (filled by js/main.js) -->
+<dialog class="panel" id="detail-panel" aria-labelledby="detail-panel-title">
+  <div class="panel__inner">
+    <button class="panel__close" type="button" aria-label="Close" data-panel-close>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="panel__content" data-panel-content></div>
+  </div>
+</dialog>
+<!-- SHARED:FOOTER:END -->
+
+<!-- Libraries (Phase 2 effects use these). defer = run after the HTML is parsed, in order. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<!-- Site scripts -->
+<script defer src="js/config.js"></script>
+<script defer src="js/reels.js"></script>
+<script defer src="js/animations.js"></script>
+<script defer src="js/main.js"></script>
+<script defer src="js/form.js"></script>
+
+</body>
+</html>

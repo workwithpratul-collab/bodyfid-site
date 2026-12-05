@@ -1,0 +1,688 @@
+/* ==========================================================================
+   components.css — reusable pieces used on every page
+   Buttons · header · progress bar · mobile menu · bottom bar ·
+   cards · media placeholders · video slots · detail panel · icons
+   ========================================================================== */
+
+/* ---- Icons --------------------------------------------------------------- */
+.icon { width: 24px; height: 24px; flex: none; }
+.icon--sm { width: 20px; height: 20px; }
+
+/* ---- Buttons ------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--fs-base);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out);
+}
+.btn:hover  { transform: translateY(-1px); }
+.btn:active { transform: scale(0.98); }
+.btn--sm { min-height: 44px; padding: 0 var(--space-4); font-size: var(--fs-sm); }
+.btn--block { width: 100%; }
+
+.btn--primary { background: var(--red-button); color: var(--white); }
+/* Hover darkens (white on the brighter --red would drop below 4.5:1) */
+.btn--primary:hover { background: color-mix(in srgb, var(--red-button) 85%, #000); }
+
+.btn--ghost { border-color: var(--line-strong); color: var(--white); }
+.btn--ghost:hover { background: var(--surface); border-color: var(--surface); }
+
+.btn--surface { background: var(--surface); color: var(--white); }
+.btn--surface:hover { background: var(--surface-hover); }
+
+/* Inline text link (small red text is allowed in --red-light) */
+.link {
+  color: var(--red-light);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-thickness var(--dur-fast) var(--ease-out);
+}
+.link:hover { text-decoration-thickness: 2px; }
+
+/* ---- Scroll progress bar (top of the screen) ----------------------------- */
+.progress-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: var(--z-progress);
+  background: var(--red);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0));
+  pointer-events: none;
+}
+
+/* ---- Header -------------------------------------------------------------- */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-header);
+  height: var(--header-h);
+  transition: background-color var(--dur-ui) var(--ease-out),
+              transform var(--dur-ui) var(--ease-out);
+}
+/* Hidden while scrolling down (js/main.js adds .is-hidden). Slides up by its
+   own height; reduced motion: the base.css kill switch makes it instant. */
+.site-header.is-hidden { transform: translateY(-100%); }
+/* Once the page scrolls, the header gets a solid-ish background */
+.site-header.is-scrolled {
+  background: var(--graphite-88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--line);
+}
+.site-header__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+/* Logo: brand wordmark PNG (red dumbbells). 32px tall on phones, 40px on desktop. */
+.brand { display: inline-flex; align-items: center; min-height: 44px; }
+.brand__logo { display: block; height: 32px; width: auto; }
+@media (min-width: 1024px) { .site-header .brand__logo { height: 40px; } }
+
+/* Desktop nav (hidden on phones) */
+.site-nav { display: none; }
+.site-nav__list { display: flex; gap: var(--space-8); }
+.site-nav__link {
+  position: relative;
+  display: inline-flex; align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  color: var(--gray);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.site-nav__link:hover,
+.site-nav__link[aria-current="page"] { color: var(--white); }
+/* small underline on the current page */
+.site-nav__link::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 8px;
+  height: 2px; background: var(--red);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+.site-nav__link:hover::after,
+.site-nav__link[aria-current="page"]::after { transform: scaleX(1); }
+
+.site-header__cta { display: none; }
+
+/* Menu button (phones) — two lines that turn into an X */
+.menu-toggle {
+  width: 48px; height: 48px;
+  display: grid; place-items: center;
+  border-radius: var(--radius-full);
+  margin-right: calc(var(--space-3) * -1);
+}
+.menu-toggle__lines { position: relative; width: 24px; height: 12px; }
+.menu-toggle__lines::before,
+.menu-toggle__lines::after {
+  content: "";
+  position: absolute; left: 0; width: 100%; height: 2px;
+  background: var(--white); border-radius: 2px;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+.menu-toggle__lines::before { top: 0; }
+.menu-toggle__lines::after  { bottom: 0; }
+.menu-toggle[aria-expanded="true"] .menu-toggle__lines::before { transform: translateY(5px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-toggle__lines::after  { transform: translateY(-5px) rotate(-45deg); }
+
+@media (min-width: 1024px) {
+  .site-nav { display: block; }
+  .site-header__cta { display: inline-flex; }
+  .menu-toggle { display: none; }
+}
+
+/* ---- Mobile full-screen menu --------------------------------------------- */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--header-h) + var(--space-8)) var(--gutter) calc(var(--space-8) + env(safe-area-inset-bottom));
+  background: var(--graphite-96);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  overflow-y: auto;
+  /* closed state */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-ui) var(--ease-out), visibility 0s linear var(--dur-ui);
+}
+.mobile-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-ui) var(--ease-out), visibility 0s;
+}
+/* keep the header (logo + close button) above the open menu */
+.menu-open .site-header { z-index: calc(var(--z-menu) + 1); background: transparent; box-shadow: none; backdrop-filter: none; }
+
+.mobile-menu__list { display: grid; gap: var(--space-2); }
+.mobile-menu__link {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--fs-section);   /* 36px+ */
+  line-height: 1.1;
+  text-transform: uppercase;
+  padding-block: var(--space-1);
+}
+.mobile-menu__link[aria-current="page"] { color: var(--red); }
+.mobile-menu__footer {
+  margin-top: auto;
+  padding-top: var(--space-10);
+  display: grid;
+  gap: var(--space-3);
+}
+.mobile-menu__hours { color: var(--gray); font-size: var(--fs-sm); }
+@media (min-width: 1024px) { .mobile-menu { display: none; } }
+
+/* ---- Mobile sticky bottom bar -------------------------------------------- */
+.bottom-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--z-bottom-bar);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: var(--graphite-88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 -1px 0 var(--line);
+}
+.bottom-bar .btn { min-height: 48px; }
+@media (min-width: 1024px) { .bottom-bar { display: none; } }
+
+/* ---- Media placeholder (image not supplied yet) -------------------------- */
+.media-ph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--ratio, 4 / 3);
+  padding: var(--space-4);          /* keeps the label clear of the border */
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--graphite);
+  color: var(--gray);
+  overflow: hidden;
+}
+.media-ph__label {
+  max-width: 80%;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---- Video slot ----------------------------------------------------------
+   Markup: <div class="video-slot" data-video-src="..."> placeholder label </div>
+   js/main.js injects a <video>; when it can play, .is-ready hides the label. */
+.video-slot {
+  position: relative;
+  overflow: hidden;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--graphite);
+}
+.video-slot__label {
+  position: absolute; inset: 0;
+  display: grid; place-content: center; gap: var(--space-2);
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--gray);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.video-slot__label code { font-family: inherit; text-transform: none; letter-spacing: 0; opacity: 0.8; }
+.video-slot video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dur-reveal) var(--ease-out);
+}
+.video-slot.is-ready { border-style: solid; border-color: transparent; }
+.video-slot.is-ready video { opacity: 1; }
+.video-slot.is-ready .video-slot__label { visibility: hidden; }
+
+/* Tap-to-play button over a video slot */
+.play-btn {
+  position: absolute; inset: 0; z-index: 2;
+  display: grid; place-items: end start;
+  padding: var(--space-4);
+  border-radius: inherit;
+}
+.play-btn__icon {
+  width: 56px; height: 56px;
+  display: grid; place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--white);
+  color: var(--graphite);
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+.play-btn:hover .play-btn__icon { transform: scale(1.06); }
+.video-slot.is-playing .play-btn { display: none; }
+.video-slot.is-missing .play-btn { cursor: not-allowed; }
+.video-slot.is-missing .play-btn__icon { background: var(--surface); color: var(--gray); }
+
+/* ---- Card (generic tappable card) ---------------------------------------- */
+.card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border-radius: calc(var(--radius-md) + var(--space-3)); /* nested radius: inner 8 + gap 12 */
+  background: var(--surface);
+  color: var(--white);
+  text-align: left;
+  transition: transform var(--dur-ui) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.card .media-ph { border-color: var(--line); }
+.card__body { display: grid; gap: var(--space-2); padding: 0 var(--space-2) var(--space-2); }
+.card__text { color: var(--gray); font-size: var(--fs-base); }
+.card__more {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm); font-weight: 500;
+  color: var(--white);          /* never red text on surface */
+}
+button.card:hover { transform: translateY(-2px); background: var(--surface-hover); }
+button.card:hover .card__more .icon { transform: translateX(3px); }
+.card__more .icon { transition: transform var(--dur-ui) var(--ease-out); }
+
+/* ---- Detail panel (native <dialog>) --------------------------------------
+   Phones: bottom sheet. Desktop: centred panel. */
+.panel {
+  width: 100%;
+  max-width: 100%;
+  max-height: 88svh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface);
+  color: var(--white);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.panel::backdrop { background: rgba(24, 25, 27, 0.72); }
+.panel[open] { animation: panel-in var(--dur-ui) var(--ease-out); }
+@keyframes panel-in { from { transform: translateY(24px); opacity: 0; } }
+
+.panel__inner {
+  position: relative;
+  max-height: 88svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6) var(--gutter) calc(var(--space-8) + env(safe-area-inset-bottom));
+}
+/* The cloned <template> content lands here: media, title, text, list, actions */
+.panel__content { display: grid; gap: var(--space-4); }
+.panel__content > h2 { margin-top: var(--space-2); }
+.panel__actions { margin-top: var(--space-4); }
+.panel__close {
+  position: absolute; top: var(--space-3); right: var(--space-3); z-index: 2;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--graphite);
+  color: var(--white);
+}
+.panel__close:hover { background: var(--red-button); }
+.panel h2 { font-size: var(--fs-section); line-height: 0.95; padding-right: var(--space-12); }
+.panel p, .panel li { color: var(--gray); }
+.panel ul { display: grid; gap: var(--space-2); padding-left: var(--space-6); }
+.panel li::marker { color: var(--white); }
+.panel .media-ph { --ratio: 16 / 9; border-color: var(--line); }
+.panel__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+@media (min-width: 768px) {
+  .panel {
+    max-width: 640px;
+    margin: auto;
+    border-radius: var(--radius-lg);
+  }
+  .panel__inner { padding: var(--space-10); }
+}
+
+/* ==========================================================================
+   PHASE 2 — EFFECT STYLES (driven by js/animations.js)
+   Every rule below only applies once JS has added its class (or the inline
+   head guard has). With JS off or reduced motion, the Phase 1 layout and
+   content stay exactly as they were.
+   ========================================================================== */
+
+/* ---- Motion guard ---------------------------------------------------------
+   The inline script in <head> adds .fx-pending (only when motion is allowed)
+   and removes it after 3 s at the latest. animations.js removes it as soon
+   as the headline letters are in their start position. */
+.fx-pending [data-fx="split-text"],
+.fx-pending [data-fx-logo],
+.fx-pending [data-fx-enter] { opacity: 0; }
+
+/* ---- Split text: each word is a mask the letters rise out of ------------- */
+[data-fx="split-text"] .word { display: inline-block; }
+.word.is-split { clip-path: inset(-0.3em -0.2em -0.12em -0.2em); }
+.char { display: inline-block; }
+
+/* ---- Scroll velocity marquee: GSAP replaces the CSS loop ----------------- */
+.marquee.is-js .marquee__track { animation: none; }
+
+/* ---- Count up: odometer digits ------------------------------------------- */
+.stat-num.is-odometer { display: inline-flex; }
+.odo {
+  display: inline-block;
+  height: 1.1em;                /* one digit visible, the column scrolls */
+  line-height: 1.1;
+  overflow: hidden;
+}
+.odo__col  { display: block; }
+.odo__cell { display: block; height: 1.1em; text-align: center; }
+
+/* ---- Magic bento: glow + border light that follow the pointer -----------
+   --glow-x / --glow-y / --glow-o are written by JS once per frame. */
+.bento--facilities.is-glow .bento__tile::before,
+.bento--facilities.is-glow .bento__tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glow-o, 0);
+  transition: opacity 400ms var(--ease-out);
+}
+/* soft light over the tile */
+.bento--facilities.is-glow .bento__tile::before {
+  background: radial-gradient(360px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+              rgba(246, 245, 242, 0.08), transparent 70%);
+}
+/* 1px border light: the gradient is masked down to the border ring only */
+.bento--facilities.is-glow .bento__tile::after {
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+              rgba(224, 106, 113, 0.8), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+}
+
+/* ---- Morph dialog: GSAP draws the entrance, CSS only fades the backdrop -- */
+.panel.has-morph[open] { animation: none; }
+.panel.has-morph::backdrop { transition: opacity 400ms var(--ease-out); }
+.panel.is-backdrop-hidden::backdrop { opacity: 0; }
+
+/* ---- Tilt (coach cards, mouse only): GSAP owns transform ----------------- */
+.card.is-tilt {
+  transition: background-color var(--dur-fast) var(--ease-out);
+  will-change: transform;
+}
+
+/* ---- Infinite slider (reel strip) ---------------------------------------- */
+.reel.is-looping .reel__track {
+  display: flex;
+  gap: var(--space-3);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  scroll-snap-type: none;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.reel.is-looping .reel__item {
+  flex: 0 0 auto;
+  width: min(64vw, 280px);
+  will-change: transform;
+}
+.reel.is-looping .reel__edge { z-index: 2; width: var(--space-12); }
+
+@media (min-width: 1024px) {
+  .reel.is-looping .reel__track { gap: var(--space-4); }
+  .reel.is-looping .reel__item  { width: 280px; }
+
+  /* Progressive blur: fade + two blur layers, strongest at the very edge.
+     Desktop only: backdrop blur over moving video is too heavy for phones. */
+  .reel.is-looping .reel__edge {
+    display: block;
+    width: 160px;
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  .reel.is-looping .reel__edge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .reel.is-looping .reel__edge--left {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 100%);
+            mask-image: linear-gradient(to right, #000 0%, transparent 100%);
+  }
+  .reel.is-looping .reel__edge--left::before {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 55%);
+            mask-image: linear-gradient(to right, #000 0%, transparent 55%);
+  }
+  .reel.is-looping .reel__edge--right {
+    -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 100%);
+            mask-image: linear-gradient(to left, #000 0%, transparent 100%);
+  }
+  .reel.is-looping .reel__edge--right::before {
+    -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 55%);
+            mask-image: linear-gradient(to left, #000 0%, transparent 55%);
+  }
+}
+
+/* ==========================================================================
+   PHASE 3 — BRAND, CONFIG STATES, IMAGE SLOTS, FREE DEMO POPUP
+   ========================================================================== */
+
+/* ---- Circular emblem (the JPEG has dark corners, so always clip to a circle) */
+.emblem { display: block; border-radius: 50%; flex: none; }
+.emblem--sm     { width: 40px;  height: 40px; }
+.emblem--avatar { width: 48px;  height: 48px; box-shadow: 0 0 0 1px var(--line-strong); }
+.emblem--seal   { width: clamp(72px, 12vw, 128px); height: auto; aspect-ratio: 1; }
+
+.ig-row { display: inline-flex; align-items: center; gap: var(--space-3); }
+
+.mobile-menu__meta { display: flex; align-items: center; gap: var(--space-3); }
+.mobile-menu__meta .mobile-menu__hours { margin: 0; }
+
+/* ---- Links whose value is not in js/config.js yet ------------------------
+   No href, so it is not a link at all; dimmed with a small "soon" tag. */
+[data-link].is-pending { opacity: 0.55; cursor: not-allowed; }
+[data-link].is-pending:active { transform: none; }
+.soon-tag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+/* Round icon buttons have no room inline: tag sits under the circle */
+.socials a { position: relative; }
+.socials .soon-tag {
+  position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+  margin: 0; padding: 0 4px; background: var(--graphite); font-size: 9px;
+}
+
+/* ---- Image slots: <img> fades in only once the file has really loaded ---- */
+.media-ph__img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+}
+.media-ph.has-img { border-style: solid; border-color: transparent; }
+.media-ph.has-img .media-ph__img { opacity: 1; }
+.media-ph.has-img .media-ph__label { visibility: hidden; }
+
+/* ---- Map embed (when MAP_EMBED is set) ---------------------------------- */
+.media-ph.has-map { padding: 0; border-style: solid; }
+.media-ph.has-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* ==========================================================================
+   FEEDBACK ROUND 1 — REEL CARDS, REEL PANEL, CENTRED DEMO POPUP
+   ========================================================================== */
+
+/* ---- Instagram reel card (our design; Instagram loads only on tap) -------
+   9:16 surface card: emblem top-left, large red play button, label at the foot.
+   Red = the play disc only (small), text stays white/gray on --surface. */
+.reel-card {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: space-between;
+  width: 100%; height: 100%;
+  aspect-ratio: 9 / 16;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, rgba(246, 245, 242, 0.04), transparent 45%),
+    var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--white);
+  overflow: hidden;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.reel-card__emblem { width: 36px; height: 36px; box-shadow: 0 0 0 1px var(--line-strong); }
+.reel-card__play {
+  position: absolute; left: 50%; top: 50%;
+  width: 72px; height: 72px; margin: -36px 0 0 -36px;
+  display: grid; place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--red-button);
+  color: var(--white);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transition: transform 300ms var(--ease-out);
+}
+.reel-card__play svg { width: 28px; height: 28px; margin-left: 3px; }
+.reel-card__foot { display: grid; gap: var(--space-1); }
+.reel-card__label {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.reel-card__meta { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-xs); color: var(--gray); }
+.reel-card:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) {
+  .reel-card:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 16px 40px rgba(0, 0, 0, 0.35);
+  }
+  .reel-card:hover .reel-card__play { transform: scale(1.06); }
+}
+/* Featured member story: bigger play button + label */
+.reel-card--featured { padding: var(--space-6); }
+.reel-card--featured .reel-card__emblem { width: 48px; height: 48px; }
+.reel-card--featured .reel-card__play { width: 96px; height: 96px; margin: -48px 0 0 -48px; }
+.reel-card--featured .reel-card__play svg { width: 36px; height: 36px; }
+.reel-card--featured .reel-card__label { font-size: var(--fs-3xl); }
+
+/* ---- Reel inside the detail panel (iframe created only on tap) ---------- */
+.reel-embed {
+  width: min(100%, 400px);
+  height: min(70svh, 700px);
+  margin-inline: auto;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--graphite);
+}
+.reel-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* ---- Free demo popup: centred <dialog> with a soft dim -------------------
+   Not touching the screen edges on phones; max 440px. Open: dim fades in,
+   card scales 0.96 → 1 + fades (300ms, DESIGN.md ease). Close is quicker.
+   Reduced motion: opacity only. */
+.demo-pop {
+  width: calc(100% - 2 * var(--space-5));
+  max-width: 440px;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--white);
+  overflow: visible;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+.demo-pop::backdrop {
+  background: rgba(24, 25, 27, 0.6);        /* graphite 60% */
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+.demo-pop.is-visible { opacity: 1; transform: none; }
+.demo-pop.is-visible::backdrop { opacity: 1; }
+.demo-pop.is-closing { transition-duration: 200ms; }
+.demo-pop.is-closing::backdrop { transition-duration: 200ms; }
+.demo-pop__box {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+@media (min-width: 480px) { .demo-pop__box { padding: var(--space-10) var(--space-8) var(--space-8); } }
+.demo-pop__emblem { width: 48px; height: 48px; box-shadow: 0 0 0 1px var(--line-strong); }
+.demo-pop__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: 400;
+  line-height: 1.02;
+  text-transform: uppercase;
+  color: var(--white);               /* no red text on --surface */
+  padding-right: var(--space-8);
+}
+.demo-pop__text { color: var(--gray); }
+.demo-pop .btn { margin-top: var(--space-2); }
+.demo-pop__close {
+  position: absolute; top: var(--space-3); right: var(--space-3);
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: var(--radius-full);
+  color: var(--gray);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.demo-pop__close:hover { color: var(--white); background: var(--surface-hover); }
+@media (prefers-reduced-motion: reduce) {
+  .demo-pop, .demo-pop.is-visible { transform: none; transition: opacity 200ms linear !important; }
+  .demo-pop::backdrop { transition: opacity 200ms linear !important; }
+}

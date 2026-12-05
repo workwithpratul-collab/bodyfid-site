@@ -1,0 +1,6 @@
+# BODYFID Fitness Center
+# LAUNCH: replace https://DOMAIN.example with the real domain
+User-agent: *
+Allow: /
+
+Sitemap: https://DOMAIN.example/sitemap.xml

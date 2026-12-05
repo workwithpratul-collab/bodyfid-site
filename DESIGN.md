@@ -1,0 +1,380 @@
+---
+version: 1.0
+name: BODYFID-design-system
+description: |
+  Premium sportswear-campaign system for BODYFID Fitness Center, Raipur (since 2021).
+  Dark graphite canvas, towering uppercase Anton headlines, calm Inter body text,
+  and one disciplined red accent. Campaign energy (Nike Training, Gymshark, Equinox,
+  Barry's) without intimidation: generous space, plain friendly copy, beginners and
+  women addressed directly. Structure borrowed from the Nike analysis in
+  awesome-design-md (photo-first, restrained chrome, pill CTAs); every colour and
+  font below is BODYFID's own.
+
+colors:
+  graphite: "#18191B"     # main background
+  surface: "#37393D"      # cards, panels, placeholders
+  white: "#F6F5F2"        # headings, body text
+  gray: "#B8B8B5"         # secondary text, icons
+  red: "#C9474F"          # accent, BIG text only (>= 24px)
+  red-light: "#E06A71"    # small red text, links on graphite
+  red-button: "#B53F47"   # primary button background
+  line: "rgba(246,245,242,0.12)"   # hairline borders (white at 12%)
+  surface-hover: "#424448"         # hover tone for surface cards/buttons only
+  red-button-hover: "red-button mixed 15% toward black"  # primary hover (keeps white text >= 4.5:1)
+
+typography:
+  display:   { fontFamily: Anton, fontSize: "48px -> 120px", lineHeight: 0.92, textTransform: uppercase, letterSpacing: "0.005em" }
+  section:   { fontFamily: Anton, fontSize: "36px -> 72px",  lineHeight: 0.95, textTransform: uppercase }
+  card-title:{ fontFamily: Anton, fontSize: "24px -> 30px",  lineHeight: 1,    textTransform: uppercase }
+  stat:      { fontFamily: Anton, fontSize: "60px -> 96px",  lineHeight: 0.9 }
+  body:      { fontFamily: Inter, fontWeight: 400, fontSize: "16px -> 18px", lineHeight: 1.55 }
+  body-sm:   { fontFamily: Inter, fontWeight: 400, fontSize: 14px, lineHeight: 1.45 }
+  label:     { fontFamily: Inter, fontWeight: 500, fontSize: 14px, lineHeight: 1.4 }
+  button:    { fontFamily: Inter, fontWeight: 500, fontSize: 16px, lineHeight: 1 }
+
+rounded:
+  sm: 4px      # small chips, progress bar
+  md: 8px      # media, cards
+  lg: 16px     # panels / dialogs
+  full: 9999px # every button
+
+spacing: # 4px base, only these values
+  1: 4px
+  2: 8px
+  3: 12px
+  4: 16px
+  6: 24px
+  8: 32px
+  10: 40px
+  12: 48px
+  16: 64px
+  20: 80px
+  24: 96px
+  32: 128px
+---
+
+# BODYFID Design System
+
+Source of truth for every phase. Tokens live in `css/tokens.css`; if this file and the
+CSS disagree, fix the CSS.
+
+## 1. Overview
+
+**Feel:** a sportswear campaign shot at night. The graphite canvas recedes, the video and
+photography carry the energy, Anton headlines hit like a poster, and Inter keeps everything
+else calm and readable. Red is a signal, not a theme.
+
+**Who it is for:** people in Raipur who want to start or restart training, many of them
+beginners and women. The design must say "you belong here" as loudly as "train hard".
+That means: lots of space, short friendly sentences under every bold headline, no aggressive
+imagery (no screaming faces, no gore of veins), a clear "first visit" path.
+
+**Mode:** Persuade. One primary action everywhere: **Find your plan** (join.html).
+Secondary: call / WhatsApp, book a free demo (never say how many days).
+
+## 2. Colour
+
+| Token | Hex | Use | Never |
+|---|---|---|---|
+| `--graphite` | #18191B | Page background, header when scrolled, mobile menu | — |
+| `--surface` | #37393D | Cards, panels, placeholder boxes, secondary buttons | Red text on it |
+| `--white` | #F6F5F2 | Headlines, body text, primary button text | Pure #FFF |
+| `--gray` | #B8B8B5 | Secondary text, captions, icons, meta | Main headlines |
+| `--red` | #C9474F | ONE highlighted word in a big headline, progress bar, stat accents ≥ 24px | Text under 24px (contrast 3.6:1) |
+| `--red-light` | #E06A71 | Small red text and inline links on graphite (5.4:1) | On surface cards |
+| `--red-button` | #B53F47 | Primary button background (white text 5.3:1) | Large fills, backgrounds |
+
+**The 10% rule.** On any one screen, red covers at most ~10% of the pixels: one button,
+one word, one thin bar. If a screen already has a red button, the headline stays white.
+
+**Overlays.** Over video only: `linear-gradient` from graphite (0.92) at the bottom to
+graphite (0.25) at the top, so the headline always reads. This is the only background
+gradient in the system.
+
+**Hairlines:** `--line` (white at 12%) for card borders, dividers and placeholder boxes.
+Borders go all the way round or not at all.
+
+## 3. Typography
+
+Fonts: Google Fonts, `Anton` (400) + `Inter` (400, 500), `display=swap`.
+
+- **Anton**: headlines and stat numbers only. ALWAYS uppercase. 2–5 words. Never for
+  sentences, never for buttons.
+- **Inter 400**: body copy. **Inter 500**: labels, nav, buttons. No other weights.
+- Max line length for body: 60ch. Headlines use `text-wrap: balance`; body `text-wrap: pretty`.
+- No italics anywhere.
+
+| Style (class) | Mobile | Desktop (≥1024) | Notes |
+|---|---|---|---|
+| `.h-display` | 48px | 96–120px (clamp) | Hero only, line-height 0.92 |
+| `.h-section` | 36px | 72px | One per section |
+| `.h-card` | 24px | 30px | Card + panel titles |
+| `.stat-num` | 60px | 96px | Stats bento |
+| `.lede` | 18px | 20px | Intro line under a section heading |
+| body | 16px | 18px | Inter 400, 1.55 |
+| `.text-sm` | 14px | 14px | Captions, meta, footer |
+
+## 4. Spacing & layout
+
+- 4px base, only the values in the front matter. Tokens `--space-1` … `--space-32`.
+- Container: max 1320px; side padding 16px (<480), 24px (≥480), 40px (≥1024).
+- Section padding: 80px mobile, 128px desktop (top and bottom). More space above a
+  heading than below it.
+- Grid gaps: 12px mobile, 16–24px desktop.
+- Breakpoints (mobile first): 480, 768, 1024 (desktop nav, triptych hero), 1280.
+- Test widths: 320, 390, 768, 1024, 1440.
+
+## 5. Radius, depth, borders
+
+- Buttons: `--radius-full` (pill). Cards and media: `--radius-md` (8px). Panels: `--radius-lg` (16px).
+- Nested radius: inner = outer − gap (only when > 2px).
+- Depth comes from tone (graphite → surface), not shadows. The only shadow is on open
+  panels: `0 24px 64px rgba(0,0,0,.5)`.
+- No glassmorphism except the scrolled header (`backdrop-filter: blur(12px)`), which has a
+  functional reason (content scrolling under it).
+
+## 6. Components
+
+| Component | Class | Spec |
+|---|---|---|
+| Primary button | `.btn.btn--primary` | `--red-button` bg, `--white` text, Inter 500 16px, 52px tall (44px `--sm`), pill. Hover: lighten to `--red`, lift 1px. Active: scale .98. |
+| Ghost button | `.btn.btn--ghost` | Transparent, 1px `--line` border, white text. Hover: surface bg. |
+| Surface button | `.btn.btn--surface` | `--surface` bg, white text (WhatsApp in bottom bar). |
+| Text link | `.link` | `--red-light`, underline offset 4px, underline thickens on hover. |
+| Card | `.card` | `--surface` bg, 8px radius, white/gray text only. Tappable cards are `<button>`s. |
+| Media placeholder | `.media-ph` | Graphite bg, 1px dashed `--line` border, gray label centred. Swap for `<img>` later. |
+| Video slot | `.video-slot` | Placeholder box + JS-injected `<video>` (see §8). |
+| Detail panel | `dialog.panel` | Native `<dialog>`. Bottom sheet on mobile, centred 640px panel on desktop. Esc / backdrop / close button close it; focus returns to the card. |
+| Header | `.site-header` | Fixed, transparent over hero, graphite 88% + blur once scrolled. 64px mobile, 80px desktop. |
+| Progress bar | `.progress-bar` | Fixed top, 3px, `--red`, `transform: scaleX()`. |
+| Mobile menu | `.mobile-menu` | Full-screen graphite panel, Anton links 48px, contact row at bottom. |
+| Bottom bar | `.bottom-bar` | Mobile only (<1024). Fixed bottom: Join (primary) + WhatsApp (surface), 12px padding, safe-area aware. |
+| Placeholder value | `.is-placeholder` | Dashed underline in `--gray`, for numbers/prices the client must fill. |
+
+Icons: hand-authored inline SVG (24px grid, 1.75 stroke, `currentColor`) for UI; brand
+glyphs (Instagram, WhatsApp) as filled SVGs. Copies live in `assets/icons/`.
+
+## 7. Motion rules (all phases)
+
+- Easing: `cubic-bezier(0.22, 1, 0.36, 1)` (`--ease-out`). Durations: 200ms (hover colour),
+  300ms (UI), 600–800ms (reveals). Never `linear` except marquee/infinite loops.
+- Animate `transform`, `opacity`, `clip-path`, `filter` only. Never top/left/width/height.
+- `prefers-reduced-motion: reduce` → no autoplay video, no marquee, no Lenis, reveals become
+  plain fades or nothing. Content is never hidden waiting for an animation.
+- Magnetic buttons and 3D tilt: desktop pointer devices only (`(hover: hover) and (pointer: fine)`).
+- Phase 2 effects go through GSAP + ScrollTrigger. Lenis drives scroll on desktop only
+  (touch scrolling stays native for mid-range Android performance).
+
+## 8. Video slots
+
+All videos: `muted`, `playsinline`, `preload="metadata"`, `object-fit: cover`.
+JS (`initVideoSlots` in `js/main.js`) injects the `<video>` only when the slot's media query
+matches, so phones never download desktop clips. If the file is missing, the placeholder stays.
+
+| Slot | Path | Mode | Loads on |
+|---|---|---|---|
+| Hero left/centre/right | `assets/video/hero-1.mp4`, `hero-2.mp4`, `hero-3.mp4` | ambient (autoplay loop) | ≥1024px |
+| Hero phone | `assets/video/hero-mobile.mp4` | ambient | <1024px |
+| Transformation featured | `assets/video/transformation-main.mp4` | tap to play (with sound + controls) | all |
+| Transformation cards | `assets/video/transformation-2.mp4`, `transformation-3.mp4` | tap to play | all |
+| Life reels | `assets/video/life-1.mp4` … `life-4.mp4` | ambient (muted loop) | all |
+
+Posters: `assets/img/posters/<same-name>.jpg` (e.g. `hero-1.jpg`). Hero clips use
+`object-position: center bottom` so the top of each clip is cropped away.
+
+## 9. Home page sections (order is fixed)
+
+1. Header — logo, nav (Programs, Trainers, Membership, About, Join), "Book a free demo"; mobile menu + bottom bar; red scroll progress bar.
+2. Hero `#hero` — video triptych / phone video, "TRAIN HARDER. GET STRONGER.", one line, "Find your plan", discount call strip.
+3. Marquee `#marquee` — "TRAIN HARD • BODYFID • RAIPUR •".
+4. Stats `#stats` — "[X]+ MEMBERS STRONG" + bento (Since 2021, members, expert trainers, 2 sessions daily).
+5. Facilities `#facilities` — bento: spacious floor, separate cardio zone, steam bath, lockers, parking.
+6. Programs `#programs` — personal training, weight loss, strength, diet plans; tap → detail panel.
+7. First visit `#first-visit` — 3 beginner steps.
+8. Coaches `#coaches` — 4 expertise cards (no names), neck-down images; tap → detail panel.
+9. Transformations `#results` — "REAL PEOPLE. REAL RESULTS." + 3 Instagram reel cards (featured + 2), see §14.
+10. Life at BODYFID `#life` — reel strip + "Follow us on Instagram".
+11. Membership teaser `#membership` — "Plans starting from Rs ____ / year" + "Call for discounts".
+12. Testimonials `#testimonials` — 3 placeholder quote cards.
+13. Big CTA `#cta` — "FIND YOUR PLAN".
+14. Footer — giant BODYFID wordmark, logo, timings, address, social icons, map placeholder.
+
+Other pages: programs, trainers, membership, about, join (guided form in Phase 3).
+
+## 10. Phase 2 effects map (BUILT in Phase 2 — `js/animations.js`)
+
+Recreate in vanilla JS + GSAP. The React libraries are visual reference only.
+
+**Implementation rules (Phase 2):**
+- One `init*()` function per effect in `js/animations.js`, registered through
+  `gsap.matchMedia()`: group `(prefers-reduced-motion: no-preference)` for everything,
+  plus `… and (hover: hover) and (pointer: fine)` for tilt + magnet. Reduced motion = none run.
+- Effect CSS lives at the end of `css/components.css` ("PHASE 2 — EFFECT STYLES"); every
+  rule is scoped to a class JS adds (`.is-gallery`, `.is-looping`, `.is-glow`, `.is-js`, …).
+- Only exception to "nothing hidden before JS": the inline `fx-pending` guard in each
+  `<head>` hides the split-text headline + `[data-fx-enter]` for at most 3 s.
+- `main.js` ↔ `animations.js` contract: `bf:menu` event (menu open/close), `BF.morph`
+  {open, close, reset} (panel), `BF.refreshVideos()` (reel clones), `BF.fx.progress`.
+
+| Effect | Reference | Hook in markup | Notes |
+|---|---|---|---|
+| Hero headline letters slam in | React Bits "Split Text" | `[data-fx="split-text"]` on `.hero__title` (words already wrapped in `.word`) | Split into chars in JS; keep `aria-label` on the h1 |
+| Marquee speeds up with scroll velocity | React Bits "Scroll Velocity" | `[data-fx="scroll-velocity"]` on `.marquee`, track `.marquee__track` | Replace CSS loop with GSAP ticker |
+| Stats count / slide up | React Bits "Count Up", Motion Primitives "Sliding Number" | `[data-fx="count-up"]` + `data-count-to="2021"` on `.stat-num` | Placeholder numbers have empty `data-count-to` → skip |
+| Facilities glow follows cursor/finger | React Bits "Magic Bento" | `[data-fx="magic-bento"]` on `.bento--facilities`, tiles `.bento__tile` | Use CSS vars `--glow-x/--glow-y` |
+| Program arc (replaced the circular gallery in feedback round 1) | — | `[data-fx="program-arc"]` on `.programs__list` | ≥1024: static CSS arc, settles in on scroll. <1024: scroll-snap row. See §14 |
+| Card expands into detail panel | Motion Primitives "Morphing Dialog" | `[data-fx="morph-dialog"]` on cards + `[data-panel-target]`; dialog `#detail-panel` | Use GSAP Flip-style FLIP from card rect to panel rect |
+| Coach cards 3D tilt (desktop only) | React Bits "Tilted Card" | `[data-fx="tilt"]` on `.coach-card` | Only `(hover:hover) and (pointer:fine)` |
+| Section headings word-by-word reveal | React Bits "Scroll Reveal" | `[data-fx="scroll-reveal"]` on `.h-section` | Words from 30% to 100% opacity |
+| Reel strip infinite slider + blur edges | Motion Primitives "Infinite Slider" + "Progressive Blur" | `[data-fx="infinite-slider"]` on `.reel__track`; edges `.reel__edge` | Pause on hover/touch |
+| Magnetic buttons (desktop only) | React Bits "Magnet" | `[data-fx="magnet"]` on key `.btn`s | Pointer-fine only |
+| Mobile menu links stagger in | React Bits "Staggered Menu" | `[data-fx="stagger-menu"]` on `.mobile-menu__list` | 60ms step, ≤400ms total |
+| Scroll progress bar | Motion Primitives "Scroll Progress" | `[data-fx="scroll-progress"]` on `.progress-bar` | Phase 1 has a basic rAF version; swap to ScrollTrigger |
+| Guided form (Phase 3) | React Bits "Stepper", Origin UI inputs | `[data-stepper]` on `join.html` | Radio cards, segmented control, progress bar; sends to WhatsApp |
+
+## 11. Copy rules
+
+- Headlines: Anton, uppercase, 2–5 words. Under each: one plain, warm sentence.
+- Talk to the reader ("you"). Reassure beginners. No shaming, no "no pain no gain".
+- No invented facts. Unknown numbers, prices, names, reviews and the address use visible
+  placeholders (`[X]`, `Rs ____`, "Add a member review") styled `.is-placeholder`.
+- Buttons: verb + object ("Find your plan", "Book a free demo", "Call for discounts").
+
+## 12. Accessibility checklist
+
+Skip link first in tab order · visible `:focus-visible` ring (2px `--red-light`, 3px offset) ·
+every icon button has an `aria-label` · placeholder media use `role="img"` + `aria-label` ·
+menu button reflects `aria-expanded` · dialogs trap focus natively · body text contrast ≥ 4.5:1 ·
+tap targets ≥ 44px · reduced motion respected · `lang="en"` · one `h1` per page.
+
+## 13. Phase 3 additions (brand, config, inner pages, form, popup)
+
+**Site config — `js/config.js` (`window.BF_CONFIG`).** The only place for WhatsApp,
+phone, Instagram, address, map embed and hours. Markup hooks, filled by
+`main.js → initConfigLinks()`:
+- `<a data-link="whatsapp|phone|instagram" [data-wa-text="…"]>`. If the value is empty, the link
+  gets no `href`, `.is-pending` (55% opacity) and a "soon" tag. Never write `href="#"`.
+- `data-config="address|map|hours-morning|hours-evening"` replaces the text, or puts the map iframe in
+  `.footer-map` / `.visit__map`.
+- Helpers: `BF.waLink(text)`, `BF.telLink()`, `BF.waNumber()`. A 10-digit number gets 91 added.
+
+**Brand assets — `assets/img/brand/`:**
+- Header: `logo-wordmark.png`, 32px tall (40px on desktop). The alt text is "BODYFID Fitness Center".
+- Footer: the same logo (40px), plus `emblem-192.png` as a seal overlapping the giant wordmark.
+- Mobile menu: a 40px emblem beside the hours.
+- Instagram button: a 48px emblem avatar.
+- The emblem file is a JPEG with dark corners, so `.emblem` is always clipped to a circle.
+- Favicons: `favicon-32.png`, `icon-512.png`, `apple-touch-icon.png`.
+
+**Image slots.** `<div class="media-ph" data-img="assets/img/x.jpg" role="img" aria-label="Photo coming soon: …">`.
+`initImageSlots()` adds an `<img>` that fades in only after it loads, so a missing file keeps
+the placeholder.
+
+**Inner pages:**
+- They share the page hero (split text + `data-fx-enter`), `.section-head` with scroll-reveal h2,
+  `.detail-label`, `.checklist`, `.mini-steps`, and the `.faq` (native `<details>`).
+- They are generated from index.html's shared head, header and footer (Phase 3 generator).
+- Trainer profiles exist as a `hidden` section in trainers.html. Unhide it only with real names.
+
+**Guided form — `join.html`, `js/form.js`:**
+- The HTML holds all 6 steps visible. JS adds `.is-stepper` and shows one step at a time.
+- Choices use radio cards (`.choice`, white 2px ring when checked) and a segmented control
+  for time.
+- Progress: numbered dots plus a 3px red bar (`scaleX`).
+- Errors use `.field-error` (red-light on graphite only).
+- Next uses `.is-incomplete`: it looks dimmed but stays clickable.
+- Step change: out 0.18s / in 0.42s expo.out, ±24px x. Reduced motion swaps instantly.
+
+**Free demo popup — `main.js → initDemoPopup()`:**
+- Centred native `<dialog class="demo-pop">` (feedback round 1, see §14).
+- Opens at 50% scroll or after 25 s. It never opens before 2 s, waits while the menu or a panel is open,
+  and shows once per session (`sessionStorage` key `bf-demo-popup-seen`). It never runs on join.html.
+- Graphite 60% dim + 4px blur. Focus moves in and returns after. Esc, ✕ or a click on the dim closes it.
+- Motion: scale 0.96 → 1 + fade (300ms in, 200ms out); reduced motion = fade.
+
+**Copy:** always "free demo", never "free trial", and never a number of days.
+
+## 14. Feedback round 1
+
+**Z-index scale (tokens.css).** Never use raw numbers; use these tokens:
+- `--z-content` 0: `<main>`, which is `isolation: isolate`
+- `--z-raised` 10: sticky bits inside main
+- `--z-footer` 1
+- `--z-header` 100
+- `--z-progress` 110
+- `--z-bottom-bar` 120
+- `--z-menu` 200
+- `--z-skip` 1000
+
+`<main>` is its own stacking context, so a transformed or tilted card in the page can never cover the
+header, menu, bar or popup. The dialogs (panel, popup) use the browser top layer.
+
+**Header.** It slides up (`translateY(-100%)`, 300ms, `--ease-out`) while scrolling down and comes back on scroll up,
+with a 6px dead zone. It is always shown:
+- near the top
+- while the menu is open
+- while the footer is in view
+- when focus is inside it
+
+`html.is-header-hidden` also lifts the programs chip row. Reduced motion makes the slide instant.
+
+**Hero lockup.** `logo-wordmark.png` sits above the h1 (220px on phones, 360px on desktop; it is not the h1). It rises in (0.7s) and the split
+text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the head guard.
+
+**Programs:**
+- ≥1024: no carousel. A fixed CSS arc on the `li`s: `--arc-y` 40/6/6/40px, `--arc-r` −4/−1.6/1.6/4°, pivoting on the bottom centre.
+- `initProgramArc` settles the cards from flat into the arc (ScrollTrigger once, stagger from the centre).
+- Hover/focus lifts the card 14px and cancels 70% of its lean. A click opens the morph panel.
+- <1024: the `.rail` scroll-snap row with a peek of the next card, no arrows and no 3D.
+
+**Instagram reels (`js/reels.js`, `BF_CONFIG.REELS.life / .results`):**
+- Card: `<a class="reel-card">` to the reel on instagram.com (the no-JS fallback), on --surface, 9:16, with the emblem at the top-left,
+  a red play disc (the only red), and an Anton label + a gray "Instagram reel" line.
+- Hover lifts it 4px (fine pointer only); `:active` scales it to 0.98.
+- Tap: the morph panel. Its `<template>` creates `iframe …/reel/ID/embed` (lazy, titled, fullscreen) plus a
+  "Watch on Instagram" link. Closing empties the panel, so the video stops.
+- No Instagram script is ever loaded.
+- The slider ignores taps that were drags, and its cloned cards have `tabindex=-1`.
+
+**Footer.**
+- The emblem seal sits centred at the top.
+- The giant BODYFID (#37393D) is an absolute background layer (`z-index:-1` inside the
+  footer), starting at the centre of the seal and running behind the columns.
+- The copyright row stays last.
+
+**Lists.** `:where(ul,ol)[role=list]` reset (zero specificity) so component padding, such as the rail gutters, applies.
+
+**Address.** `[square brackets]` in `BF_CONFIG.ADDRESS` render as a visible `.is-placeholder`.
+
+## 15. Phase 4 (design fixes + final polish)
+
+**Plan cards (membership.html).** `ul.plans[data-fx="rise-in"] > li.plan > article.plan__card`.
+- Order inside each card, on one grid (equal heights, the line row absorbs extra height):
+  1. term label (Inter xs caps, gray)
+  2. name (Anton, uppercase)
+  3. one line
+  4. hairline (`--line-strong`)
+  5. "Call for price" price line (Anton, white)
+  6. primary Call button + "Ask on WhatsApp" text link
+  7. "Number coming soon" note
+- Padding 24px (phone) / 32px (≥1024). Layout: 1 column with Yearly first (CSS `order`) → 2×2 from 640px → 4 in a row from 1280px.
+- Yearly: 2px inset red top line + `--line-strong` outline, tag "Our starting plan" (white text on graphite, never red text on surface), raised 12px at ≥1280. Never "most popular" or "best value".
+- Pending numbers: the "soon" pills are hidden inside plans; the button turns quiet (surface-hover, gray text) and one muted note explains it (`.plan:has(.is-pending) .plan__soon`).
+- Hover (fine pointer): lift 4px, outline brightens to 40% white. Scroll-in: `initRiseIn` (y 32 → 0, stagger 0.07, once). Reduced motion: neither.
+- "Every plan includes" is one shared row under the cards (6 items with 40px icon discs), never repeated in cards.
+
+**FAQ as a chat** (`[data-chat]`, membership + programs). Heading "Got questions?" + a warm one-line intro.
+- Question = `<button class="chat__q" aria-expanded aria-controls>` on the right, `--surface`, corner 20/20/6/20.
+- Answer = `.chat__a` on the left: emblem-192 avatar (32px) + bubble on `--surface-hover`, max 60ch, corner 20/20/20/6.
+- In the HTML every answer is open (no-JS safe). `initFaqChat` collapses them; a tap shows 3 dots for 600ms, then the bubble (260ms fade/rise). Tap again collapses; several can be open; the timer is cancelled on collapse. Reduced motion: no dots, no fade.
+- Ends with a "Still have a question?" bubble + "Ask on WhatsApp" (config link).
+- Shared answers live in the generator `FAQ` object. Unknown opening days show `[days to be confirmed]`.
+
+**Tokens.** `--space-5: 20px` added (it was referenced but missing).
+
+**Images.** Every photo has `-640/-1024/-1600` `.webp` + `.jpg` copies next to it (ffmpeg, WebP q78, JPG q4).
+`initImageSlots` builds `<picture>` (WebP source + JPG `srcset`, `sizes` from `data-sizes`, default `(min-width:1024px) 40vw, 92vw`), lazy unless the slot has `data-eager` (then `fetchpriority="high"`). Slots keep their aspect-ratio box, so no layout shift. Re-run the ffmpeg loop (PROGRESS.md) after replacing a photo.
+
+**Videos.** `preload="metadata"` always. Hero slots load only when `BF_CONFIG.HERO_VIDEOS` is true (it stays false until the files exist, so no 404s); phones still inject only `hero-mobile`.
+
+**SEO.** Unique title + description per page (local terms: gym / fitness center / personal trainer / weight loss + Raipur), canonical, OG + Twitter on every page, `assets/img/share.jpg` (1200×630). HealthClub JSON-LD on index only (the generator strips it from inner pages). `sitemap.xml` and `robots.txt` live in the root. Every `DOMAIN.example` must be replaced at launch. Anton latin woff2 is preloaded.

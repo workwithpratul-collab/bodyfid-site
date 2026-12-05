@@ -1,0 +1,637 @@
+/* ==========================================================================
+   main.js — site behaviour (no animation effects; those are Phase 2)
+
+   initHeader()      header turns solid after scrolling + progress bar
+   initMenu()        full-screen mobile menu (open/close, Esc, focus)
+   initVideoSlots()  inject <video> into placeholder slots when files exist
+   initPanels()      program / coach cards open a detail panel (<dialog>)
+   initYear()        footer year
+
+   Runs after animations.js (both use `defer`), so window.BF already exists.
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  var BF = window.BF || {};
+  var reduceMotion = BF.prefersReducedMotion ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var desktopQuery = window.matchMedia("(min-width: 1024px)");
+
+  /* ------------------------------------------------------------------------
+     1. Header state + scroll progress bar
+     One passive scroll listener, throttled with requestAnimationFrame
+     so it runs at most once per frame (cheap on phones).
+     When animations.js drives the bar with ScrollTrigger (BF.fx.progress),
+     this basic version only handles the header.
+     ------------------------------------------------------------------------ */
+  function initHeader() {
+    var header = document.querySelector("[data-header]");
+    var gsapOwnsBar = BF.fx && BF.fx.progress;
+    var bar = gsapOwnsBar ? null : document.querySelector(".progress-bar");
+    var root = document.documentElement;
+    var footer = document.querySelector(".site-footer");
+    var ticking = false;
+    var lastY = window.scrollY;
+    var hidden = false;
+    var footerInView = false;
+
+    /* Hide on scroll down, show on scroll up (300ms slide, CSS).
+       Always shown: near the top, menu open, footer in view, keyboard focus in
+       the header. A 6px dead zone stops it flickering on tiny scrolls. */
+    function setHidden(h) {
+      if (!header || h === hidden) return;
+      hidden = h;
+      header.classList.toggle("is-hidden", h);
+      root.classList.toggle("is-header-hidden", h);
+    }
+
+    function update() {
+      var y = window.scrollY;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var dy = y - lastY;
+      if (header) header.classList.toggle("is-scrolled", y > 8);
+      if (bar) bar.style.setProperty("--progress", max > 0 ? (y / max).toFixed(4) : 0);
+
+      var mustShow = y < (header ? header.offsetHeight * 2 : 128) ||
+        document.body.classList.contains("menu-open") ||
+        footerInView ||
+        (header && header.contains(document.activeElement));
+      if (mustShow) setHidden(false);
+      else if (Math.abs(dy) > 6) setHidden(dy > 0);
+      if (Math.abs(dy) > 6 || mustShow) lastY = y;
+      ticking = false;
+    }
+
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+    }, { passive: true });
+
+    if (footer && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        footerInView = entries[0].isIntersecting;
+        if (footerInView) setHidden(false);
+      }).observe(footer);
+    }
+    if (header) header.addEventListener("focusin", function () { setHidden(false); });
+    document.addEventListener("bf:menu", function () { setHidden(false); });
+    update();
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Mobile menu
+     - The toggle button flips aria-expanded (CSS turns the lines into an X).
+     - While open, everything behind the menu is `inert` (not focusable,
+       not clickable), so keyboard focus stays inside the menu.
+     ------------------------------------------------------------------------ */
+  function initMenu() {
+    var toggle = document.querySelector("[data-menu-toggle]");
+    var menu = document.querySelector("[data-menu]");
+    if (!toggle || !menu) return;
+
+    // Elements to disable while the menu is open (everything except header + menu)
+    var behind = Array.prototype.slice.call(
+      document.querySelectorAll("main, footer, .bottom-bar, .skip-link")
+    );
+
+    function setOpen(open) {
+      menu.classList.toggle("is-open", open);
+      document.body.classList.toggle("menu-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      behind.forEach(function (el) { el.inert = open; });
+
+      // Tell animations.js (stagger-menu effect) the menu changed
+      document.dispatchEvent(new CustomEvent("bf:menu", { detail: { open: open } }));
+
+      if (open) {
+        BF.stopScroll ? BF.stopScroll() : document.documentElement.classList.add("is-locked");
+        var first = menu.querySelector("a");
+        if (first) first.focus();
+      } else {
+        BF.startScroll ? BF.startScroll() : document.documentElement.classList.remove("is-locked");
+      }
+    }
+
+    toggle.addEventListener("click", function () {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    // Close when a link is chosen
+    menu.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setOpen(false);
+    });
+
+    // Esc closes and returns focus to the toggle
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.classList.contains("is-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // Keep Tab inside [toggle + menu links] while open
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab" || !menu.classList.contains("is-open")) return;
+      var items = [toggle].concat(Array.prototype.slice.call(menu.querySelectorAll("a, button")));
+      var firstItem = items[0];
+      var lastItem = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === firstItem) { e.preventDefault(); lastItem.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastItem) { e.preventDefault(); firstItem.focus(); }
+    });
+
+    // Rotating a tablet to desktop width closes the menu
+    desktopQuery.addEventListener("change", function (e) { if (e.matches) setOpen(false); });
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Video slots
+     Markup:  <div class="video-slot"
+                   data-video-src="assets/video/x.mp4"
+                   data-video-poster="assets/img/posters/x.jpg"
+                   data-video-mode="ambient | tap"
+                   data-video-media="desktop | mobile">   (omit = all screens)
+
+     - The <video> is only created when the slot's media matches, so phones
+       never download the desktop hero clips (and vice versa).
+     - File missing? The video errors, we remove it, the placeholder stays.
+     - "ambient": muted, looping, autoplay; paused while off screen.
+       With reduced motion it does NOT autoplay.
+     - "tap": shows a play button; plays with sound and controls on tap.
+     ------------------------------------------------------------------------ */
+  function initVideoSlots() {
+    var slots = Array.prototype.slice.call(document.querySelectorAll(".video-slot[data-video-src]"));
+
+    // Pause ambient videos that are off screen (saves battery + data)
+    var visibility = "IntersectionObserver" in window
+      ? new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            var video = entry.target.querySelector("video");
+            if (!video || reduceMotion) return;
+            if (entry.isIntersecting) { var p = video.play(); if (p) p.catch(function () {}); }
+            else video.pause();
+          });
+        }, { rootMargin: "200px" })
+      : null;
+
+    function mediaMatches(slot) {
+      var media = slot.getAttribute("data-video-media");
+      if (media === "desktop") return desktopQuery.matches;
+      if (media === "mobile") return !desktopQuery.matches;
+      return true;
+    }
+
+    function createVideo(slot) {
+      // Hero files not uploaded yet → keep the placeholder, request nothing
+      if (slot.closest(".hero") && !(window.BF_CONFIG && BF_CONFIG.HERO_VIDEOS)) return;
+      var mode = slot.getAttribute("data-video-mode") || "ambient";
+      var video = document.createElement("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.setAttribute("playsinline", "");     // older iOS needs the attribute
+      video.preload = "metadata";
+      var poster = slot.getAttribute("data-video-poster");
+      if (poster) video.poster = poster;
+
+      if (mode === "ambient") {
+        video.loop = true;
+        video.setAttribute("aria-hidden", "true"); // decorative
+        video.tabIndex = -1;
+        if (!reduceMotion) { video.autoplay = true; }   // preload stays "metadata"
+      }
+
+      video.addEventListener(mode === "ambient" && !reduceMotion ? "loadeddata" : "loadedmetadata", function () {
+        slot.classList.add("is-ready");
+      }, { once: true });
+
+      // Missing file → keep the placeholder, disable the play button
+      video.addEventListener("error", function () {
+        slot.classList.add("is-missing");
+        video.remove();
+        var btn = slot.querySelector(".play-btn");
+        if (btn) {
+          btn.setAttribute("aria-disabled", "true");
+          btn.setAttribute("aria-label", "Video coming soon");
+        }
+      }, { once: true });
+
+      video.src = slot.getAttribute("data-video-src");
+      slot.insertBefore(video, slot.firstChild);
+      slot.setAttribute("data-video-loaded", "");
+
+      if (mode === "ambient" && visibility) visibility.observe(slot);
+      if (mode === "tap") wireTapToPlay(slot, video);
+    }
+
+    function wireTapToPlay(slot, video) {
+      var btn = slot.querySelector(".play-btn");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        if (slot.classList.contains("is-missing")) return;
+        // Only one story plays at a time
+        document.querySelectorAll(".video-slot.is-playing video").forEach(function (v) { v.pause(); });
+        video.muted = false;
+        video.controls = true;
+        slot.classList.add("is-playing");
+        var p = video.play();
+        if (p) p.catch(function () {});
+        video.focus();
+      });
+    }
+
+    function loadMatching() {
+      slots.forEach(function (slot) {
+        if (!slot.hasAttribute("data-video-loaded") && mediaMatches(slot)) createVideo(slot);
+      });
+    }
+
+    loadMatching();
+    // If the screen crosses 1024px (rotate / resize), load the other hero version
+    desktopQuery.addEventListener("change", loadMatching);
+
+    // animations.js clones reel slots for the infinite slider; it calls this
+    // so the clones get their <video> too.
+    BF.refreshVideos = function () {
+      slots = Array.prototype.slice.call(document.querySelectorAll(".video-slot[data-video-src]"));
+      loadMatching();
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Detail panels (program + coach cards)
+     Each card: <button data-panel-target="panel-id"> and a matching
+     <template id="panel-id"> holding the panel content.
+     One shared <dialog id="detail-panel"> shows it. Native <dialog> gives
+     us focus trapping, Esc to close and a backdrop for free.
+     Phase 2: if animations.js registered BF.morph, the card expands into the
+     panel and shrinks back into it on close ("Morphing Dialog").
+     ------------------------------------------------------------------------ */
+  function initPanels() {
+    var dialog = document.getElementById("detail-panel");
+    if (!dialog || typeof dialog.showModal !== "function") return;
+    var content = dialog.querySelector("[data-panel-content]");
+    var scroller = dialog.querySelector(".panel__inner");
+    var lastTrigger = null;
+
+    document.addEventListener("click", function (e) {
+      var trigger = e.target.closest("[data-panel-target]");
+      if (!trigger) return;
+      var tpl = document.getElementById(trigger.getAttribute("data-panel-target"));
+      if (!tpl) return;                      // no template → a reel card just opens Instagram
+      if (e.defaultPrevented) return;        // e.g. the reel strip was dragged, not tapped
+      e.preventDefault();                    // reel cards are <a> links: open the panel instead
+
+      content.replaceChildren(tpl.content.cloneNode(true));
+      initImageSlots(content);      // panel photos (if the files exist)
+      initConfigLinks(content);     // any call / WhatsApp links inside the panel
+      var title = content.querySelector("h2");
+      if (title) title.id = "detail-panel-title";
+      if (scroller) scroller.scrollTop = 0;
+
+      lastTrigger = trigger;
+      dialog.showModal();
+      BF.stopScroll && BF.stopScroll();
+      if (BF.morph) BF.morph.open(dialog, trigger);
+    });
+
+    // Every close request goes through here so the morph can play first
+    function requestClose() {
+      if (!dialog.open) return;
+      if (BF.morph) BF.morph.close(dialog, lastTrigger, function () { dialog.close(); });
+      else dialog.close();
+    }
+
+    // Close button + click on the dark backdrop (outside the panel box)
+    dialog.addEventListener("click", function (e) {
+      if (e.target.closest("[data-panel-close]") || e.target === dialog) requestClose();
+    });
+
+    // Esc fires "cancel" first: hold the native close so the morph can play
+    dialog.addEventListener("cancel", function (e) {
+      if (BF.morph) { e.preventDefault(); requestClose(); }
+    });
+
+    // Runs for every way of closing (button, backdrop, Esc, forced close)
+    dialog.addEventListener("close", function () {
+      if (BF.morph) BF.morph.reset(dialog, lastTrigger);
+      content.replaceChildren();             // removes a reel iframe, so its video stops
+      BF.startScroll && BF.startScroll();
+      if (lastTrigger) lastTrigger.focus();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Site config → links and text (values live in js/config.js)
+     <a data-link="whatsapp | phone | instagram" [data-wa-text="prefilled message"]>
+     <… data-config="address | map | hours-morning | hours-evening">
+     Empty value → the link gets NO href (so it can't be a broken link),
+     looks dimmed (.is-pending) and shows a small "soon" tag.
+     ------------------------------------------------------------------------ */
+  var CFG = window.BF_CONFIG || {};
+  BF.config = CFG;
+
+  // WhatsApp number as digits with country code, or "" if not set
+  BF.waNumber = function () {
+    var d = String(CFG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
+    if (d.length === 10) d = "91" + d;            // plain Indian number → add 91
+    return d.length >= 11 ? d : "";
+  };
+  // https://wa.me link with an optional prefilled message, or ""
+  BF.waLink = function (text) {
+    var n = BF.waNumber();
+    if (!n) return "";
+    return "https://wa.me/" + n + (text ? "?text=" + encodeURIComponent(text) : "");
+  };
+  // tel: link, or ""
+  BF.telLink = function () {
+    var p = String(CFG.PHONE || "").replace(/[^\d+]/g, "");
+    return p.replace(/\D/g, "").length >= 10 ? "tel:" + p : "";
+  };
+
+  function initConfigLinks(scope) {
+    (scope || document).querySelectorAll("[data-link]").forEach(function (a) {
+      var type = a.getAttribute("data-link");
+      var href = "";
+      if (type === "whatsapp") href = BF.waLink(a.getAttribute("data-wa-text") || "");
+      else if (type === "phone") href = BF.telLink();
+      else if (type === "instagram") href = CFG.INSTAGRAM_URL || "";
+
+      if (href) {
+        a.href = href;
+        a.classList.remove("is-pending");
+        a.removeAttribute("aria-disabled");
+        a.removeAttribute("title");
+        if (type !== "phone") { a.target = "_blank"; a.rel = "noopener"; }
+        return;
+      }
+      // No value yet: clear "coming soon" state
+      a.removeAttribute("href");
+      a.classList.add("is-pending");
+      a.setAttribute("aria-disabled", "true");
+      var what = type === "whatsapp" ? "WhatsApp number" : type === "phone" ? "Phone number" : "Link";
+      a.title = what + " coming soon";
+      if (a.querySelector(".soon-tag")) return;      // already marked
+      var tag = document.createElement("span");
+      tag.className = "soon-tag";
+      tag.textContent = "soon";
+      tag.setAttribute("aria-hidden", "true");
+      a.appendChild(tag);
+      if (a.hasAttribute("aria-label")) {
+        a.setAttribute("aria-label", a.getAttribute("aria-label") + " (coming soon)");
+      } else {
+        var sr = document.createElement("span");
+        sr.className = "sr-only";
+        sr.textContent = " (coming soon)";
+        a.appendChild(sr);
+      }
+    });
+
+    // Plain text values
+    (scope || document).querySelectorAll("[data-config]").forEach(function (el) {
+      var key = el.getAttribute("data-config");
+      var hours = CFG.HOURS || {};
+      if (key === "address" && CFG.ADDRESS) {
+        // "[area]" style parts become a visible placeholder until the owner fills them in
+        el.replaceChildren();
+        CFG.ADDRESS.split(/([[^]]*])/).forEach(function (part) {
+          if (!part) return;
+          if (/^[.*]$/.test(part)) {
+            var ph = document.createElement("span");
+            ph.className = "is-placeholder";
+            ph.textContent = part;
+            el.appendChild(ph);
+          } else el.appendChild(document.createTextNode(part));
+        });
+      }
+      else if (key === "hours-morning" && hours.morning) el.textContent = hours.morning;
+      else if (key === "hours-evening" && hours.evening) el.textContent = hours.evening;
+      else if (key === "map" && /^https:\/\//.test(CFG.MAP_EMBED || "") && !el.querySelector("iframe")) {
+        var frame = document.createElement("iframe");
+        frame.src = CFG.MAP_EMBED;
+        frame.title = "Map: BODYFID Fitness Center, Raipur";
+        frame.loading = "lazy";
+        frame.referrerPolicy = "no-referrer-when-downgrade";
+        frame.allowFullscreen = true;
+        el.replaceChildren(frame);
+        el.classList.add("has-map");
+        el.removeAttribute("role");
+        el.removeAttribute("aria-label");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Image slots
+     <div class="media-ph" data-img="assets/img/x.jpg" role="img" aria-label="…">
+     An <img> is added (invisible) and only shown once it really loads.
+     Missing file → the <img> is removed and the styled placeholder stays,
+     so there is never a broken-image icon. Alt text = the aria-label
+     without "Photo coming soon:" (or data-alt if given).
+     ------------------------------------------------------------------------ */
+  // Responsive copies made next to each photo: name-640/1024/1600 .webp + .jpg
+  var IMG_WIDTHS = [640, 1024, 1600];
+  function srcset(base, ext) {
+    return IMG_WIDTHS.map(function (w) { return base + "-" + w + "." + ext + " " + w + "w"; }).join(", ");
+  }
+
+  function initImageSlots(scope) {
+    (scope || document).querySelectorAll(".media-ph[data-img]:not([data-img-ready])").forEach(function (slot) {
+      slot.setAttribute("data-img-ready", "");
+      var file = slot.getAttribute("data-img");
+      var base = file.replace(/.(jpe?g|png)$/i, "");
+      // sizes: how wide the photo shows (override per slot with data-sizes)
+      var sizes = slot.getAttribute("data-sizes") || "(min-width: 1024px) 40vw, 92vw";
+
+      // <picture>: WebP first, JPG fallback, three widths each
+      var pic = document.createElement("picture");
+      pic.className = "media-ph__pic";
+      var webp = document.createElement("source");
+      webp.type = "image/webp";
+      webp.srcset = srcset(base, "webp");
+      webp.sizes = sizes;
+      pic.appendChild(webp);
+
+      var img = document.createElement("img");
+      img.className = "media-ph__img";
+      img.decoding = "async";
+      img.loading = slot.hasAttribute("data-eager") ? "eager" : "lazy";
+      if (slot.hasAttribute("data-eager")) img.setAttribute("fetchpriority", "high");
+      img.width = 1024;                       // ratio box is set by CSS, so no layout shift
+      img.height = 1280;
+      img.sizes = sizes;
+      img.srcset = srcset(base, "jpg");
+      img.alt = slot.getAttribute("data-alt") ||
+        (slot.getAttribute("aria-label") || "").replace(/^Photo coming soon:s*/i, "");
+      img.addEventListener("load", function () {
+        slot.classList.add("has-img");
+        slot.removeAttribute("role");           // the <img> now carries the alt text
+        slot.removeAttribute("aria-label");
+      }, { once: true });
+      // Missing file → drop the picture, keep the styled placeholder
+      img.addEventListener("error", function () { pic.remove(); }, { once: true });
+      img.src = base + "-1024.jpg";
+      pic.appendChild(img);
+      slot.appendChild(pic);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Free demo popup (every page except join.html)
+     - Appears after the visitor has scrolled 50% of the page OR after 25 s,
+       whichever comes first. Never on page load (scroll only counts after 2 s).
+     - Once per browser session (sessionStorage), even if closed straight away.
+     - Centred native <dialog> (showModal): browser top layer, focus moves in
+       and is trapped, a soft graphite dim (60% + light blur) behind it.
+     - Closes on ✕, Esc or a click on the dim; focus returns to where it was.
+     - Waits if the menu or a detail panel is open at that moment.
+     - Motion (CSS): scale 0.96 → 1 + fade, dim fades; reduced motion = fade.
+     ------------------------------------------------------------------------ */
+  function initDemoPopup() {
+    if (document.querySelector("[data-stepper]")) return;      // not on join.html
+    var KEY = "bf-demo-popup-seen";
+    function alreadySeen() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+    function markSeen() { try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* private mode */ } }
+    if (alreadySeen()) return;
+
+    var shown = false, armed = false, ticking = false, timer = 0, pop = null, returnTo = null;
+
+    function busy() {
+      return document.body.classList.contains("menu-open") || document.querySelector("dialog[open]");
+    }
+    function onScroll() {
+      if (!armed || ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        if (max > 0 && window.scrollY / max >= 0.5) trigger();
+      });
+    }
+    function trigger() {
+      if (shown) return;
+      if (busy()) { clearTimeout(timer); timer = setTimeout(trigger, 4000); return; }
+      show();
+    }
+
+    function show() {
+      shown = true;
+      markSeen();
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timer);
+
+      var demoText = "Hi BODYFID, I'd like to book a free demo.";
+      var href = BF.waLink(demoText) || "join.html?extra=demo";   // no number yet → the form
+      var external = href.indexOf("https://") === 0;
+
+      pop = document.createElement("dialog");
+      pop.className = "demo-pop";
+      pop.setAttribute("aria-labelledby", "demo-pop-title");
+      pop.setAttribute("aria-describedby", "demo-pop-text");
+      pop.innerHTML =
+        '<div class="demo-pop__box">' +
+          '<button class="demo-pop__close" type="button" aria-label="Close free demo offer">' +
+            '<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
+          "</button>" +
+          '<img class="emblem demo-pop__emblem" src="assets/img/brand/emblem-192.png" alt="" width="192" height="192">' +
+          '<h2 class="demo-pop__title" id="demo-pop-title">Your first workout’s on us</h2>' +
+          '<p class="demo-pop__text" id="demo-pop-text">Come try BODYFID free. Meet a coach, train, see if it fits.</p>' +
+          '<a class="btn btn--primary btn--block" autofocus href="' + href + '"' +
+            (external ? ' target="_blank" rel="noopener"' : "") + ">Book my free demo</a>" +
+        "</div>";
+      document.body.appendChild(pop);
+
+      pop.querySelector(".demo-pop__close").addEventListener("click", hide);
+      pop.querySelector(".btn").addEventListener("click", function () { setTimeout(hide, 150); });
+      // Click on the dim (the <dialog> itself, outside the box) closes it
+      pop.addEventListener("click", function (e) { if (e.target === pop) hide(); });
+      // Esc: hold the instant native close so the fade-out can play
+      pop.addEventListener("cancel", function (e) { e.preventDefault(); hide(); });
+
+      returnTo = document.activeElement;
+      pop.showModal();                      // focus moves to the button (autofocus)
+      BF.stopScroll && BF.stopScroll();
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { if (pop) pop.classList.add("is-visible"); });
+      });
+    }
+
+    function hide() {
+      if (!pop || pop.classList.contains("is-closing")) return;
+      var el = pop;
+      el.classList.add("is-closing");
+      el.classList.remove("is-visible");
+      setTimeout(function () {
+        el.close();
+        el.remove();
+        pop = null;
+        BF.startScroll && BF.startScroll();
+        if (returnTo && returnTo.focus && document.contains(returnTo)) returnTo.focus({ preventScroll: true });
+      }, 260);
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    setTimeout(function () { armed = true; onScroll(); }, 2000);
+    timer = setTimeout(trigger, 25000);
+  }
+
+  /* ------------------------------------------------------------------------
+     7b. FAQ as a chat ([data-chat])
+     Answers are in the HTML (visible without JS). Here they start collapsed.
+     Tap a question → three typing dots (~600ms) beside the emblem → the
+     reply bubble. Tap again → collapses. Several can be open at once.
+     Reduced motion: no dots, the answer just appears.
+     ------------------------------------------------------------------------ */
+  function initFaqChat() {
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll("[data-chat]").forEach(function (chat) {
+      chat.querySelectorAll(".chat__q").forEach(function (btn) {
+        var answer = document.getElementById(btn.getAttribute("aria-controls"));
+        if (!answer) return;
+        var timer = 0;
+        btn.setAttribute("aria-expanded", "false");
+        answer.hidden = true;
+
+        btn.addEventListener("click", function () {
+          var open = btn.getAttribute("aria-expanded") === "true";
+          clearTimeout(timer);
+          answer.classList.remove("is-typing", "is-in");
+          if (open) {
+            btn.setAttribute("aria-expanded", "false");
+            answer.hidden = true;
+            return;
+          }
+          btn.setAttribute("aria-expanded", "true");
+          answer.hidden = false;
+          if (reduce) return;
+          answer.classList.add("is-typing");
+          timer = setTimeout(function () {
+            answer.classList.remove("is-typing");
+            answer.classList.add("is-in");
+          }, 600);
+        });
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Footer year
+     ------------------------------------------------------------------------ */
+  function initYear() {
+    document.querySelectorAll("[data-year]").forEach(function (el) {
+      el.textContent = new Date().getFullYear();
+    });
+  }
+
+  initConfigLinks();
+  initImageSlots();
+  initHeader();
+  initMenu();
+  initVideoSlots();
+  initPanels();
+  initDemoPopup();
+  initFaqChat();
+  initYear();
+
+  // form.js (join.html) uses these too
+  BF.initConfigLinks = initConfigLinks;
+})();

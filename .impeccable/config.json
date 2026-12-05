@@ -1,0 +1,43 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-05T06:25:19.233Z",
+        "reason": "client brief pins Inter 400/500 for body text"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-05T06:25:19.412Z",
+        "reason": "client brief section 3 requires a full-width marquee strip; stops under prefers-reduced-motion"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-05T07:05:04.405Z",
+        "reason": "user brief Phase 2 requires React Bits Magic Bento glow; it is pointer-driven (opacity 0 at rest), not a static background halo"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "index.html",
+          "membership.html",
+          "programs.html"
+        ],
+        "createdAt": "2026-12-05T08:41:55.758Z",
+        "reason": "FAQ chat typing indicator required by the Phase 4 brief; runs ~600ms only after a tap while the reply is shown, removed under prefers-reduced-motion"
+      }
+    ]
+  }
+}
