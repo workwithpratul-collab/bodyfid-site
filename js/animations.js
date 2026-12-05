@@ -657,6 +657,13 @@
           c.querySelectorAll("video").forEach(function (v) { v.remove(); });
           // copies are for looks only: keep them out of the Tab order
           c.querySelectorAll("a, button").forEach(function (el) { el.tabIndex = -1; });
+          // reel poster missing on a copy → plain card, same as the original
+          c.querySelectorAll(".reel-card__poster").forEach(function (img) {
+            img.addEventListener("error", function () {
+              img.closest(".reel-card").classList.remove("has-poster");
+              img.remove();
+            }, { once: true });
+          });
           track.appendChild(c);
           clones.push(c);
           items.push(c);

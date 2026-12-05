@@ -109,7 +109,7 @@ Fonts: Google Fonts, `Anton` (400) + `Inter` (400, 500), `display=swap`.
 | `.h-display` | 48px | 96–120px (clamp) | Hero only, line-height 0.92 |
 | `.h-section` | 36px | 72px | One per section |
 | `.h-card` | 24px | 30px | Card + panel titles |
-| `.stat-num` | 60px | 96px | Stats bento |
+| `.stat-num` | 60px | 96px | Stats row |
 | `.lede` | 18px | 20px | Intro line under a section heading |
 | body | 16px | 18px | Inter 400, 1.55 |
 | `.text-sm` | 14px | 14px | Captions, meta, footer |
@@ -173,8 +173,8 @@ matches, so phones never download desktop clips. If the file is missing, the pla
 
 | Slot | Path | Mode | Loads on |
 |---|---|---|---|
-| Hero left/centre/right | `assets/video/hero-1.mp4`, `hero-2.mp4`, `hero-3.mp4` | ambient (autoplay loop) | ≥1024px |
-| Hero phone | `assets/video/hero-mobile.mp4` | ambient | <1024px |
+| Hero left/centre/right (540×960) | `assets/video/hero-1.mp4`, `hero-2.mp4`, `hero-3.mp4` | ambient (autoplay loop) | ≥1024px |
+| Hero phone (720×1280) | `assets/video/hero-mobile.mp4` | ambient | <1024px |
 | Transformation featured | `assets/video/transformation-main.mp4` | tap to play (with sound + controls) | all |
 | Transformation cards | `assets/video/transformation-2.mp4`, `transformation-3.mp4` | tap to play | all |
 | Life reels | `assets/video/life-1.mp4` … `life-4.mp4` | ambient (muted loop) | all |
@@ -187,7 +187,7 @@ Posters: `assets/img/posters/<same-name>.jpg` (e.g. `hero-1.jpg`). Hero clips us
 1. Header — logo, nav (Programs, Trainers, Membership, About, Join), "Book a free demo"; mobile menu + bottom bar; red scroll progress bar.
 2. Hero `#hero` — video triptych / phone video, "TRAIN HARDER. GET STRONGER.", one line, "Find your plan", discount call strip.
 3. Marquee `#marquee` — "TRAIN HARD • BODYFID • RAIPUR •".
-4. Stats `#stats` — "[X]+ MEMBERS STRONG" + bento (Since 2021, members, expert trainers, 2 sessions daily).
+4. Stats `#stats` — "RAIPUR TRAINS HERE" + open stat row (Since 2021, [X]+ members, [X] expert coaches, 10 HRS daily), see §16.
 5. Facilities `#facilities` — bento: spacious floor, separate cardio zone, steam bath, lockers, parking.
 6. Programs `#programs` — personal training, weight loss, strength, diet plans; tap → detail panel.
 7. First visit `#first-visit` — 3 beginner steps.
@@ -338,8 +338,8 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
 
 **Footer.**
 - The emblem seal sits centred at the top.
-- The giant BODYFID (#37393D) is an absolute background layer (`z-index:-1` inside the
-  footer), starting at the centre of the seal and running behind the columns.
+- The giant BODYFID (#37393D) is a background layer (`z-index:-1` inside the
+  footer) behind the columns. **Replaced in Phase 5 (§16): the word is now sized to fit and never clipped.**
 - The copyright row stays last.
 
 **Lists.** `:where(ul,ol)[role=list]` reset (zero specificity) so component padding, such as the rail gutters, applies.
@@ -378,3 +378,32 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
 **Videos.** `preload="metadata"` always. Hero slots load only when `BF_CONFIG.HERO_VIDEOS` is true (it stays false until the files exist, so no 404s); phones still inject only `hero-mobile`.
 
 **SEO.** Unique title + description per page (local terms: gym / fitness center / personal trainer / weight loss + Raipur), canonical, OG + Twitter on every page, `assets/img/share.jpg` (1200×630). HealthClub JSON-LD on index only (the generator strips it from inner pages). `sitemap.xml` and `robots.txt` live in the root. Every `DOMAIN.example` must be replaced at launch. Anton latin woff2 is preloaded.
+
+## 16. Phase 5 (corrections round)
+
+**Footer word (never clipped).** Markup: `footer > .site-footer__stage > (.site-footer__seal, .site-footer__bg > p.site-footer__wordmark, .site-footer__grid)`, then `.site-footer__bottom`.
+- The stage is a 2-row grid. Row 1 holds the seal. In row 2 the word and the columns share one cell, so the row grows to the taller of the two and the footer always contains the whole word.
+- Size: Anton "BODYFID" is **3.023em** wide, so `font-size: calc(100cqi / 3.03)` (container query on `.site-footer__bg`, max 1600px, gutter padding; `vw` fallback) fits the width.
+- Box: in a `line-height: 1` box the letters run **0.0485em → 0.939em**, so `margin: -0.0485em 0 -0.061em` trims the box to the letters. There is no `overflow: hidden` on the word. The measurements come from canvas `measureText`. Re-measure if the font changes.
+- Seal: `--seal` clamp(72px, 10vw, 128px). It dips 22% (`--seal-overlap`) over the top edge of the letters, centred.
+- At ≥1024 the word and the columns are centred together; at 1440 the word is 449px and the columns 344px, all inside it.
+- <1024 the word sits at the top of row 2. On phones (<768) the columns start under the letters (padding = overlap + 0.89 × font size + 32px), so text never sits on the word.
+- Inner pages carry the same footer markup. It was copied from index.html, so edit index first and copy.
+
+**Stats row (`#stats`).** No boxes.
+- `ul.stat-row` is 4 columns from 768px with 1px `--line` dividers, and 2×2 on phones (a hairline cross).
+- Each `li.stat` spans 2 rows with `grid-template-rows: subgrid`: the numbers share one row (bottom-aligned) and the labels the next, 8px under the number, so they line up even beside a small placeholder.
+- Label: Inter 400 gray, 14 → 16px, max 22ch.
+- The one red accent is a 48×3px `--red` line above the row. The "+" stays white.
+- Placeholders inside `.stat-num` are 0.55em, gray, with a 1px dashed underline.
+- "10 HRS": `<span data-fx="count-up" data-count-to="10">` + `.stat__unit` (0.5em). The odometer runs on the inner span only.
+- Headline "RAIPUR TRAINS HERE"; an HTML comment says to switch back to "[X]+ MEMBERS STRONG" once the member count is known.
+
+**Reel posters.** `BF_CONFIG.REELS[].poster` (540×960, `assets/img/posters/reels/reel-<ID>.jpg`).
+- reels.js adds `.has-poster` and an `<img class="reel-card__poster">` (lazy, object-fit cover). The path must be local (letters, digits, `/ . _ -`, no `..`).
+- `::after` gradient: graphite 0.94 at the bottom → 0.08 at 70% → 0.3 at the top, plus the hairline. Emblem, play disc and label sit above it (z 1).
+- If the poster fails (original or slider clone), the img and class are removed: the plain card shows.
+
+**Hero videos live.** `HERO_VIDEOS: true`. The files are pre-graded; never re-encode them. The overlay is darker for the "BODY FID" watermark in the centre of the clips: graphite 0.96 / 0.86 (35%) / 0.72 (60%) / 0.5 (85%) / 0.45 at the top.
+
+**320px.** The bottom-bar columns are `minmax(0,1fr)` and `.ig-row` wraps (both were 10px too wide).

@@ -23,11 +23,18 @@
 /* Crop from the bottom: show the bottom of each clip, hide its top */
 .hero video { object-position: center bottom; }
 
-/* Dark graphite gradient so the headline always reads */
+/* Dark graphite gradient so the headline always reads. Phase 5: the real
+   clips carry a "BODY FID" watermark near the centre, so the middle band is
+   held darker (0.7+) and the top never drops below 0.45. */
 .hero__overlay {
   position: absolute; inset: 0;
   background:
-    linear-gradient(to top, rgba(24, 25, 27, 0.96) 0%, rgba(24, 25, 27, 0.6) 45%, rgba(24, 25, 27, 0.3) 100%);
+    linear-gradient(to top,
+      rgba(24, 25, 27, 0.96) 0%,
+      rgba(24, 25, 27, 0.86) 35%,
+      rgba(24, 25, 27, 0.72) 60%,
+      rgba(24, 25, 27, 0.5) 85%,
+      rgba(24, 25, 27, 0.45) 100%);
   pointer-events: none;
 }
 
@@ -132,26 +139,53 @@
   }
 }
 
-/* ==== 4. STATS ============================================================ */
-.bento--stats {
+/* ==== 4. STATS (Phase 5: open row, no boxes) ==============================
+   Number + label grouped tight; hairline dividers between stats; one short
+   red line above the row is the only red. */
+.stat-row {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-3);
+  row-gap: 0;
+  margin-top: var(--space-4);
+  padding-top: var(--space-10);
 }
+.stat-row::before {            /* the one red accent: 48 × 3px */
+  content: "";
+  position: absolute; left: 0; top: 0;
+  width: 48px; height: 3px;
+  background: var(--red);
+}
+/* subgrid: every number sits on one shared row and every label on the next,
+   so labels line up even when a number is a small [X] placeholder */
 .stat {
-  display: flex; flex-direction: column; justify-content: space-between;
-  gap: var(--space-6);
-  min-height: 168px;
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  grid-row: span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-2);
+  padding: var(--space-6) var(--space-4) var(--space-6) 0;
 }
-.stat__label { color: var(--gray); font-size: var(--fs-sm); font-weight: 500; }
-.stat--wide { grid-column: span 2; }
+/* 2×2: hairline down the middle and across the middle */
+.stat:nth-child(even) { padding-left: var(--space-4); border-left: 1px solid var(--line); }
+.stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
+.stat .stat-num { display: inline-flex; align-items: baseline; align-self: end; white-space: nowrap; }
+.stat__unit { margin-left: 0.12em; font-size: 0.5em; line-height: 1; }
+.stat__label { color: var(--gray); font-size: var(--fs-sm); font-weight: 400; line-height: 1.4; max-width: 22ch; }
+/* Unknown numbers: smaller and quieter, still clearly a placeholder */
+.stat-num .is-placeholder {
+  font-size: 0.55em;
+  color: var(--gray);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  align-self: center;
+}
+.stat-num .is-odometer { display: inline-flex; }
 @media (min-width: 768px) {
-  .bento--stats { grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
-  .stat--wide { grid-column: span 1; }
-  .stat { min-height: 240px; padding: var(--space-6); }
+  .stat-row { grid-template-columns: repeat(4, 1fr); }
+  .stat:nth-child(n) { padding: var(--space-2) var(--space-6); border-top: 0; border-left: 0; }
+  .stat:nth-child(n + 2) { border-left: 1px solid var(--line); }
+  .stat:first-child { padding-left: 0; }
+  .stat__label { font-size: var(--fs-base); }
 }
 
 /* ==== 5. FACILITIES ======================================================= */
@@ -369,20 +403,6 @@
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3);
   color: var(--gray);
   font-size: var(--fs-sm);
-}
-
-/* Giant wordmark across the bottom — decorative, so aria-hidden in the HTML */
-.site-footer__wordmark {
-  margin-top: var(--space-8);
-  font-family: var(--font-display);
-  font-size: 32vw;         /* "BODYFID" fills the screen width */
-  line-height: 0.78;
-  text-align: center;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--surface);
-  user-select: none;
-  transform: translateY(8%);  /* let the bottom of the letters bleed off the page */
 }
 
 @media (min-width: 768px) {
@@ -744,29 +764,80 @@
 .reel__item { display: block; }
 .reel__item .reel-card { height: 100%; }
 
-/* ---- Footer layering ------------------------------------------------------
-   Foreground: seal, columns, copyright row. Background (z -1 inside the
-   footer stacking context): the giant BODYFID, #37393D on graphite, so the
-   text in front stays readable. The word starts at the seal centre and runs
-   behind the columns; on phones it scales with the width (32vw). */
+/* ---- Footer (Phase 5): seal + giant BODYFID + columns, nothing clipped ----
+   .site-footer__stage is a 2-row grid:
+     row 1  the emblem seal, centred; it overlaps the top of the letters a little
+     row 2  the giant word (background, z -1) and the columns share one cell,
+            so the row is as tall as whichever is taller: nothing is cut off.
+   Word size: Anton "BODYFID" is 3.023em wide, so 100cqi / 3.03 fits the
+   width of .site-footer__bg exactly. Its letters sit 0.0485em → 0.939em
+   inside a line-height:1 box; the negative margins trim the box to the
+   letters, so box height = letter height. No overflow:hidden on the word.
+   ≥1024 the word is centred behind the columns; below that it sits at the
+   top of the cell, right under the seal, and the stacked columns run on. */
 .site-footer {
-  --footer-pt: var(--space-16);
-  --seal: clamp(72px, 12vw, 128px);
-  padding-top: var(--footer-pt);
+  --seal: clamp(72px, 10vw, 128px);
+  --seal-overlap: calc(var(--seal) * 0.22);
+  padding-top: var(--space-16);
   padding-bottom: var(--space-6);
 }
-@media (min-width: 1024px) { .site-footer { --footer-pt: var(--space-20); } }
-.site-footer__bg {
-  position: absolute;
-  z-index: -1;
-  left: 0; right: 0;
-  top: calc(var(--footer-pt) + var(--seal) / 2);
-  pointer-events: none;
-  overflow: hidden;
+@media (min-width: 1024px) { .site-footer { padding-top: var(--space-20); } }
+.site-footer__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
 }
-.site-footer__bg .site-footer__wordmark { margin: 0; transform: none; line-height: 0.74; }
-.site-footer__seal { display: grid; justify-items: center; margin-bottom: var(--space-10); }
+.site-footer__seal {
+  grid-row: 1; grid-column: 1;
+  position: relative; z-index: 1;
+  display: grid; justify-items: center;
+  margin-bottom: calc(-1 * var(--seal-overlap));
+}
 .site-footer__seal .emblem--seal { width: var(--seal); box-shadow: 0 0 0 6px var(--graphite); }
+.site-footer__bg {
+  grid-row: 2; grid-column: 1;
+  align-self: start;
+  z-index: -1;
+  width: 100%;
+  max-width: 1600px;
+  justify-self: center;
+  padding-inline: var(--gutter);
+  container-type: inline-size;
+  pointer-events: none;
+}
+.site-footer__wordmark {
+  margin: -0.0485em 0 -0.061em;
+  font-family: var(--font-display);
+  font-size: calc((100vw - 2 * var(--gutter)) / 3.03); /* fallback */
+  font-size: calc(100cqi / 3.03);
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--surface);
+  user-select: none;
+}
+.site-footer__grid {
+  grid-row: 2; grid-column: 1;
+  align-self: start;
+  position: relative;
+  /* clear the part of the seal that dips into this row */
+  padding-top: calc(var(--seal-overlap) + var(--space-10));
+}
+/* Phones: the stacked columns start just under the letters (word height =
+   0.89 × its font size), so the logo and text never sit on the grey word. */
+@media (max-width: 767px) {
+  .site-footer__grid {
+    padding-top: calc(var(--seal-overlap) + (100vw - 2 * var(--gutter)) / 3.03 * 0.89 + var(--space-8));
+  }
+}
+@media (min-width: 1024px) {
+  .site-footer__bg,
+  .site-footer__grid { align-self: center; }
+  .site-footer__grid { padding-block: var(--seal-overlap); }
+}
 .site-footer__bottom { position: relative; }
 
 /* ---- About → Visit us: building photo (BODYFID sign) beside the map ----- */

@@ -242,26 +242,31 @@
   <section class="section stats" id="stats" aria-labelledby="stats-title">
     <div class="container">
       <div class="section-head">
-        <!-- TODO: replace [X] with the real member count -->
-        <h2 class="h-section" id="stats-title" data-fx="scroll-reveal"><span class="is-placeholder">[X]</span>+ members strong</h2>
+        <!-- OWNER: when the member count is known, switch this headline back to
+             "<span class="is-placeholder">[X]</span>+ members strong" with the real number. -->
+        <h2 class="h-section" id="stats-title" data-fx="scroll-reveal">Raipur trains here</h2>
         <p class="lede">Students, office workers, parents and first timers, all training under one roof since 2021.</p>
       </div>
-      <ul class="bento bento--stats" role="list">
-        <li class="stat stat--wide">
+      <!-- Open stat row: 4 across on desktop with hairline dividers, 2×2 on phones.
+           One red accent only: the short line above the row. -->
+      <ul class="stat-row" role="list">
+        <li class="stat">
           <span class="stat-num" data-fx="count-up" data-count-to="2021">2021</span>
           <span class="stat__label">Training Raipur since</span>
         </li>
         <li class="stat">
+          <!-- TODO: real member count, then data-count-to="NUMBER" -->
           <span class="stat-num" data-fx="count-up" data-count-to=""><span class="is-placeholder">[X]</span>+</span>
           <span class="stat__label">Active members</span>
         </li>
         <li class="stat">
+          <!-- TODO: real coach count, then data-count-to="NUMBER" -->
           <span class="stat-num" data-fx="count-up" data-count-to=""><span class="is-placeholder">[X]</span></span>
-          <span class="stat__label">Expert trainers</span>
+          <span class="stat__label">Expert coaches</span>
         </li>
-        <li class="stat stat--wide">
-          <span class="stat-num" data-fx="count-up" data-count-to="2">2</span>
-          <span class="stat__label">Sessions daily, morning and evening</span>
+        <li class="stat">
+          <span class="stat-num"><span data-fx="count-up" data-count-to="10">10</span><span class="stat__unit">hrs</span></span>
+          <span class="stat__label">Training daily, 6–11 AM and 5–10 PM</span>
         </li>
       </ul>
     </div>
@@ -754,13 +759,15 @@
      14. FOOTER
      ================================================================ -->
 <footer class="site-footer">
-  <!-- Background layer: the giant low-contrast BODYFID sits BEHIND the columns.
-       Its top edge lines up with the centre of the emblem seal. Decorative. -->
-  <div class="site-footer__bg" aria-hidden="true">
-    <p class="site-footer__wordmark">BODYFID</p>
-  </div>
+  <!-- Stage: the seal on top, then the giant BODYFID (decorative background
+       layer, sized to fit the width, never clipped) and the columns stacked
+       in the same grid cell, so the footer always grows to fit both. -->
+  <div class="site-footer__stage">
   <div class="site-footer__seal">
     <img class="emblem emblem--seal" src="assets/img/brand/emblem-192.png" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+  </div>
+  <div class="site-footer__bg" aria-hidden="true">
+    <p class="site-footer__wordmark">BODYFID</p>
   </div>
 
   <div class="container site-footer__grid">
@@ -810,6 +817,7 @@
         <span class="media-ph__label">Google Map goes here</span>
       </div>
     </div>
+  </div>
   </div>
 
   <div class="container site-footer__bottom">

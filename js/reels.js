@@ -27,12 +27,19 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   }
+  // Poster paths are local files only (no protocol, no "..")
+  function safePath(p) {
+    p = String(p || "");
+    return /^[A-Za-z0-9_/.-]+$/.test(p) && p.indexOf("..") === -1 ? p : "";
+  }
   function reelUrl(id) { return "https://www.instagram.com/reel/" + id + "/"; }
 
   function card(reel, extraClass) {
     var id = safeId(reel.id), label = esc(reel.label || "Reel");
-    return '<a class="reel-card' + (extraClass || "") + '" draggable="false" href="' + reelUrl(id) + '" target="_blank" rel="noopener"' +
+    var poster = safePath(reel.poster);
+    return '<a class="reel-card' + (poster ? " has-poster" : "") + (extraClass || "") + '" draggable="false" href="' + reelUrl(id) + '" target="_blank" rel="noopener"' +
       ' data-panel-target="reel-' + id + '" data-reel="' + id + '" aria-label="Watch reel: ' + label + '">' +
+        (poster ? '<img class="reel-card__poster" src="' + poster + '" alt="" width="540" height="960" loading="lazy" decoding="async" draggable="false">' : "") +
         '<img class="emblem reel-card__emblem" src="' + EMBLEM + '" alt="" width="192" height="192" loading="lazy">' +
         '<span class="reel-card__play" aria-hidden="true">' + PLAY + "</span>" +
         '<span class="reel-card__foot">' +
@@ -66,6 +73,13 @@
       var cls = featured && i === 0 ? " reel-card--featured" : "";
       return '<li class="' + (list.getAttribute("data-reel-item") || "") + '">' + card(r, cls) + "</li>";
     }).join("");
+    // Poster missing? Drop it and fall back to the plain card.
+    list.querySelectorAll(".reel-card__poster").forEach(function (img) {
+      img.addEventListener("error", function () {
+        img.closest(".reel-card").classList.remove("has-poster");
+        img.remove();
+      }, { once: true });
+    });
     reels.forEach(function (r) {
       var id = "reel-" + safeId(r.id);
       if (!document.getElementById(id)) document.body.appendChild(template(r));

@@ -202,13 +202,15 @@
      14. FOOTER
      ================================================================ -->
 <footer class="site-footer">
-  <!-- Background layer: the giant low-contrast BODYFID sits BEHIND the columns.
-       Its top edge lines up with the centre of the emblem seal. Decorative. -->
-  <div class="site-footer__bg" aria-hidden="true">
-    <p class="site-footer__wordmark">BODYFID</p>
-  </div>
+  <!-- Stage: the seal on top, then the giant BODYFID (decorative background
+       layer, sized to fit the width, never clipped) and the columns stacked
+       in the same grid cell, so the footer always grows to fit both. -->
+  <div class="site-footer__stage">
   <div class="site-footer__seal">
     <img class="emblem emblem--seal" src="assets/img/brand/emblem-192.png" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+  </div>
+  <div class="site-footer__bg" aria-hidden="true">
+    <p class="site-footer__wordmark">BODYFID</p>
   </div>
 
   <div class="container site-footer__grid">
@@ -258,6 +260,7 @@
         <span class="media-ph__label">Google Map goes here</span>
       </div>
     </div>
+  </div>
   </div>
 
   <div class="container site-footer__bottom">

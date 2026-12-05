@@ -173,3 +173,47 @@ Plan: `docs/superpowers/plans/2026-12-05-bodyfid-phase4.md`. Details: DESIGN.md 
 
 ### Owner must provide
 WhatsApp number, phone, [area] in the address, map embed, yearly price, plan prices (optional), opening days (confirm Mo–Su), owner story, member count, expert-trainer count, 3 reviews, trainer names/photos, hero videos + posters (then set `HERO_VIDEOS: true`), and the domain (replace `DOMAIN.example`).
+
+## Phase 5: corrections round (done 2026-12-05)
+Plan: `docs/superpowers/plans/2026-12-05-bodyfid-phase5.md`. Details: DESIGN.md §16.
+
+### Changes
+- **A. Footer word**:
+  - It is sized to fit the width (`100cqi / 3.03`, from Anton's measured 3.023em advance).
+  - Its box is trimmed to the real letter height, with no overflow clipping.
+  - The seal sits centred just above it, overlapping the top edge by 22%.
+  - The word and columns share one grid cell, so the footer always grows to fit.
+  - On phones the columns start under the word.
+  - All 6 pages updated.
+- **B. Reel posters**:
+  - A `poster` for each of the 7 reels in config.js, shown as a cover image with a graphite bottom gradient.
+  - Small emblem on top.
+  - Plain-card fallback if the file fails.
+- **C. Stats**:
+  - The boxes are gone: an open 4-column row with hairline dividers (2×2 on phones), the number with its label right under it, and labels aligned via subgrid.
+  - "Expert trainers" → "Expert coaches"; "2 sessions" → "10 HRS / Training daily, 6–11 AM and 5–10 PM".
+  - Headline "RAIPUR TRAINS HERE" with a switch-back comment.
+  - Smaller gray placeholders; one short red line.
+- **D. Hero videos**:
+  - `HERO_VIDEOS: true`; the paths were already correct.
+  - The overlay is darker through the middle for the watermark.
+- **Found while checking**:
+  - Home was 10px too wide at 320 (bottom bar and Instagram row). Fixed.
+
+### Checks (Playwright via installed Chrome, file://, Home at 1440 + 390, plus reduced motion)
+- Hero:
+  - 1440: 3 clips play (hero-1/2/3).
+  - 390: only hero-mobile plays.
+  - Reduced motion: the posters show, there is no autoplay and the clips are paused at 0.
+  - The headline reads clearly; the watermark is only faint.
+- Stats: the labels sit 8px under the numbers and are aligned across the row; the 2×2 grid works on phones.
+- Reel posters: all 7 load (540px wide).
+- Footer word:
+  - 1440: 449px font, letters span 42–1398px, letter top under the seal and bottom above the copyright row.
+  - 390: 118px font, 16–374px.
+- Overflow: none at 1440, 390 or 320 (Home). Console clean.
+- Screenshots: hero, #stats and footer at 1440 and 390 only.
+- Pre-existing, not fixed (outside this round): at 320px, join.html (stepper, 384px), membership.html and programs.html (chat bubbles + chips, 338px) are wider than the screen.
+
+### Owner must provide
+Member count (then switch the stats headline back to "[X]+ MEMBERS STRONG"), coach count, plus everything from Phase 4: WhatsApp number, phone, [area], map embed, prices, opening days, owner story, reviews, trainer names/photos, domain.
