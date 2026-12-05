@@ -5,18 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BODYFID Fitness Center | Gym in Raipur since 2021</title>
   <meta name="description" content="BODYFID is a gym in Raipur with personal trainers, weight loss and strength programs and diet plans. Beginners welcome. Open 6–11 AM and 5–10 PM. Book a free demo.">
-  <!-- LAUNCH: replace https://DOMAIN.example with the real domain here, in og:url / og:image,
-       sitemap.xml and robots.txt (search for DOMAIN.example). -->
-  <link rel="canonical" href="https://DOMAIN.example/">
+  <!-- PREVIEW HOSTING: canonical, og:url, og:image, twitter:image and the JSON-LD
+       point at the GitHub Pages preview (https://workwithpratul-collab.github.io/bodyfid-site/).
+       LAUNCH: replace https://workwithpratul-collab.github.io/bodyfid-site/ with the real domain (https://workwithpratul-collab.github.io/bodyfid-site/)
+       on every page and in sitemap.xml + robots.txt. -->
+  <link rel="canonical" href="https://workwithpratul-collab.github.io/bodyfid-site/">
   <meta name="theme-color" content="#18191B">
 
-  <!-- Motion guard: hides only the big headline until js/animations.js animates
-       it in. Removes itself after 3 s no matter what, so text never stays hidden. -->
+  <!-- Early flags, set before first paint:
+       - preview-off: the preview strip was dismissed this session
+       - is-arriving: the last page left with a brush wipe; it is wiped away by
+         js/brush.js, and removed here after 1.2 s no matter what
+       - fx-pending: hides only the big headline until js/animations.js animates
+         it in; removed after 3 s no matter what, so text never stays hidden -->
   <script>
     (function (d) {
+      var h = d.documentElement, s = null;
+      try { s = window.sessionStorage; } catch (e) {}
+      if (s && s.getItem("bf-preview-dismissed") === "1") h.classList.add("preview-off");
       if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      d.documentElement.classList.add("fx-pending");
-      setTimeout(function () { d.documentElement.classList.remove("fx-pending"); }, 3000);
+      if (s && s.getItem("bf-wipe") === "1") {
+        s.removeItem("bf-wipe");
+        h.classList.add("is-arriving");
+        setTimeout(function () { h.classList.remove("is-arriving", "is-revealing"); }, 1200);
+      }
+      h.classList.add("fx-pending");
+      setTimeout(function () { h.classList.remove("fx-pending"); }, 3000);
     })(document);
   </script>
 
@@ -24,33 +38,36 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BODYFID Fitness Center">
   <meta property="og:locale" content="en_IN">
-  <meta property="og:url" content="https://DOMAIN.example/">
+  <meta property="og:url" content="https://workwithpratul-collab.github.io/bodyfid-site/">
   <meta property="og:title" content="BODYFID Fitness Center | Gym in Raipur since 2021">
-  <meta property="og:description" content="Train harder. Get stronger. A Raipur gym with coaches on the floor, morning and evening. Book a free demo.">
-  <meta property="og:image" content="https://DOMAIN.example/assets/img/share.jpg">
+  <meta property="og:description" content="Train harder. Get stronger. A Raipur gym with trainers on the floor, morning and evening. Book a free demo.">
+  <meta property="og:image" content="https://workwithpratul-collab.github.io/bodyfid-site/assets/img/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="BODYFID Fitness Center logo over the training floor">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="BODYFID Fitness Center | Gym in Raipur since 2021">
-  <meta name="twitter:description" content="Train harder. Get stronger. A Raipur gym with coaches on the floor, morning and evening. Book a free demo.">
-  <meta name="twitter:image" content="https://DOMAIN.example/assets/img/share.jpg">
+  <meta name="twitter:description" content="Train harder. Get stronger. A Raipur gym with trainers on the floor, morning and evening. Book a free demo.">
+  <meta name="twitter:image" content="https://workwithpratul-collab.github.io/bodyfid-site/assets/img/share.jpg">
 
   <!-- Brand icons -->
   <link rel="icon" href="assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="assets/img/brand/icon-512.png" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png" sizes="180x180">
 
-  <!-- Fonts: Anton (headlines) + Inter 400/500 (everything else) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Anton (latin) is preloaded: the hero headline uses it. font-display: swap via &display=swap -->
-  <link rel="preload" href="https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&display=swap">
+  <!-- Fonts: self-hosted Anton + Inter (css/tokens.css). Preloaded so the
+       headline and body text paint in the right font straight away. -->
+  <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-
-  <!-- Lenis base styles (smooth scroll, set up in js/animations.js) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
+  <!-- Hero posters: painted at once as the slot background (css/sections.css),
+       so the first frame shows before any script. media = each screen fetches
+       only its own posters. -->
+  <link rel="preload" as="image" href="assets/img/posters/hero-mobile.webp" media="(max-width: 1023px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/posters/hero-1.webp" media="(min-width: 1024px)">
+  <link rel="preload" as="image" href="assets/img/posters/hero-2.webp" media="(min-width: 1024px)">
+  <link rel="preload" as="image" href="assets/img/posters/hero-3.webp" media="(min-width: 1024px)">
 
   <!-- Site styles: order matters (tokens → base → components → sections) -->
   <link rel="stylesheet" href="css/tokens.css">
@@ -68,9 +85,9 @@
     "@type": "HealthClub",
     "name": "BODYFID Fitness Center",
     "description": "Gym in Raipur with personal training, weight loss, strength training and diet plans. Beginners welcome.",
-    "url": "https://DOMAIN.example/",
-    "image": "https://DOMAIN.example/assets/img/share.jpg",
-    "logo": "https://DOMAIN.example/assets/img/brand/icon-512.png",
+    "url": "https://workwithpratul-collab.github.io/bodyfid-site/",
+    "image": "https://workwithpratul-collab.github.io/bodyfid-site/assets/img/share.jpg",
+    "logo": "https://workwithpratul-collab.github.io/bodyfid-site/assets/img/brand/icon-512.png",
     "foundingDate": "2021",
     "telephone": "[phone to be added]",
     "address": {
@@ -91,10 +108,19 @@
   }
   </script>
 </head>
-<body>
+<body data-brush-snake>
 
 <!-- SHARED:HEADER:START — identical on every page (only aria-current changes) -->
 <a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Preview notice: shown while BF_CONFIG.PREVIEW_MODE is true (js/config.js).
+     "Hide" keeps it away for this browser session. -->
+<div class="preview-strip" data-preview-strip>
+  <p class="preview-strip__text"><span class="preview-strip__dot" aria-hidden="true"></span>Preview: final details coming from BODYFID</p>
+  <button class="preview-strip__close" type="button" aria-label="Hide the preview notice" data-preview-close>
+    <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+</div>
 
 <!-- 1a. Scroll progress bar (Phase 2: ScrollTrigger "Scroll Progress") -->
 <div class="progress-bar" data-fx="scroll-progress" aria-hidden="true"></div>
@@ -103,7 +129,7 @@
 <header class="site-header" data-header>
   <div class="container site-header__inner">
     <a class="brand" href="index.html">
-      <img class="brand__logo" src="assets/img/brand/logo-wordmark.png" alt="BODYFID Fitness Center" width="2317" height="561">
+      <img class="brand__logo" src="assets/img/brand/logo-wordmark-400.webp" srcset="assets/img/brand/logo-wordmark-400.webp 400w, assets/img/brand/logo-wordmark-800.webp 800w" sizes="(min-width: 1024px) 165px, 132px" alt="BODYFID Fitness Center" width="2317" height="561">
     </a>
 
     <nav class="site-nav" aria-label="Main">
@@ -137,12 +163,12 @@
   <div class="mobile-menu__footer">
     <a class="btn btn--primary btn--block" href="join.html?extra=demo">Book a free demo</a>
     <!-- Phone comes from js/config.js (PHONE). No number yet → "coming soon" state. -->
-    <a class="btn btn--ghost btn--block is-pending" data-link="phone" aria-disabled="true">
+    <a href="join.html" class="btn btn--ghost btn--block is-pending" data-link="phone">
       <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
       Call the gym
     </a>
     <div class="mobile-menu__meta">
-      <img class="emblem emblem--sm" src="assets/img/brand/emblem-192.png" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+      <img class="emblem emblem--sm" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
       <p class="mobile-menu__hours">Morning <span data-config="hours-morning">6–11 AM</span> · Evening <span data-config="hours-evening">5–10 PM</span></p>
     </div>
   </div>
@@ -152,11 +178,18 @@
 <div class="bottom-bar">
   <a class="btn btn--primary" href="join.html">Join</a>
   <!-- WhatsApp number comes from js/config.js (WHATSAPP_NUMBER) -->
-  <a class="btn btn--surface is-pending" data-link="whatsapp" aria-disabled="true">
+  <a href="join.html" class="btn btn--surface is-pending" data-link="whatsapp">
     <svg class="icon icon--sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
     WhatsApp
   </a>
 </div>
+<!-- 1e. Floating WhatsApp button: tablet + desktop only (phones use the bottom
+     bar). Number from js/config.js; without one it opens the join form.
+     Removed on join.html by js/main.js. -->
+<a class="wa-float" href="join.html" data-link="whatsapp" data-wa-text="Hi BODYFID, I have a question." data-no-tag aria-label="Chat with us on WhatsApp">
+  <span class="wa-float__label" aria-hidden="true">Chat with us</span>
+  <span class="wa-float__btn"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></span>
+</a>
 <!-- SHARED:HEADER:END -->
 
 <main id="main">
@@ -169,17 +202,17 @@
   <section class="hero" id="hero" aria-labelledby="hero-title">
     <div class="hero__media" aria-hidden="true">
       <div class="hero__triptych">
-        <div class="video-slot hero__clip" data-video-src="assets/video/hero-1.mp4" data-video-poster="assets/img/posters/hero-1.jpg" data-video-media="desktop" data-video-mode="ambient">
+        <div class="video-slot hero__clip" data-video-src="assets/video/hero-1.mp4" data-video-poster="assets/img/posters/hero-1.webp" data-video-media="desktop" data-video-mode="ambient">
           <span class="video-slot__label">Hero video 1<code>assets/video/hero-1.mp4</code></span>
         </div>
-        <div class="video-slot hero__clip" data-video-src="assets/video/hero-2.mp4" data-video-poster="assets/img/posters/hero-2.jpg" data-video-media="desktop" data-video-mode="ambient">
+        <div class="video-slot hero__clip" data-video-src="assets/video/hero-2.mp4" data-video-poster="assets/img/posters/hero-2.webp" data-video-media="desktop" data-video-mode="ambient">
           <span class="video-slot__label">Hero video 2<code>assets/video/hero-2.mp4</code></span>
         </div>
-        <div class="video-slot hero__clip" data-video-src="assets/video/hero-3.mp4" data-video-poster="assets/img/posters/hero-3.jpg" data-video-media="desktop" data-video-mode="ambient">
+        <div class="video-slot hero__clip" data-video-src="assets/video/hero-3.mp4" data-video-poster="assets/img/posters/hero-3.webp" data-video-media="desktop" data-video-mode="ambient">
           <span class="video-slot__label">Hero video 3<code>assets/video/hero-3.mp4</code></span>
         </div>
       </div>
-      <div class="video-slot hero__phone" data-video-src="assets/video/hero-mobile.mp4" data-video-poster="assets/img/posters/hero-mobile.jpg" data-video-media="mobile" data-video-mode="ambient">
+      <div class="video-slot hero__phone" data-video-src="assets/video/hero-mobile.mp4" data-video-poster="assets/img/posters/hero-mobile.webp" data-video-media="mobile" data-video-mode="ambient">
         <span class="video-slot__label">Phone hero video<code>assets/video/hero-mobile.mp4</code></span>
       </div>
       <div class="hero__overlay"></div>
@@ -187,20 +220,20 @@
 
     <div class="container hero__content">
       <!-- Brand lockup above the headline (not the h1). Rises in just before the letters. -->
-      <img class="hero__logo" src="assets/img/brand/logo-wordmark.png" alt="BODYFID Fitness Center" width="2317" height="561" fetchpriority="high" data-fx-logo>
+      <img class="hero__logo" src="assets/img/brand/logo-wordmark-400.webp" srcset="assets/img/brand/logo-wordmark-400.webp 400w, assets/img/brand/logo-wordmark-800.webp 800w" sizes="(min-width: 1024px) 360px, 220px" alt="BODYFID Fitness Center" width="2317" height="561" fetchpriority="high" data-fx-logo>
       <!-- Phase 2: letters slam in (React Bits "Split Text"). aria-label keeps it readable once split. -->
       <h1 class="h-display hero__title" id="hero-title" data-fx="split-text" aria-label="Train harder. Get stronger.">
         <span class="word" aria-hidden="true">Train</span> <span class="word" aria-hidden="true">harder.</span><br>
         <span class="word" aria-hidden="true">Get</span> <span class="word" aria-hidden="true">stronger.</span>
       </h1>
-      <p class="hero__lede" data-fx-enter>Raipur’s gym for first timers and regulars alike. Coaches who show you how, morning and evening.</p>
+      <p class="hero__lede" data-fx-enter>Raipur’s gym for first timers and regulars alike. Trainers who show you how, morning and evening.</p>
       <div class="hero__actions" data-fx-enter>
         <a class="btn btn--primary" href="join.html" data-fx="magnet">
           Find your plan
           <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <!-- Phone from js/config.js (PHONE) -->
-        <a class="hero__strip is-pending" data-link="phone" aria-disabled="true">
+        <a href="join.html" class="hero__strip is-pending" data-link="phone">
           <span class="hero__strip-icon" aria-hidden="true">
             <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
           </span>
@@ -255,14 +288,14 @@
           <span class="stat__label">Training Raipur since</span>
         </li>
         <li class="stat">
-          <!-- TODO: real member count, then data-count-to="NUMBER" -->
-          <span class="stat-num" data-fx="count-up" data-count-to=""><span class="is-placeholder">[X]</span>+</span>
+          <!-- TODO: real member count: replace the chip with NUMBER+ and set data-count-to="NUMBER" -->
+          <span class="stat-num" data-fx="count-up" data-count-to=""><span class="is-placeholder">Coming soon</span></span>
           <span class="stat__label">Active members</span>
         </li>
         <li class="stat">
-          <!-- TODO: real coach count, then data-count-to="NUMBER" -->
-          <span class="stat-num" data-fx="count-up" data-count-to=""><span class="is-placeholder">[X]</span></span>
-          <span class="stat__label">Expert coaches</span>
+          <!-- TODO: real trainer count: replace the chip with NUMBER and set data-count-to="NUMBER" -->
+          <span class="stat-num" data-fx="count-up" data-count-to=""><span class="is-placeholder">Coming soon</span></span>
+          <span class="stat__label">Expert trainers</span>
         </li>
         <li class="stat">
           <span class="stat-num"><span data-fx="count-up" data-count-to="10">10</span><span class="stat__unit">hrs</span></span>
@@ -284,7 +317,7 @@
       </div>
       <ul class="bento bento--facilities" role="list" data-fx="magic-bento">
         <li class="bento__tile bento__tile--floor">
-          <div class="media-ph" data-img="assets/img/facility-floor.jpg" role="img" aria-label="Photo coming soon: the main training floor">
+          <div class="media-ph" data-img="assets/img/facility-floor.jpg" role="img" aria-label="Photo coming soon: the main training floor" data-sizes="(min-width: 1024px) 45vw, (min-width: 768px) 50vw, 92vw">
             <span class="media-ph__label">Photo: main training floor</span>
           </div>
           <div class="bento__copy">
@@ -293,7 +326,7 @@
           </div>
         </li>
         <li class="bento__tile bento__tile--cardio">
-          <div class="media-ph" data-img="assets/img/facility-cardio.jpg" role="img" aria-label="Photo coming soon: cardio zone">
+          <div class="media-ph" data-img="assets/img/facility-cardio.jpg" role="img" aria-label="Photo coming soon: cardio zone" data-sizes="(min-width: 1024px) 45vw, (min-width: 768px) 50vw, 92vw">
             <span class="media-ph__label">Photo: cardio zone</span>
           </div>
           <div class="bento__copy">
@@ -302,7 +335,7 @@
           </div>
         </li>
         <li class="bento__tile bento__tile--steam">
-          <div class="media-ph" data-img="assets/img/facility-steam.jpg" role="img" aria-label="Photo coming soon: steam bath">
+          <div class="media-ph" data-img="assets/img/facility-steam.jpg" role="img" aria-label="Photo coming soon: steam bath" data-sizes="(min-width: 1024px) 45vw, (min-width: 768px) 50vw, 92vw">
             <span class="media-ph__label">Photo: steam bath</span>
           </div>
           <div class="bento__copy">
@@ -311,7 +344,7 @@
           </div>
         </li>
         <li class="bento__tile bento__tile--lockers">
-          <div class="media-ph" data-img="assets/img/facility-lockers.jpg" role="img" aria-label="Photo coming soon: locker area">
+          <div class="media-ph" data-img="assets/img/facility-lockers.jpg" role="img" aria-label="Photo coming soon: locker area" data-sizes="(min-width: 1024px) 45vw, (min-width: 768px) 50vw, 92vw">
             <span class="media-ph__label">Photo: lockers</span>
           </div>
           <div class="bento__copy">
@@ -320,7 +353,7 @@
           </div>
         </li>
         <li class="bento__tile bento__tile--parking">
-          <div class="media-ph" data-img="assets/img/facility-parking.jpg" role="img" aria-label="Photo coming soon: parking">
+          <div class="media-ph" data-img="assets/img/facility-parking.jpg" role="img" aria-label="Photo coming soon: parking" data-sizes="(min-width: 1024px) 45vw, (min-width: 768px) 50vw, 92vw">
             <span class="media-ph__label">Photo: parking</span>
           </div>
           <div class="bento__copy">
@@ -342,18 +375,18 @@
     <div class="container">
       <div class="section-head">
         <h2 class="h-section" id="programs-title" data-fx="scroll-reveal">Pick your program</h2>
-        <p class="lede">Four ways to train with us. Not sure which one fits? A coach will help you choose on your first visit.</p>
+        <p class="lede">Four ways to train with us. Not sure which one fits? A trainer will help you choose on your first visit.</p>
       </div>
 
       <ul class="rail programs__list" role="list" data-fx="program-arc">
         <li>
           <button class="card program-card" type="button" data-panel-target="panel-pt" data-fx="morph-dialog">
-            <div class="media-ph" data-img="assets/img/program-personal.jpg" role="img" aria-label="Photo coming soon: coach guiding a member one to one">
+            <div class="media-ph" data-img="assets/img/program-personal.jpg" role="img" aria-label="Photo coming soon: trainer guiding a member one to one" data-sizes="(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 75vw">
               <span class="media-ph__label">Photo: personal training</span>
             </div>
             <div class="card__body">
               <h3 class="h-card">Personal training</h3>
-              <p class="card__text">One coach, one plan, your pace.</p>
+              <p class="card__text">One trainer, one plan, your pace.</p>
               <span class="card__more">See details
                 <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </span>
@@ -362,7 +395,7 @@
           <template id="panel-pt">
             <div class="media-ph" data-img="assets/img/program-personal.jpg" role="img" aria-label="Photo coming soon: personal training session"><span class="media-ph__label">Photo: personal training</span></div>
             <h2>Personal training</h2>
-            <p>A coach works with you one to one. Every session is planned around your goal, your schedule and how your body feels that day.</p>
+            <p>A trainer works with you one to one. Every session is planned around your goal, your schedule and how your body feels that day.</p>
             <ul>
               <li>A plan built for you, not copied from the internet</li>
               <li>Your form checked on every lift</li>
@@ -374,7 +407,7 @@
 
         <li>
           <button class="card program-card" type="button" data-panel-target="panel-wl" data-fx="morph-dialog">
-            <div class="media-ph" data-img="assets/img/program-weightloss.jpg" role="img" aria-label="Photo coming soon: member on the cardio floor">
+            <div class="media-ph" data-img="assets/img/program-weightloss.jpg" role="img" aria-label="Photo coming soon: member on the cardio floor" data-sizes="(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 75vw">
               <span class="media-ph__label">Photo: weight loss</span>
             </div>
             <div class="card__body">
@@ -400,7 +433,7 @@
 
         <li>
           <button class="card program-card" type="button" data-panel-target="panel-st" data-fx="morph-dialog">
-            <div class="media-ph" data-img="assets/img/program-strength.jpg" role="img" aria-label="Photo coming soon: barbell squat">
+            <div class="media-ph" data-img="assets/img/program-strength.jpg" role="img" aria-label="Photo coming soon: barbell squat" data-sizes="(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 75vw">
               <span class="media-ph__label">Photo: strength</span>
             </div>
             <div class="card__body">
@@ -417,7 +450,7 @@
             <p>Squat, deadlift, bench press. Start light, learn the technique, then add weight step by step.</p>
             <ul>
               <li>Technique first, weight second</li>
-              <li>A coach to spot and correct you</li>
+              <li>A trainer to spot and correct you</li>
               <li>A clear plan for getting stronger every month</li>
             </ul>
             <div class="panel__actions"><a class="btn btn--primary" href="join.html?goal=strength">Find your plan</a></div>
@@ -426,7 +459,7 @@
 
         <li>
           <button class="card program-card" type="button" data-panel-target="panel-diet" data-fx="morph-dialog">
-            <div class="media-ph" data-img="assets/img/program-diet.jpg" role="img" aria-label="Photo coming soon: healthy home cooked meal">
+            <div class="media-ph" data-img="assets/img/program-diet.jpg" role="img" aria-label="Photo coming soon: healthy home cooked meal" data-sizes="(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 75vw">
               <span class="media-ph__label">Photo: diet plans</span>
             </div>
             <div class="card__body">
@@ -466,17 +499,17 @@
         <li class="step">
           <span class="step__num" aria-hidden="true">01</span>
           <h3 class="h-card">Walk in or book a free demo</h3>
-          <p>Come in during morning or evening hours, or book ahead so a coach is ready for you. Wear comfortable clothes and bring water.</p>
+          <p>Come in during morning or evening hours, or book ahead so a trainer is ready for you. Wear comfortable clothes and bring water.</p>
         </li>
         <li class="step">
           <span class="step__num" aria-hidden="true">02</span>
-          <h3 class="h-card">Meet a coach, set your goal</h3>
+          <h3 class="h-card">Meet a trainer, set your goal</h3>
           <p>A short, friendly chat about what you want: lose weight, get stronger, feel fitter. No judgement, no tests you can fail.</p>
         </li>
         <li class="step">
           <span class="step__num" aria-hidden="true">03</span>
           <h3 class="h-card">Get your plan and start</h3>
-          <p>Leave with a plan that matches your level. Your coach shows you every exercise, so you always know what to do next.</p>
+          <p>Leave with a plan that matches your level. Your trainer shows you every exercise, so you always know what to do next.</p>
         </li>
       </ol>
       <div class="first-visit__foot">
@@ -493,14 +526,14 @@
   <section class="section coaches" id="coaches" aria-labelledby="coaches-title">
     <div class="container">
       <div class="section-head">
-        <h2 class="h-section" id="coaches-title" data-fx="scroll-reveal">Coaches in your corner</h2>
-        <p class="lede">Coaches are on the floor every session. Here’s what they can help you with.</p>
+        <h2 class="h-section" id="coaches-title" data-fx="scroll-reveal">Trainers in your corner</h2>
+        <p class="lede">Trainers are on the floor every session. Here’s what they can help you with.</p>
       </div>
       <ul class="rail coaches__list" role="list">
         <li>
           <button class="card coach-card" type="button" data-panel-target="panel-coach-strength" data-fx="tilt morph-dialog">
-            <div class="media-ph" data-img="assets/img/coach-strength.jpg" role="img" aria-label="Photo coming soon: strength coach from the neck down, holding a barbell">
-              <span class="media-ph__label">Photo: strength coach</span>
+            <div class="media-ph" data-img="assets/img/coach-strength.jpg" role="img" aria-label="Photo coming soon: strength trainer from the neck down, holding a barbell" data-sizes="(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 75vw">
+              <span class="media-ph__label">Photo: strength trainer</span>
             </div>
             <div class="card__body">
               <h3 class="h-card">Strength coaching</h3>
@@ -511,17 +544,17 @@
             </div>
           </button>
           <template id="panel-coach-strength">
-            <div class="media-ph" data-img="assets/img/coach-strength.jpg" role="img" aria-label="Photo coming soon: strength coach"><span class="media-ph__label">Photo: strength coach</span></div>
+            <div class="media-ph" data-img="assets/img/coach-strength.jpg" role="img" aria-label="Photo coming soon: strength trainer"><span class="media-ph__label">Photo: strength trainer</span></div>
             <h2>Strength coaching</h2>
             <p>For anyone who wants to lift with confidence, from your first squat to your heaviest deadlift.</p>
             <ul><li>Barbell and dumbbell technique</li><li>Programs that add weight safely</li><li>Mobility work to keep joints happy</li></ul>
-            <div class="panel__actions"><a class="btn btn--primary" href="join.html?goal=strength">Train with a strength coach</a></div>
+            <div class="panel__actions"><a class="btn btn--primary" href="join.html?goal=strength">Train with a strength trainer</a></div>
           </template>
         </li>
         <li>
           <button class="card coach-card" type="button" data-panel-target="panel-coach-wl" data-fx="tilt morph-dialog">
-            <div class="media-ph" data-img="assets/img/coach-weightloss.jpg" role="img" aria-label="Photo coming soon: weight loss coach from the neck down, on the cardio floor">
-              <span class="media-ph__label">Photo: weight loss coach</span>
+            <div class="media-ph" data-img="assets/img/coach-weightloss.jpg" role="img" aria-label="Photo coming soon: weight loss trainer from the neck down, on the cardio floor" data-sizes="(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 75vw">
+              <span class="media-ph__label">Photo: weight loss trainer</span>
             </div>
             <div class="card__body">
               <h3 class="h-card">Weight loss coaching</h3>
@@ -532,7 +565,7 @@
             </div>
           </button>
           <template id="panel-coach-wl">
-            <div class="media-ph" data-img="assets/img/coach-weightloss.jpg" role="img" aria-label="Photo coming soon: weight loss coach"><span class="media-ph__label">Photo: weight loss coach</span></div>
+            <div class="media-ph" data-img="assets/img/coach-weightloss.jpg" role="img" aria-label="Photo coming soon: weight loss trainer"><span class="media-ph__label">Photo: weight loss trainer</span></div>
             <h2>Weight loss coaching</h2>
             <p>Training sessions and daily habits planned together, so the weight comes off and stays off.</p>
             <ul><li>Mixed cardio and strength sessions</li><li>Realistic targets, checked regularly</li><li>Support on the days motivation is low</li></ul>
@@ -541,7 +574,7 @@
         </li>
         <li>
           <button class="card coach-card" type="button" data-panel-target="panel-coach-pt" data-fx="tilt morph-dialog">
-            <div class="media-ph" data-img="assets/img/coach-personal.jpg" role="img" aria-label="Photo coming soon: personal trainer from the neck down, guiding a member">
+            <div class="media-ph" data-img="assets/img/coach-personal.jpg" role="img" aria-label="Photo coming soon: personal trainer from the neck down, guiding a member" data-sizes="(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 75vw">
               <span class="media-ph__label">Photo: personal trainer</span>
             </div>
             <div class="card__body">
@@ -562,8 +595,8 @@
         </li>
         <li>
           <button class="card coach-card" type="button" data-panel-target="panel-coach-diet" data-fx="tilt morph-dialog">
-            <div class="media-ph" data-img="assets/img/coach-diet.jpg" role="img" aria-label="Photo coming soon: diet coach from the neck down, holding a meal plan">
-              <span class="media-ph__label">Photo: diet coach</span>
+            <div class="media-ph" data-img="assets/img/coach-diet.jpg" role="img" aria-label="Photo coming soon: diet trainer from the neck down, holding a meal plan" data-sizes="(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 75vw">
+              <span class="media-ph__label">Photo: diet trainer</span>
             </div>
             <div class="card__body">
               <h3 class="h-card">Diet and nutrition</h3>
@@ -574,7 +607,7 @@
             </div>
           </button>
           <template id="panel-coach-diet">
-            <div class="media-ph" data-img="assets/img/coach-diet.jpg" role="img" aria-label="Photo coming soon: diet coach"><span class="media-ph__label">Photo: diet coach</span></div>
+            <div class="media-ph" data-img="assets/img/coach-diet.jpg" role="img" aria-label="Photo coming soon: diet trainer"><span class="media-ph__label">Photo: diet trainer</span></div>
             <h2>Diet and nutrition</h2>
             <p>Practical eating plans built from everyday food, so you can stick with them at home, at work and at family dinners.</p>
             <ul><li>Plans for weight loss or muscle gain</li><li>Built around your routine</li><li>Adjusted as you progress</li></ul>
@@ -599,21 +632,21 @@
       <ul class="results-grid" role="list" data-reels="results" data-reels-featured>
         <li>
           <a class="reel-card reel-card--featured" draggable="false" href="https://www.instagram.com/reel/DV81p-FDJZD/" target="_blank" rel="noopener" data-panel-target="reel-DV81p-FDJZD" data-reel="DV81p-FDJZD" aria-label="Watch reel: Member story: before and after">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-192.png" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Member story: before and after</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
         </li>
         <li>
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DYFVuXstjgB/" target="_blank" rel="noopener" data-panel-target="reel-DYFVuXstjgB" data-reel="DYFVuXstjgB" aria-label="Watch reel: Member story">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-192.png" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Member story</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
         </li>
         <li>
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DbDtNS7h9tU/" target="_blank" rel="noopener" data-panel-target="reel-DbDtNS7h9tU" data-reel="DbDtNS7h9tU" aria-label="Watch reel: Member story">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-192.png" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Member story</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
@@ -639,28 +672,28 @@
       <ul class="reel__track" role="list" data-fx="infinite-slider" data-reels="life" data-reel-item="reel__item" aria-label="Instagram reels from the gym">
         <li class="reel__item">
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DdbmakpTDxF/" target="_blank" rel="noopener" data-panel-target="reel-DdbmakpTDxF" data-reel="DdbmakpTDxF" aria-label="Watch reel: Leg day">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-192.png" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Leg day</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
         </li>
         <li class="reel__item">
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DVyXzYbE1q0/" target="_blank" rel="noopener" data-panel-target="reel-DVyXzYbE1q0" data-reel="DVyXzYbE1q0" aria-label="Watch reel: Cardio + cables">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-192.png" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Cardio + cables</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
         </li>
         <li class="reel__item">
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DFXMxf0Nmb6/" target="_blank" rel="noopener" data-panel-target="reel-DFXMxf0Nmb6" data-reel="DFXMxf0Nmb6" aria-label="Watch reel: Gym tour">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-192.png" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Gym tour</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
         </li>
         <li class="reel__item">
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DgfX5zDBesP/" target="_blank" rel="noopener" data-panel-target="reel-DgfX5zDBesP" data-reel="DgfX5zDBesP" aria-label="Watch reel: Back to basics">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-192.png" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Back to basics</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
@@ -671,7 +704,7 @@
     <div class="container life__foot">
       <!-- Instagram URL comes from js/config.js (INSTAGRAM_URL) -->
       <div class="ig-row">
-        <img class="emblem emblem--avatar" src="assets/img/brand/emblem-192.png" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+        <img class="emblem emblem--avatar" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
         <a class="btn btn--ghost" href="https://www.instagram.com/bodyfid_fitness__center/" data-link="instagram" target="_blank" rel="noopener" data-fx="magnet">
           <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
           Follow us on Instagram
@@ -688,12 +721,12 @@
       <div class="membership-band">
         <div class="section-head" style="margin-bottom:0">
           <!-- TODO: fill in the yearly price -->
-          <h2 class="membership-band__price" id="membership-title">Plans starting from Rs <span class="is-placeholder">____</span> / year</h2>
+          <h2 class="membership-band__price" id="membership-title">Plans starting from Rs <span class="is-placeholder">price coming soon</span> / year</h2>
           <p class="lede">Call us for this month’s offer. We’ll help you pick the plan and timing that fit your week.</p>
         </div>
         <div class="membership-band__actions">
           <!-- Phone from js/config.js (PHONE) -->
-          <a class="btn btn--primary is-pending" data-link="phone" aria-disabled="true" data-fx="magnet">
+          <a href="join.html" class="btn btn--primary is-pending" data-link="phone" data-fx="magnet">
             <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
             Call for discounts
           </a>
@@ -718,21 +751,21 @@
             <svg class="quote__mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18v-6a7 7 0 0 1 7-7v2.5A4.5 4.5 0 0 0 6.5 12H10v6H4zm10 0v-6a7 7 0 0 1 7-7v2.5a4.5 4.5 0 0 0-4.5 4.5H20v6h-6z"/></svg>
             <p class="is-placeholder">Add a real member review here, in their own words. Two or three sentences work best.</p>
           </blockquote>
-          <figcaption><span class="is-placeholder">Member name</span> · Member since <span class="is-placeholder">20XX</span></figcaption>
+          <figcaption><span class="is-placeholder">Member name and year coming soon</span></figcaption>
         </figure>
         <figure class="quote">
           <blockquote>
             <svg class="quote__mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18v-6a7 7 0 0 1 7-7v2.5A4.5 4.5 0 0 0 6.5 12H10v6H4zm10 0v-6a7 7 0 0 1 7-7v2.5a4.5 4.5 0 0 0-4.5 4.5H20v6h-6z"/></svg>
             <p class="is-placeholder">Add a second review, ideally from a beginner or a woman member, so new visitors see someone like them.</p>
           </blockquote>
-          <figcaption><span class="is-placeholder">Member name</span> · Member since <span class="is-placeholder">20XX</span></figcaption>
+          <figcaption><span class="is-placeholder">Member name and year coming soon</span></figcaption>
         </figure>
         <figure class="quote">
           <blockquote>
             <svg class="quote__mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18v-6a7 7 0 0 1 7-7v2.5A4.5 4.5 0 0 0 6.5 12H10v6H4zm10 0v-6a7 7 0 0 1 7-7v2.5a4.5 4.5 0 0 0-4.5 4.5H20v6h-6z"/></svg>
-            <p class="is-placeholder">Add a third review that mentions a specific result, coach or program.</p>
+            <p class="is-placeholder">Add a third review that mentions a specific result, trainer or program.</p>
           </blockquote>
-          <figcaption><span class="is-placeholder">Member name</span> · Member since <span class="is-placeholder">20XX</span></figcaption>
+          <figcaption><span class="is-placeholder">Member name and year coming soon</span></figcaption>
         </figure>
       </div>
     </div>
@@ -764,7 +797,7 @@
        in the same grid cell, so the footer always grows to fit both. -->
   <div class="site-footer__stage">
   <div class="site-footer__seal">
-    <img class="emblem emblem--seal" src="assets/img/brand/emblem-192.png" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+    <img class="emblem emblem--seal" src="assets/img/brand/emblem-192.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
   </div>
   <div class="site-footer__bg" aria-hidden="true">
     <p class="site-footer__wordmark">BODYFID</p>
@@ -773,7 +806,7 @@
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
       <a class="brand" href="index.html">
-        <img class="brand__logo" src="assets/img/brand/logo-wordmark.png" alt="BODYFID Fitness Center" width="2317" height="561" loading="lazy">
+        <img class="brand__logo" src="assets/img/brand/logo-wordmark-400.webp" srcset="assets/img/brand/logo-wordmark-400.webp 400w, assets/img/brand/logo-wordmark-800.webp 800w" sizes="(min-width: 1024px) 165px, 132px" alt="BODYFID Fitness Center" width="2317" height="561" loading="lazy">
       </a>
       <p>BODYFID Fitness Center. Strength, fat loss and coaching in Raipur since 2021.</p>
       <ul class="socials" role="list">
@@ -781,10 +814,10 @@
         <li><a href="https://www.instagram.com/bodyfid_fitness__center/" aria-label="BODYFID on Instagram" data-link="instagram" target="_blank" rel="noopener">
           <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
         </a></li>
-        <li><a class="is-pending" aria-label="Message BODYFID on WhatsApp" data-link="whatsapp" aria-disabled="true">
+        <li><a href="join.html" class="is-pending" aria-label="Message BODYFID on WhatsApp" data-link="whatsapp">
           <svg class="icon icon--sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
         </a></li>
-        <li><a class="is-pending" aria-label="Call BODYFID" data-link="phone" aria-disabled="true">
+        <li><a href="join.html" class="is-pending" aria-label="Call BODYFID" data-link="phone">
           <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
         </a></li>
       </ul>
@@ -812,9 +845,9 @@
     <div>
       <h2 class="footer-title">Visit</h2>
       <!-- Address + map come from js/config.js (ADDRESS, MAP_EMBED) -->
-      <address class="footer-address" data-config="address">Anurag Tower, <span class="is-placeholder">[area]</span>, Raipur, Chhattisgarh</address>
+      <address class="footer-address" data-config="address">Anurag Tower, <span class="is-placeholder">area coming soon</span>, Raipur, Chhattisgarh</address>
       <div class="media-ph footer-map" data-config="map" role="img" aria-label="Map coming soon">
-        <span class="media-ph__label">Google Map goes here</span>
+        <span class="media-ph__label">Map coming soon</span>
       </div>
     </div>
   </div>
@@ -838,6 +871,8 @@
 </dialog>
 <!-- SHARED:FOOTER:END -->
 
+<!-- Brush system first (page-transition wipe must run early; no dependencies) -->
+<script defer src="js/brush.js"></script>
 <!-- Libraries (Phase 2 effects use these). defer = run after the HTML is parsed, in order. -->
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>

@@ -46,6 +46,10 @@ window.BF_CONFIG = {
   // the styled placeholders and request no video files.
   HERO_VIDEOS: true,
 
+  // Slim "Preview: final details coming from BODYFID" strip at the top of
+  // every page. Set to false for the real launch (it disappears everywhere).
+  PREVIEW_MODE: true,
+
   HOURS: {
     morning: "6–11 AM",
     evening: "5–10 PM"

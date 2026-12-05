@@ -173,7 +173,7 @@
   transition: opacity var(--dur-ui) var(--ease-out), visibility 0s;
 }
 /* keep the header (logo + close button) above the open menu */
-.menu-open .site-header { z-index: calc(var(--z-menu) + 1); background: transparent; box-shadow: none; backdrop-filter: none; }
+.menu-open .site-header { z-index: calc(var(--z-menu) + 1); background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 .mobile-menu__list { display: grid; gap: var(--space-2); }
 .mobile-menu__link {
@@ -315,6 +315,7 @@ button.card:hover .card__more .icon { transform: translateX(3px); }
 .panel {
   width: 100%;
   max-width: 100%;
+  max-height: 88vh;   /* fallback */
   max-height: 88svh;
   margin: auto auto 0;
   padding: 0;
@@ -331,6 +332,7 @@ button.card:hover .card__more .icon { transform: translateX(3px); }
 
 .panel__inner {
   position: relative;
+  max-height: 88vh;   /* fallback */
   max-height: 88svh;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -614,6 +616,7 @@ button.card:hover .card__more .icon { transform: translateX(3px); }
 /* ---- Reel inside the detail panel (iframe created only on tap) ---------- */
 .reel-embed {
   width: min(100%, 400px);
+  height: min(70vh, 700px);   /* fallback */
   height: min(70svh, 700px);
   margin-inline: auto;
   border-radius: var(--radius-md);
@@ -724,3 +727,193 @@ button.card:hover .card__more .icon { transform: translateX(3px); }
   .bottom-bar .btn { padding-inline: var(--space-3); gap: var(--space-2); }
   .ig-row .btn { white-space: normal; text-align: center; }
 }
+
+/* ==========================================================================
+   FINAL ROUND — BRUSH SYSTEM (js/brush.js)
+   ========================================================================== */
+/* Home: the snake lives at z -1 inside <main> (an isolated stacking context),
+   so every card, photo, button and line of text paints above it. */
+main { position: relative; }
+.brush-snake {
+  position: absolute; top: 0; left: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+/* Inner pages: swipe behind the page h1 */
+.page-hero { position: relative; isolation: isolate; }
+.brush-swipe {
+  position: absolute; top: 0; left: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+.brush-swipe.is-drawing path { transition: stroke-dashoffset 750ms var(--ease-out); }
+
+/* Page transition: a dry-brush band sweeps in (300ms), the next page loads
+   under it, then it wipes away (380ms). The arriving cover is a pseudo
+   element so it shows before any script runs. */
+.bf-wipe,
+html.is-arriving body::after {
+  content: "";
+  position: fixed;
+  top: -5vh; left: 0;
+  width: 170vw; height: 110vh;
+  z-index: var(--z-wipe);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cpolygon points='158,-20 211,20 84,60 176,100 162,140 158,180 158,220 183,260 140,300 203,340 174,380 119,420 97,460 106,500 176,540 136,580 126,620 92,660 196,700 154,740 100,780 127,820 162,860 95,900 209,940 195,980 157,1020 1507,1020 1457,980 1575,940 1460,900 1492,860 1419,820 1461,780 1548,740 1434,700 1476,660 1418,620 1394,580 1385,540 1519,500 1464,460 1492,420 1407,380 1510,340 1438,300 1397,260 1513,220 1446,180 1449,140 1429,100 1502,60 1467,20 1500,-20' fill='%235C1F24'/%3E%3Cg%3E%3Cpath d='M246 174L1441 171' stroke='%2374303A' stroke-width='2.3' stroke-opacity='0.41' stroke-linecap='round'/%3E%3Cpath d='M48 441L1488 437' stroke='%233E1418' stroke-width='10.6' stroke-opacity='0.49' stroke-linecap='round'/%3E%3Cpath d='M142 132L1447 135' stroke='%2374303A' stroke-width='7.0' stroke-opacity='0.26' stroke-linecap='round'/%3E%3Cpath d='M180 311L1302 304' stroke='%233E1418' stroke-width='5.3' stroke-opacity='0.45' stroke-linecap='round'/%3E%3Cpath d='M81 84L1419 93' stroke='%2374303A' stroke-width='3.8' stroke-opacity='0.38' stroke-linecap='round'/%3E%3Cpath d='M199 873L1342 865' stroke='%2374303A' stroke-width='10.6' stroke-opacity='0.36' stroke-linecap='round'/%3E%3Cpath d='M151 288L1549 281' stroke='%233E1418' stroke-width='4.6' stroke-opacity='0.19' stroke-linecap='round'/%3E%3Cpath d='M208 527L1354 531' stroke='%2374303A' stroke-width='11.7' stroke-opacity='0.44' stroke-linecap='round'/%3E%3Cpath d='M83 288L1365 275' stroke='%2374303A' stroke-width='2.5' stroke-opacity='0.18' stroke-linecap='round'/%3E%3Cpath d='M116 281L1559 274' stroke='%2374303A' stroke-width='11.4' stroke-opacity='0.19' stroke-linecap='round'/%3E%3Cpath d='M72 748L1466 738' stroke='%233E1418' stroke-width='6.0' stroke-opacity='0.28' stroke-linecap='round'/%3E%3Cpath d='M208 562L1586 574' stroke='%2374303A' stroke-width='6.2' stroke-opacity='0.22' stroke-linecap='round'/%3E%3Cpath d='M198 590L1481 597' stroke='%233E1418' stroke-width='10.4' stroke-opacity='0.37' stroke-linecap='round'/%3E%3Cpath d='M267 190L1588 181' stroke='%2374303A' stroke-width='7.7' stroke-opacity='0.44' stroke-linecap='round'/%3E%3Cpath d='M203 359L1352 362' stroke='%2374303A' stroke-width='11.7' stroke-opacity='0.40' stroke-linecap='round'/%3E%3Cpath d='M120 421L1303 430' stroke='%2374303A' stroke-width='3.4' stroke-opacity='0.43' stroke-linecap='round'/%3E%3Cpath d='M269 10L1376 -5' stroke='%233E1418' stroke-width='2.5' stroke-opacity='0.47' stroke-linecap='round'/%3E%3Cpath d='M190 842L1580 836' stroke='%2374303A' stroke-width='11.6' stroke-opacity='0.22' stroke-linecap='round'/%3E%3Cpath d='M298 904L1415 889' stroke='%2374303A' stroke-width='8.7' stroke-opacity='0.34' stroke-linecap='round'/%3E%3Cpath d='M164 960L1562 970' stroke='%2374303A' stroke-width='9.6' stroke-opacity='0.20' stroke-linecap='round'/%3E%3Cpath d='M114 528L1438 533' stroke='%233E1418' stroke-width='10.5' stroke-opacity='0.41' stroke-linecap='round'/%3E%3Cpath d='M277 925L1519 925' stroke='%233E1418' stroke-width='7.0' stroke-opacity='0.35' stroke-linecap='round'/%3E%3Cpath d='M69 423L1467 424' stroke='%233E1418' stroke-width='11.9' stroke-opacity='0.17' stroke-linecap='round'/%3E%3Cpath d='M31 746L1518 738' stroke='%2374303A' stroke-width='10.5' stroke-opacity='0.22' stroke-linecap='round'/%3E%3Cpath d='M123 583L1478 577' stroke='%233E1418' stroke-width='6.6' stroke-opacity='0.30' stroke-linecap='round'/%3E%3Cpath d='M274 102L1592 95' stroke='%2374303A' stroke-width='9.1' stroke-opacity='0.24' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  will-change: transform;
+}
+.bf-wipe {
+  transform: translateX(100vw);
+  transition: transform 300ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.bf-wipe.is-in { transform: translateX(-35vw); }
+html.is-arriving body::after {
+  transform: translateX(-35vw);
+  transition: transform 380ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+html.is-arriving.is-revealing body::after { transform: translateX(-175vw); }
+@media (prefers-reduced-motion: reduce) {
+  .bf-wipe, html.is-arriving body::after { display: none; }
+}
+
+/* ==========================================================================
+   FINAL ROUND — PREVIEW STRIP
+   In the page flow at the very top. The fixed header sits under it and
+   follows it up as it scrolls away (--strip-top, set by js/main.js).
+   ========================================================================== */
+:root { --strip-h: 0px; }
+:root:has(.preview-strip) { --strip-h: 36px; }
+.preview-off { --strip-h: 0px; }
+.preview-off .preview-strip { display: none; }
+.preview-strip {
+  position: relative;
+  z-index: var(--z-header);
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-12) 0 var(--gutter);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  color: var(--white);
+  font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.02em;
+}
+.preview-strip__text {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.preview-strip__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--gray); }
+.preview-strip__close {
+  position: absolute; right: var(--space-1); top: 50%;
+  width: 44px; height: 36px; margin-top: -18px;
+  display: grid; place-items: center;
+  color: var(--gray);
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.preview-strip__close:hover { color: var(--white); }
+.site-header { top: var(--strip-top, var(--strip-h)); }
+.menu-open .site-header { top: 0; }
+.preview-off .site-header { top: 0; }
+
+/* ==========================================================================
+   FINAL ROUND — FLOATING WHATSAPP BUTTON (≥768px; phones use the bottom bar)
+   Graphite circle + hairline, label slides out on hover / focus, one gentle
+   pulse 6 s after load. Hidden while a dialog (popup, panel) or the menu
+   is open. 768–1023px it sits above the bottom bar.
+   ========================================================================== */
+.wa-float { display: none; }
+@media (min-width: 768px) {
+  .wa-float {
+    position: fixed;
+    right: var(--space-6);
+    bottom: calc(var(--bottom-bar-h) + var(--space-4) + env(safe-area-inset-bottom));
+    z-index: var(--z-float);
+    display: flex; align-items: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity var(--dur-ui) var(--ease-out), visibility var(--dur-ui);
+  }
+  .wa-float__btn {
+    position: relative;
+    width: 56px; height: 56px;
+    display: grid; place-items: center;
+    border-radius: var(--radius-full);
+    background: var(--graphite);
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 10px 30px rgba(0, 0, 0, 0.35);
+    color: var(--white);
+    transition: transform var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+  }
+  .wa-float__btn .icon { width: 24px; height: 24px; }
+  .wa-float__label {
+    position: absolute; right: calc(100% + var(--space-3)); top: 50%;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--graphite);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: var(--fs-sm); font-weight: 500; white-space: nowrap;
+    color: var(--white);
+    opacity: 0;
+    transform: translate(8px, -50%);
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-out), transform 300ms var(--ease-out);
+  }
+  .wa-float:hover .wa-float__label,
+  .wa-float:focus-visible .wa-float__label { opacity: 1; transform: translate(0, -50%); }
+  .wa-float:hover .wa-float__btn { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(246, 245, 242, 0.4), 0 14px 34px rgba(0, 0, 0, 0.4); }
+  .wa-float:active .wa-float__btn { transform: scale(0.96); }
+  .wa-float:focus-visible { outline: none; }
+  .wa-float:focus-visible .wa-float__btn { outline: 2px solid var(--red-light); outline-offset: 3px; }
+  /* one gentle pulse, 6 s after load: a soft ring that grows and fades */
+  .wa-float.is-ready .wa-float__btn::after {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 1px rgba(246, 245, 242, 0.5);
+    opacity: 0;
+    animation: wa-pulse 1.6s var(--ease-out) 6s 1 both;
+    pointer-events: none;
+  }
+  @keyframes wa-pulse {
+    0% { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.6); }
+  }
+  .menu-open .wa-float,
+  html:has(dialog[open]) .wa-float { opacity: 0; visibility: hidden; }
+}
+@media (min-width: 1024px) {
+  .wa-float { right: var(--space-8); bottom: calc(var(--space-8) + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-float.is-ready .wa-float__btn::after { animation: none; }
+}
+
+/* ==========================================================================
+   FINAL ROUND — PHOTO REVEAL + HERO EXIT (js/animations.js)
+   --reveal-scale is only ever set by initPhotoReveal (1.08 → 1); without JS
+   or with reduced motion it stays 1 and photos simply show.
+   ========================================================================== */
+.media-ph__img { transform: scale(var(--reveal-scale, 1)); }
+.hero__dim {
+  position: absolute; inset: 0;
+  background: var(--graphite);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   FINAL ROUND — iPhone Safari
+   - every backdrop-filter has the -webkit- twin; where blur is not supported
+     the blurred bars get a nearly opaque background instead
+   - dialogs never sit under the iOS toolbar: dynamic viewport units, safe-area
+   ========================================================================== */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .site-header.is-scrolled, .bottom-bar, .jump-nav { background: rgba(24, 25, 27, 0.97); }
+}
+.demo-pop {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.panel { max-height: 88dvh; }
+.panel__inner { max-height: 88dvh; }

@@ -6,6 +6,7 @@
 /* ==== 2. HERO ============================================================= */
 .hero {
   position: relative;
+  min-height: 100vh;                  /* fallback for older browsers */
   min-height: 100svh;                 /* full phone screen, ignores the URL bar */
   display: flex;
   align-items: flex-end;
@@ -328,7 +329,7 @@
 /* ==== 13. BIG CTA ========================================================= */
 .cta-big { text-align: center; }
 .cta-big .container { display: grid; justify-items: center; gap: var(--space-6); }
-.cta-big__title { font-size: clamp(3.5rem, 1rem + 10vw, 10rem); line-height: 0.88; }
+.cta-big__title { font-size: clamp(3.5rem, 1rem + 10vw, 10rem); line-height: 0.88; margin-bottom: var(--space-12); } /* room for the brush underline */
 .cta-big .lede { margin-inline: auto; }
 
 /* ==== INNER PAGES ========================================================= */
@@ -447,7 +448,9 @@
 .jump-nav {
   position: sticky; top: var(--header-h); z-index: var(--z-raised);
   transition: transform var(--dur-ui) var(--ease-out);
+  background: rgba(24, 25, 27, 0.92);
   background: color-mix(in srgb, var(--graphite) 92%, transparent);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -1014,3 +1017,128 @@
 @media (prefers-reduced-motion: reduce) {
   .chat__a.is-in .chat__bubble { animation: none; }
 }
+
+/* ==========================================================================
+   FINAL ROUND — SMALL PHONES (320px): nothing wider than the screen
+   - fieldsets default to min-inline-size: min-content (the join stepper)
+   - grid children default to min-width: auto (FAQ chat, join layout)
+   ========================================================================== */
+fieldset { min-inline-size: 0; min-width: 0; }
+.join__grid,
+.faq-layout { grid-template-columns: minmax(0, 1fr); }
+.join__grid > *,
+.faq-layout > *,
+.chat, .chat__pair, .chat__a { min-width: 0; }
+.chat, .chat__pair { grid-template-columns: minmax(0, 1fr); }
+.chat__q, .chat__bubble { overflow-wrap: anywhere; }
+@media (min-width: 1024px) {
+  .faq-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+  .join__grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+}
+@media (max-width: 359px) {
+  .stepper__dots { gap: var(--space-1); }
+  .stepper__dot-num { width: 30px; height: 30px; }
+  .chat__q, .chat__bubble { padding-inline: var(--space-4); }
+}
+@media (max-width: 359px) {
+  .btn { white-space: normal; text-align: center; }
+  .chat__end, .chat__end > * { min-width: 0; }
+}
+
+/* ==========================================================================
+   FINAL ROUND — PLACEHOLDERS AS INTENTIONAL "COMING SOON" CHIPS / PANELS
+   Inline unknown values (counts, price, area, opening days, review names)
+   = a small gray pill with a dot. Unknown paragraphs (owner story, reviews)
+   = a soft dashed panel with a "Coming soon" eyebrow. Never red.
+   ========================================================================== */
+.is-placeholder {
+  display: inline-flex; align-items: center; gap: 0.45em;
+  padding: 0.3em 0.8em;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-family: var(--font-body);
+  font-size: 0.75rem; font-weight: 500; line-height: 1.2;
+  letter-spacing: 0.01em; text-transform: none;
+  color: var(--gray);
+  text-decoration: none;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.is-placeholder::before {
+  content: "";
+  flex: none;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+/* bigger inside big type so it doesn't vanish next to Anton */
+.h-section .is-placeholder,
+.h-display .is-placeholder,
+.membership-band__price .is-placeholder,
+.stat-num .is-placeholder { font-size: 0.875rem; padding: 0.4em 0.9em; }
+.stat-num .is-placeholder { align-self: end; margin-bottom: 0.4em; }
+.chat__bubble .is-placeholder { background: var(--graphite); }
+.footer-address .is-placeholder { margin-block: 2px; }
+
+/* Paragraph placeholders → soft panel */
+p.is-placeholder {
+  display: block;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: rgba(55, 57, 61, 0.45);
+  box-shadow: none;
+  border: 1px dashed var(--line-strong);
+  font-size: var(--fs-sm); font-weight: 400; line-height: 1.5;
+  white-space: normal;
+  vertical-align: baseline;
+}
+p.is-placeholder::before {
+  content: "Coming soon";
+  display: block;
+  width: auto; height: auto;
+  margin-bottom: var(--space-2);
+  border-radius: 0;
+  background: none;
+  opacity: 1;
+  font-size: var(--fs-xs); font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--white);
+}
+
+/* Map placeholder: calm panel with a small label */
+.footer-map:not(.has-map) .media-ph__label,
+.visit__map:not(.has-map) .media-ph__label {
+  padding: 0.4em 0.9em;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  letter-spacing: 0.04em;
+}
+
+/* Pending WhatsApp / call links now work (they open the join form), so they
+   no longer look disabled: full colour, normal cursor, the "soon" tag stays. */
+[data-link].is-pending { opacity: 1; cursor: pointer; }
+[data-link].is-pending:active { transform: scale(0.98); }
+.plan .plan__wa.is-pending { cursor: pointer; }
+
+/* ==========================================================================
+   FINAL ROUND — HERO POSTERS PAINT AT ONCE
+   Each hero slot shows its poster as a background from the first paint (the
+   <video> fades in on top when it can play). Hidden slots (phone slot on
+   desktop, triptych on phones) are display:none, so their posters are never
+   downloaded. The "Hero video" placeholder labels are no longer needed.
+   ========================================================================== */
+.hero .video-slot { background: var(--graphite) center bottom / cover no-repeat; border: 0; }
+.hero .video-slot__label { display: none; }
+.hero__phone { background-image: url("../assets/img/posters/hero-mobile.webp"); }
+.hero__clip:nth-child(1) { background-image: url("../assets/img/posters/hero-1.webp"); }
+.hero__clip:nth-child(2) { background-image: url("../assets/img/posters/hero-2.webp"); }
+.hero__clip:nth-child(3) { background-image: url("../assets/img/posters/hero-3.webp"); }
+
+/* FINAL ROUND — Life section: contain its layout/paint. ScrollTrigger's
+   refresh on load made Chrome report the horizontally scrolling reel track as
+   a 0.5 layout shift (CLS) on phones; containment isolates it. No fixed
+   elements live inside (the reel panels are <dialog>s in the top layer). */
+#life { contain: layout paint; }

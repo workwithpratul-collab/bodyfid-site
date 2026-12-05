@@ -217,3 +217,79 @@ Plan: `docs/superpowers/plans/2026-12-05-bodyfid-phase5.md`. Details: DESIGN.md 
 
 ### Owner must provide
 Member count (then switch the stats headline back to "[X]+ MEMBERS STRONG"), coach count, plus everything from Phase 4: WhatsApp number, phone, [area], map embed, prices, opening days, owner story, reviews, trainer names/photos, domain.
+
+## Final fixing round (done 2026-12-05)
+
+### Built
+- **A. Brush stroke**:
+  - Home snake: continuous, weaves through the gaps, passes behind cards and photos, and underlines "FIND YOUR PLAN". It draws with scroll and un-draws on scroll-up.
+  - Phone, tablet and desktop tiers; reduced motion shows it fully drawn.
+  - Inner pages get the h1 swipe.
+- **B. Motion**:
+  - brush page transition (≈680ms + load)
+  - photo clip-path reveal
+  - hero exit (scale 0.92 + darken)
+- **C. Floating WhatsApp button**: ≥768 only; hidden with the menu or a dialog and on join; falls back to join.html.
+- **D. Must-fix**:
+  - 320px overflow fixed on every page (fieldset/grid min-width, chat tracks, button wrap)
+  - `.nojekyll`; relative paths only
+  - iOS video, backdrop and viewport fixes
+  - link audit
+  - custom 404.html (shared header/footer, "Back to home", noindex, works at nested paths)
+- **E. Owner preview**:
+  - GitHub Pages absolute URLs for canonical, OG and Twitter
+  - new share.jpg
+  - "Coming soon" chips and panels
+  - dismissible preview strip (`PREVIEW_MODE`)
+  - "Trainers" wording
+- **F. Speed**:
+  - self-hosted fonts
+  - WebP logo, emblem and posters
+  - responsive sizes
+  - LCP photo preload
+  - brush build made about 7× faster and time-sliced (it was a 4s long task on a throttled phone)
+  - CLS fix on the reel section
+  - reel and pending-link labels made consistent with their visible text
+- `tools/sync-shared.js`: copies the shared header and footer from index.html to every other page (with aria-current set per page).
+
+### Lighthouse (mobile, local gzip server)
+
+| Page | Before (Perf / A11y / BP / SEO) | After (Perf / A11y / BP / SEO) |
+|---|---|---|
+| index.html | 80 / 93 / 100 / 92 | 93 / 100 / 100 / 100 (LCP 3.0s, CLS 0, TBT 40ms) |
+| programs.html | 91 / 93 / 100 / 92 | 97 / 100 / 100 / 100 |
+| 404.html | — | 100 / 100 / 100 / 66 (SEO lowered on purpose by noindex) |
+
+GitHub Pages caches files for only 10 minutes; that can't be changed there.
+
+### Checks (Playwright + Chrome, GitHub-Pages-like local server)
+- All 7 pages at 320, 390, 768 and 1440: **0 problems**.
+  - no overflow
+  - header on top
+  - preview strip in place
+  - WhatsApp button rules hold
+  - brush check = 0 on Home at every width (also checked at 340, 360, 375, 412, 820, 1000 and 1024)
+  - inner swipes present
+  - no leading-slash paths
+  - console clean
+- Link audit:
+  - every internal link returns 200
+  - every `?goal=` value maps to a form option
+  - external links open in a new tab
+- Demo popup centred at 1440 and 390. The page transition navigates and cleans up.
+- Menu and panel hide the WhatsApp button. Reduced motion: snake fully drawn and no hero exit.
+- Strip dismissal persists across pages.
+- Screenshots: Home brush at 1440 and 390, and share.jpg.
+
+### Owner must provide
+- WhatsApp number and phone (then the "soon" tags disappear by themselves)
+- member count and trainer count (stats chips)
+- prices
+- the [area] part of the address, plus the map embed
+- opening days
+- real reviews (name + year)
+- trainer names and photos
+- missing facility, program and trainer photos
+- owner story
+- final domain (then replace the GitHub Pages URL on all pages, sitemap.xml and robots.txt)
+- `PREVIEW_MODE: false` when launching

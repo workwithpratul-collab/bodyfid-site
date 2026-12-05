@@ -106,7 +106,7 @@
         setError("err-name", nameOk ? "" : "Please add your name so we know who we’re talking to.", name);
         setError("err-phone", phoneOk ? "" :
           (phoneVal ? "That doesn’t look like a 10-digit mobile number. Check it and try again."
-                    : "Please add your phone number so a coach can reach you."), phone);
+                    : "Please add your phone number so a trainer can reach you."), phone);
       }
       if (!nameOk) firstBad = name;
       else if (!phoneOk) firstBad = phone;

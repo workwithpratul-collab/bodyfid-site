@@ -126,3 +126,10 @@ p, li { text-wrap: pretty; }
    Nothing inside <main> (3D tilt, arc cards, sticky rows) can climb above them. */
 main { position: relative; z-index: var(--z-content); isolation: isolate; }
 .site-footer { z-index: var(--z-footer); }
+
+/* ---- Lenis smooth-scroll base rules (was lenis.css from the CDN) --------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+.lenis.lenis-autoToggle { transition-property: overflow; transition-duration: 1ms; transition-behavior: allow-discrete; }

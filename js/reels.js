@@ -16,7 +16,7 @@
   "use strict";
 
   var cfg = (window.BF_CONFIG && window.BF_CONFIG.REELS) || {};
-  var EMBLEM = "assets/img/brand/emblem-192.png";
+  var EMBLEM = "assets/img/brand/emblem-96.webp";
   var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>';
   var IG = '<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
 
@@ -38,12 +38,12 @@
     var id = safeId(reel.id), label = esc(reel.label || "Reel");
     var poster = safePath(reel.poster);
     return '<a class="reel-card' + (poster ? " has-poster" : "") + (extraClass || "") + '" draggable="false" href="' + reelUrl(id) + '" target="_blank" rel="noopener"' +
-      ' data-panel-target="reel-' + id + '" data-reel="' + id + '" aria-label="Watch reel: ' + label + '">' +
+      ' data-panel-target="reel-' + id + '" data-reel="' + id + '">' +
         (poster ? '<img class="reel-card__poster" src="' + poster + '" alt="" width="540" height="960" loading="lazy" decoding="async" draggable="false">' : "") +
         '<img class="emblem reel-card__emblem" src="' + EMBLEM + '" alt="" width="192" height="192" loading="lazy">' +
         '<span class="reel-card__play" aria-hidden="true">' + PLAY + "</span>" +
         '<span class="reel-card__foot">' +
-          '<span class="reel-card__label">' + label + "</span>" +
+          '<span class="reel-card__label"><span class="sr-only">Watch reel: </span>' + label + "</span>" +
           '<span class="reel-card__meta">' + IG + " Instagram reel</span>" +
         "</span>" +
       "</a>";

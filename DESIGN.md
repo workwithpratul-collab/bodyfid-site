@@ -407,3 +407,77 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
 **Hero videos live.** `HERO_VIDEOS: true`. The files are pre-graded; never re-encode them. The overlay is darker for the "BODY FID" watermark in the centre of the clips: graphite 0.96 / 0.86 (35%) / 0.72 (60%) / 0.5 (85%) / 0.45 at the top.
 
 **320px.** The bottom-bar columns are `minmax(0,1fr)` and `.ig-row` wraps (both were 10px too wide).
+
+## 17. Final round (fixing round, 2026-12-05)
+
+### Brush system (`js/brush.js`, colour `--brush: #5C1F24`, lighter bristles #74303A)
+- **Home snake** (`<body data-brush-snake>`):
+  - One continuous dry-brush stroke (9 bristle paths on desktop, 5 on phones). It starts under the marquee and ends as an underline under "FIND YOUR PLAN".
+  - It is an SVG inside `<main>` at z-index -1: above the page background, below every card, photo and text.
+  - Routing:
+    - Every text line in `<main>` is measured. Text sitting on an opaque card or photo is ignored, because the stroke passes behind it anyway.
+    - An A* search runs on a grid and keeps away from text. Waypoints switch sides at each section gap.
+    - Corners are rounded and shrink when they would touch text. `BF.brushSnake.check` must be 0, meaning no sample of the line touches text.
+  - Tiers:
+
+    | Tier | Width | Stroke | Grid cell | Notes |
+    |---|---|---|---|---|
+    | Phone | < 768 | 9px | 4px | every other section; the centre line may ride the screen edge |
+    | Tablet | 768–1023 | 16px | 6px | — |
+    | Desktop | ≥ 1024 | 30px | 10px | — |
+
+  - The build runs in ~12ms slices (a generator), so it never causes a long task. It rebuilds on resize, on a `<main>` size change and when fonts load.
+  - Draw: `stroke-dashoffset` follows the scroll, with the head 75% down the screen (gsap.quickTo, 0.45s). It un-draws when scrolling back up.
+  - Reduced motion: the stroke is shown fully drawn.
+- **Inner pages**: a short swipe behind the last line of the h1 draws once on load (750ms). There is no snake on inner pages.
+- 10% red rule: the brush is a dark maroon, not the brand red, and sits behind the content. It counts as texture, not accent.
+
+### Page transitions (`js/brush.js` + components.css)
+- Internal `.html` links: a maroon brush panel sweeps in (300ms), the browser navigates, and the next page starts covered and wipes the panel off (380ms). Total ≈ 680ms plus load time.
+- Skipped for: hash links, other sites, `target`, downloads, panel triggers, modifier-key clicks and reduced motion.
+- `data-no-wipe` opts a single link out.
+- It never blocks navigation:
+  - the arrival cover drops after 1.2s anyway
+  - a bfcache `pageshow` cleans up
+
+### Motion extras (`js/animations.js`)
+- **Photo reveal**: facility, program, trainer and gallery photos below the fold wipe open (clip-path from the bottom up) and settle from scale 1.08 to 1. They play once. The start state is set in JS, so photos are visible without JS.
+- **Hero exit**: scrolling out of the hero scales the video layer to 0.92 and darkens it to 0.75 graphite. None with reduced motion.
+
+### Floating WhatsApp button (`.wa-float`)
+- Shown at ≥ 768px only:
+  - 56px graphite circle with a thin border
+  - a "Chat with us" label slides out on hover or focus
+  - one pulse at 6s
+- Hidden when the menu or any dialog (panel, popup) is open. Removed on join.html.
+- `WHATSAPP_NUMBER` empty → links to join.html.
+- z-index: `--z-float` (115).
+
+### Preview strip
+- A 36px strip on top: "Preview: final details coming from BODYFID". It sits in the normal flow (no layout jump), and the fixed header follows it.
+- The close button hides it for the session.
+- `PREVIEW_MODE: false` in config.js removes it.
+
+### Placeholders
+- Missing facts show as small surface chips with a dot ("Coming soon", "price coming soon", "area coming soon"). Missing paragraphs show as dashed soft panels.
+- Pending WhatsApp and call links still work: they open join.html, with a small "soon" tag.
+
+### Wording
+- "Trainers" everywhere as the noun (nav, titles, the stats label "Expert trainers", headings). "Coaching" is used only as an activity. "Free demo" is unchanged.
+
+### Hosting, iOS, speed
+- Every path is relative. `.nojekyll` is in the root. `404.html` adds a `<base>` for nested missing paths.
+- Canonical, og:url, og:image and twitter:image point at the GitHub Pages URL. The `DOMAIN.example` swap is kept as a comment.
+- `share.jpg` (1200×630, 52KB): the floor photo darkened, the wordmark centred over a maroon brush sweep, and "GYM IN RAIPUR · SINCE 2021", all inside the centre square.
+- iOS:
+  - hero videos have both the `muted` and `autoplay` attributes, `playsinline`, no controls, and a `play()` nudge on canplay
+  - every `backdrop-filter` has a `-webkit-` twin, plus an opaque fallback
+  - 100vh fallbacks are placed before svh/dvh
+  - the popup uses dvh and the safe-area inset
+- Fonts: Anton and Inter (latin woff2) are self-hosted in `assets/fonts` and preloaded. There is no Google Fonts request; lenis.css is inlined into base.css.
+- Images:
+  - logo as 400/800 WebP with srcset; emblem as 96/192 WebP
+  - hero posters as WebP, painted as slot backgrounds and preloaded by media query
+  - an 800w size step for photos, with per-slot `data-sizes`
+  - the first photo on Programs and Trainers is eager and preloaded
+- `#life { contain: layout paint }`: stops Chrome reporting the reel track as a layout shift during ScrollTrigger's load refresh.

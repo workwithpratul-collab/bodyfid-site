@@ -9,6 +9,8 @@
         initScrollVelocity   marquee speeds up with scroll, follows direction
         initCountUp          stats roll up like an odometer ("Sliding Number")
         initMagicBento       facilities glow follows cursor / finger
+        initHeroExit         hero video layer shrinks + darkens as you leave it
+        initPhotoReveal      photos wipe open (clip-path) + settle from 1.08
         initProgramArc       programs: static fanned arc, settles in on scroll (desktop)
         initMorphDialog      card expands into the detail panel and back
         initTilt             coach cards tilt in 3D (mouse only)
@@ -276,9 +278,15 @@
       var from = (el.getAttribute("data-count-from") || "").padStart(to.length, "0").slice(-to.length);
       var original = el.innerHTML;
 
-      el.setAttribute("aria-label", el.textContent.trim());
+      // the number is read from visually hidden text (aria-label is not
+      // allowed on a plain span); the rolling digits are aria-hidden
+      var label = el.textContent.trim();
       el.textContent = "";
       el.classList.add("is-odometer");
+      var sr = document.createElement("span");
+      sr.className = "sr-only";
+      sr.textContent = label;
+      el.appendChild(sr);
 
       var cols = Array.from(to).map(function (digit, i) {
         var box = document.createElement("span");
@@ -579,7 +587,7 @@
       var words = splitWords(h, "reveal-word");
       if (!words.length) return;
 
-      var fromVars = { opacity: 0.18 };
+      var fromVars = { opacity: 0.45 };   // ≥ 3:1 even mid-reveal (large text)
       var toVars = { opacity: 1, ease: "none", stagger: 0.12, duration: 1 };
       if (useBlur) { fromVars.filter = "blur(6px)"; toVars.filter = "blur(0px)"; }
 
@@ -599,6 +607,60 @@
     });
 
     return function () { undo.forEach(function (fn) { fn(); }); };
+  }
+
+  /* ------------------------------------------------------------------------
+     PHOTO REVEAL (final round) — facility, program, trainer and gallery photos
+     wipe open with clip-path (bottom → top) as they enter, while the photo
+     settles from 1.08 to 1. Once only. Photos already on screen at load (and
+     data-eager ones, the LCP) are left alone, and nothing is hidden in CSS:
+     the start state is set here, right before it animates.
+     ------------------------------------------------------------------------ */
+  function initPhotoReveal() {
+    if (!hasST) return;
+    var slots = toArray("main .media-ph[data-img]:not([data-eager])").filter(function (el) {
+      return el.getBoundingClientRect().top > window.innerHeight;
+    });
+    if (!slots.length) return;
+    gsap.set(slots, { clipPath: "inset(100% 0% 0% 0%)", "--reveal-scale": 1.08 });
+    var triggers = ScrollTrigger.batch(slots, {
+      start: "top 90%",
+      once: true,
+      onEnter: function (batch) {
+        gsap.to(batch, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "expo.out", stagger: 0.08 });
+        gsap.to(batch, { "--reveal-scale": 1, duration: 1.4, ease: "expo.out", stagger: 0.08 });
+      }
+    });
+    return function () {
+      triggers.forEach(function (t) { t.kill(); });
+      gsap.set(slots, { clearProps: "clipPath,--reveal-scale" });
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     HERO EXIT (final round) — scrolling out of the hero, the video layer
+     shrinks to 0.92 and darkens, handing over to the next section.
+     ------------------------------------------------------------------------ */
+  function initHeroExit() {
+    if (!hasST) return;
+    var hero = document.querySelector(".hero");
+    var media = hero && hero.querySelector(".hero__media");
+    if (!media) return;
+    var dim = document.createElement("div");
+    dim.className = "hero__dim";
+    dim.setAttribute("aria-hidden", "true");
+    media.appendChild(dim);
+    var tl = gsap.timeline({
+      scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.4 }
+    });
+    tl.fromTo(media, { scale: 1 }, { scale: 0.92, ease: "none", transformOrigin: "50% 40%" }, 0)
+      .fromTo(dim, { opacity: 0 }, { opacity: 0.75, ease: "none" }, 0);
+    return function () {
+      if (tl.scrollTrigger) tl.scrollTrigger.kill();
+      tl.kill();
+      dim.remove();
+      gsap.set(media, { clearProps: "transform" });
+    };
   }
 
   /* ------------------------------------------------------------------------
@@ -891,13 +953,15 @@
       initScrollProgress,
       initStaggerMenu,
       initSplitText,
+      initHeroExit,
       initScrollVelocity,
       initCountUp,
       initMagicBento,
       initMorphDialog,
       initScrollReveal,
       initInfiniteSlider,
-      initRiseIn
+      initRiseIn,
+      initPhotoReveal
     ]);
   });
 

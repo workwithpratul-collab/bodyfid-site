@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- LAUNCH: replace https://DOMAIN.example with the real domain -->
+<!-- PREVIEW HOSTING: GitHub Pages. LAUNCH: replace https://workwithpratul-collab.github.io/bodyfid-site/ with https://DOMAIN.example/ -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://DOMAIN.example/</loc><priority>1.0</priority></url>
-  <url><loc>https://DOMAIN.example/programs.html</loc><priority>0.8</priority></url>
-  <url><loc>https://DOMAIN.example/membership.html</loc><priority>0.8</priority></url>
-  <url><loc>https://DOMAIN.example/trainers.html</loc><priority>0.7</priority></url>
-  <url><loc>https://DOMAIN.example/about.html</loc><priority>0.7</priority></url>
-  <url><loc>https://DOMAIN.example/join.html</loc><priority>0.8</priority></url>
+  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/</loc><priority>1.0</priority></url>
+  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/programs.html</loc><priority>0.8</priority></url>
+  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/membership.html</loc><priority>0.8</priority></url>
+  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/trainers.html</loc><priority>0.7</priority></url>
+  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/about.html</loc><priority>0.7</priority></url>
+  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/join.html</loc><priority>0.8</priority></url>
 </urlset>

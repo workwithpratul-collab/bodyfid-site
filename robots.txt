@@ -1,6 +1,6 @@
+# PREVIEW HOSTING: GitHub Pages. LAUNCH: replace https://workwithpratul-collab.github.io/bodyfid-site/ with https://DOMAIN.example/
 # BODYFID Fitness Center
-# LAUNCH: replace https://DOMAIN.example with the real domain
 User-agent: *
 Allow: /
 
-Sitemap: https://DOMAIN.example/sitemap.xml
+Sitemap: https://workwithpratul-collab.github.io/bodyfid-site/sitemap.xml

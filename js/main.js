@@ -17,6 +17,7 @@
   var reduceMotion = BF.prefersReducedMotion ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var desktopQuery = window.matchMedia("(min-width: 1024px)");
+  var root = document.documentElement;
 
   /* ------------------------------------------------------------------------
      1. Header state + scroll progress bar
@@ -186,7 +187,11 @@
       if (slot.closest(".hero") && !(window.BF_CONFIG && BF_CONFIG.HERO_VIDEOS)) return;
       var mode = slot.getAttribute("data-video-mode") || "ambient";
       var video = document.createElement("video");
+      // iOS Safari autoplays only muted + playsinline videos, and checks the
+      // attributes, so set both the properties and the attributes
       video.muted = true;
+      video.defaultMuted = true;
+      video.setAttribute("muted", "");
       video.playsInline = true;
       video.setAttribute("playsinline", "");     // older iOS needs the attribute
       video.preload = "metadata";
@@ -197,7 +202,17 @@
         video.loop = true;
         video.setAttribute("aria-hidden", "true"); // decorative
         video.tabIndex = -1;
-        if (!reduceMotion) { video.autoplay = true; }   // preload stays "metadata"
+        video.controls = false;
+        video.disablePictureInPicture = true;
+        video.setAttribute("disableremoteplayback", "");
+        if (!reduceMotion) {
+          video.autoplay = true;                        // preload stays "metadata"
+          video.setAttribute("autoplay", "");
+          // some iOS versions ignore autoplay on injected videos: nudge once
+          video.addEventListener("canplay", function () {
+            if (video.paused) { var p = video.play(); if (p) p.catch(function () {}); }
+          }, { once: true });
+        }
       }
 
       video.addEventListener(mode === "ambient" && !reduceMotion ? "loadeddata" : "loadedmetadata", function () {
@@ -364,26 +379,32 @@
         if (type !== "phone") { a.target = "_blank"; a.rel = "noopener"; }
         return;
       }
-      // No value yet: clear "coming soon" state
-      a.removeAttribute("href");
+      // No value yet: still a working link. WhatsApp / call fall back to the
+      // join form (it ends on WhatsApp anyway); a small "soon" tag shows why.
+      var fallback = a.getAttribute("data-fallback") || "join.html";
+      a.href = fallback;
+      a.removeAttribute("target");
       a.classList.add("is-pending");
-      a.setAttribute("aria-disabled", "true");
+      a.removeAttribute("aria-disabled");
       var what = type === "whatsapp" ? "WhatsApp number" : type === "phone" ? "Phone number" : "Link";
-      a.title = what + " coming soon";
-      if (a.querySelector(".soon-tag")) return;      // already marked
-      var tag = document.createElement("span");
-      tag.className = "soon-tag";
-      tag.textContent = "soon";
-      tag.setAttribute("aria-hidden", "true");
-      a.appendChild(tag);
-      if (a.hasAttribute("aria-label")) {
-        a.setAttribute("aria-label", a.getAttribute("aria-label") + " (coming soon)");
-      } else {
-        var sr = document.createElement("span");
-        sr.className = "sr-only";
-        sr.textContent = " (coming soon)";
-        a.appendChild(sr);
+      a.title = what + " coming soon: opens the join form";
+      if (a.hasAttribute("data-pending-done")) return; // already marked
+      a.setAttribute("data-pending-done", "");
+      if (!a.hasAttribute("data-no-tag")) {
+        var tag = document.createElement("span");
+        tag.className = "soon-tag";
+        tag.textContent = "soon";
+        tag.setAttribute("aria-hidden", "true");
+        a.appendChild(tag);
       }
+      // The name goes into visually hidden text (not aria-label), so it
+      // never disagrees with the visible "soon" tag.
+      var sr = document.createElement("span");
+      sr.className = "sr-only";
+      sr.textContent = (a.hasAttribute("aria-label") ? a.getAttribute("aria-label") : "") +
+        " (number coming soon, opens the join form)";
+      a.removeAttribute("aria-label");
+      a.appendChild(sr);
     });
 
     // Plain text values
@@ -393,12 +414,12 @@
       if (key === "address" && CFG.ADDRESS) {
         // "[area]" style parts become a visible placeholder until the owner fills them in
         el.replaceChildren();
-        CFG.ADDRESS.split(/([[^]]*])/).forEach(function (part) {
+        CFG.ADDRESS.split(/(\[[^\]]*\])/).forEach(function (part) {
           if (!part) return;
-          if (/^[.*]$/.test(part)) {
+          if (/^\[.*\]$/.test(part)) {
             var ph = document.createElement("span");
             ph.className = "is-placeholder";
-            ph.textContent = part;
+            ph.textContent = part.slice(1, -1) + " coming soon";
             el.appendChild(ph);
           } else el.appendChild(document.createTextNode(part));
         });
@@ -429,7 +450,7 @@
      without "Photo coming soon:" (or data-alt if given).
      ------------------------------------------------------------------------ */
   // Responsive copies made next to each photo: name-640/1024/1600 .webp + .jpg
-  var IMG_WIDTHS = [640, 1024, 1600];
+  var IMG_WIDTHS = [640, 800, 1024, 1600];
   function srcset(base, ext) {
     return IMG_WIDTHS.map(function (w) { return base + "-" + w + "." + ext + " " + w + "w"; }).join(", ");
   }
@@ -461,7 +482,7 @@
       img.sizes = sizes;
       img.srcset = srcset(base, "jpg");
       img.alt = slot.getAttribute("data-alt") ||
-        (slot.getAttribute("aria-label") || "").replace(/^Photo coming soon:s*/i, "");
+        (slot.getAttribute("aria-label") || "").replace(/^Photo coming soon:\s*/i, "");
       img.addEventListener("load", function () {
         slot.classList.add("has-img");
         slot.removeAttribute("role");           // the <img> now carries the alt text
@@ -532,9 +553,9 @@
           '<button class="demo-pop__close" type="button" aria-label="Close free demo offer">' +
             '<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
           "</button>" +
-          '<img class="emblem demo-pop__emblem" src="assets/img/brand/emblem-192.png" alt="" width="192" height="192">' +
+          '<img class="emblem demo-pop__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192">' +
           '<h2 class="demo-pop__title" id="demo-pop-title">Your first workout’s on us</h2>' +
-          '<p class="demo-pop__text" id="demo-pop-text">Come try BODYFID free. Meet a coach, train, see if it fits.</p>' +
+          '<p class="demo-pop__text" id="demo-pop-text">Come try BODYFID free. Meet a trainer, train, see if it fits.</p>' +
           '<a class="btn btn--primary btn--block" autofocus href="' + href + '"' +
             (external ? ' target="_blank" rel="noopener"' : "") + ">Book my free demo</a>" +
         "</div>";
@@ -622,7 +643,48 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     9. Preview strip + floating WhatsApp button (final round)
+     Strip: in the HTML (no layout shift), removed when PREVIEW_MODE is false.
+     It scrolls away with the page; the fixed header follows it up through
+     --strip-top so they never overlap. "Hide" = gone for this session
+     (the inline <head> script reads the same key before first paint).
+     ------------------------------------------------------------------------ */
+  function initPreviewStrip() {
+    var strip = document.querySelector("[data-preview-strip]");
+    if (!strip) return;
+    function off() {
+      root.classList.add("preview-off");
+      root.style.removeProperty("--strip-top");
+      window.removeEventListener("scroll", sync);
+    }
+    function sync() {
+      var h = strip.offsetHeight;
+      root.style.setProperty("--strip-top", Math.max(0, h - window.scrollY) + "px");
+    }
+    if (CFG.PREVIEW_MODE === false) { strip.remove(); off(); return; }
+    if (root.classList.contains("preview-off")) return;
+    strip.querySelector("[data-preview-close]").addEventListener("click", function () {
+      try { sessionStorage.setItem("bf-preview-dismissed", "1"); } catch (e) { /* private mode */ }
+      var focusTo = document.querySelector(".site-header .brand");
+      off();
+      if (focusTo) focusTo.focus({ preventScroll: true });
+    });
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+  }
+
+  function initWaFloat() {
+    var btn = document.querySelector(".wa-float");
+    if (!btn) return;
+    if (document.querySelector("[data-stepper]")) { btn.remove(); return; }   // not on join.html
+    btn.classList.add("is-ready");                                            // runs the one gentle pulse
+  }
+
   initConfigLinks();
+  initPreviewStrip();
+  initWaFloat();
   initImageSlots();
   initHeader();
   initMenu();

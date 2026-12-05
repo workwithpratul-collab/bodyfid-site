@@ -5,16 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About BODYFID | Fitness Center in Raipur since 2021</title>
   <meta name="description" content="BODYFID has been a fitness center in Raipur since 2021. See the space, the timings (6–11 AM, 5–10 PM) and how to find us.">
-  <link rel="canonical" href="https://DOMAIN.example/about.html">
+  <!-- PREVIEW HOSTING: URLs point at GitHub Pages. LAUNCH: replace https://workwithpratul-collab.github.io/bodyfid-site/ with https://DOMAIN.example/ -->
+  <link rel="canonical" href="https://workwithpratul-collab.github.io/bodyfid-site/about.html">
   <meta name="theme-color" content="#18191B">
 
-  <!-- Motion guard: hides only the big headline until js/animations.js animates
-       it in. Removes itself after 3 s no matter what, so text never stays hidden. -->
+  <!-- Early flags, set before first paint:
+       - preview-off: the preview strip was dismissed this session
+       - is-arriving: the last page left with a brush wipe; it is wiped away by
+         js/brush.js, and removed here after 1.2 s no matter what
+       - fx-pending: hides only the big headline until js/animations.js animates
+         it in; removed after 3 s no matter what, so text never stays hidden -->
   <script>
     (function (d) {
+      var h = d.documentElement, s = null;
+      try { s = window.sessionStorage; } catch (e) {}
+      if (s && s.getItem("bf-preview-dismissed") === "1") h.classList.add("preview-off");
       if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      d.documentElement.classList.add("fx-pending");
-      setTimeout(function () { d.documentElement.classList.remove("fx-pending"); }, 3000);
+      if (s && s.getItem("bf-wipe") === "1") {
+        s.removeItem("bf-wipe");
+        h.classList.add("is-arriving");
+        setTimeout(function () { h.classList.remove("is-arriving", "is-revealing"); }, 1200);
+      }
+      h.classList.add("fx-pending");
+      setTimeout(function () { h.classList.remove("fx-pending"); }, 3000);
     })(document);
   </script>
 
@@ -22,33 +35,29 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BODYFID Fitness Center">
   <meta property="og:locale" content="en_IN">
-  <meta property="og:url" content="https://DOMAIN.example/about.html">
+  <meta property="og:url" content="https://workwithpratul-collab.github.io/bodyfid-site/about.html">
   <meta property="og:title" content="About BODYFID | Fitness Center in Raipur since 2021">
   <meta property="og:description" content="BODYFID has been a fitness center in Raipur since 2021. See the space, the timings (6–11 AM, 5–10 PM) and how to find us.">
-  <meta property="og:image" content="https://DOMAIN.example/assets/img/share.jpg">
+  <meta property="og:image" content="https://workwithpratul-collab.github.io/bodyfid-site/assets/img/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="BODYFID Fitness Center logo over the training floor">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="About BODYFID | Fitness Center in Raipur since 2021">
   <meta name="twitter:description" content="BODYFID has been a fitness center in Raipur since 2021. See the space, the timings (6–11 AM, 5–10 PM) and how to find us.">
-  <meta name="twitter:image" content="https://DOMAIN.example/assets/img/share.jpg">
+  <meta name="twitter:image" content="https://workwithpratul-collab.github.io/bodyfid-site/assets/img/share.jpg">
 
   <!-- Brand icons -->
   <link rel="icon" href="assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="assets/img/brand/icon-512.png" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png" sizes="180x180">
 
-  <!-- Fonts: Anton (headlines) + Inter 400/500 (everything else) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Anton (latin) is preloaded: the hero headline uses it. font-display: swap via &display=swap -->
-  <link rel="preload" href="https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&display=swap">
+  <!-- Fonts: self-hosted Anton + Inter (css/tokens.css). Preloaded so the
+       headline and body text paint in the right font straight away. -->
+  <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-
-  <!-- Lenis base styles (smooth scroll, set up in js/animations.js) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
 
   <!-- Site styles: order matters (tokens → base → components → sections) -->
   <link rel="stylesheet" href="css/tokens.css">
@@ -61,6 +70,15 @@
 <!-- SHARED:HEADER:START — identical on every page (only aria-current changes) -->
 <a class="skip-link" href="#main">Skip to content</a>
 
+<!-- Preview notice: shown while BF_CONFIG.PREVIEW_MODE is true (js/config.js).
+     "Hide" keeps it away for this browser session. -->
+<div class="preview-strip" data-preview-strip>
+  <p class="preview-strip__text"><span class="preview-strip__dot" aria-hidden="true"></span>Preview: final details coming from BODYFID</p>
+  <button class="preview-strip__close" type="button" aria-label="Hide the preview notice" data-preview-close>
+    <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+</div>
+
 <!-- 1a. Scroll progress bar (Phase 2: ScrollTrigger "Scroll Progress") -->
 <div class="progress-bar" data-fx="scroll-progress" aria-hidden="true"></div>
 
@@ -68,7 +86,7 @@
 <header class="site-header" data-header>
   <div class="container site-header__inner">
     <a class="brand" href="index.html">
-      <img class="brand__logo" src="assets/img/brand/logo-wordmark.png" alt="BODYFID Fitness Center" width="2317" height="561">
+      <img class="brand__logo" src="assets/img/brand/logo-wordmark-400.webp" srcset="assets/img/brand/logo-wordmark-400.webp 400w, assets/img/brand/logo-wordmark-800.webp 800w" sizes="(min-width: 1024px) 165px, 132px" alt="BODYFID Fitness Center" width="2317" height="561">
     </a>
 
     <nav class="site-nav" aria-label="Main">
@@ -102,12 +120,12 @@
   <div class="mobile-menu__footer">
     <a class="btn btn--primary btn--block" href="join.html?extra=demo">Book a free demo</a>
     <!-- Phone comes from js/config.js (PHONE). No number yet → "coming soon" state. -->
-    <a class="btn btn--ghost btn--block is-pending" data-link="phone" aria-disabled="true">
+    <a href="join.html" class="btn btn--ghost btn--block is-pending" data-link="phone">
       <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
       Call the gym
     </a>
     <div class="mobile-menu__meta">
-      <img class="emblem emblem--sm" src="assets/img/brand/emblem-192.png" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+      <img class="emblem emblem--sm" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
       <p class="mobile-menu__hours">Morning <span data-config="hours-morning">6–11 AM</span> · Evening <span data-config="hours-evening">5–10 PM</span></p>
     </div>
   </div>
@@ -117,11 +135,18 @@
 <div class="bottom-bar">
   <a class="btn btn--primary" href="join.html">Join</a>
   <!-- WhatsApp number comes from js/config.js (WHATSAPP_NUMBER) -->
-  <a class="btn btn--surface is-pending" data-link="whatsapp" aria-disabled="true">
+  <a href="join.html" class="btn btn--surface is-pending" data-link="whatsapp">
     <svg class="icon icon--sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
     WhatsApp
   </a>
 </div>
+<!-- 1e. Floating WhatsApp button: tablet + desktop only (phones use the bottom
+     bar). Number from js/config.js; without one it opens the join form.
+     Removed on join.html by js/main.js. -->
+<a class="wa-float" href="join.html" data-link="whatsapp" data-wa-text="Hi BODYFID, I have a question." data-no-tag aria-label="Chat with us on WhatsApp">
+  <span class="wa-float__label" aria-hidden="true">Chat with us</span>
+  <span class="wa-float__btn"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></span>
+</a>
 <!-- SHARED:HEADER:END -->
 
 <main id="main">
@@ -140,7 +165,7 @@
       <div class="story__body">
         <!-- TODO (owner): replace with the real story in the owner's words -->
         <p class="is-placeholder">The owner’s story goes here: why BODYFID opened in 2021, who it was built for, and what makes training here different. Two or three short paragraphs in the owner’s own words work best.</p>
-        <p class="is-placeholder">A second paragraph can cover the coaches, the members and what the gym is proud of today.</p>
+        <p class="is-placeholder">A second paragraph can cover the trainers, the members and what the gym is proud of today.</p>
       </div>
     </div>
   </section>
@@ -176,12 +201,12 @@
         </div>
         <div class="visit__block">
           <h3 class="detail-label">Address</h3>
-          <address class="footer-address" data-config="address">Anurag Tower, <span class="is-placeholder">[area]</span>, Raipur, Chhattisgarh</address>
+          <address class="footer-address" data-config="address">Anurag Tower, <span class="is-placeholder">area coming soon</span>, Raipur, Chhattisgarh</address>
         </div>
         <div class="visit__actions">
-          <a class="btn btn--primary is-pending" data-link="phone" aria-disabled="true" data-fx="magnet"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> Call the gym</a>
+          <a href="join.html" class="btn btn--primary is-pending" data-link="phone" data-fx="magnet"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> Call the gym</a>
           <div class="ig-row">
-          <img class="emblem emblem--avatar" src="assets/img/brand/emblem-192.png" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+          <img class="emblem emblem--avatar" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
           <a class="btn btn--ghost" href="https://www.instagram.com/bodyfid_fitness__center/" data-link="instagram" target="_blank" rel="noopener" data-fx="magnet"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Follow us on Instagram</a>
         </div>
         </div>
@@ -189,7 +214,7 @@
       <div class="visit__media">
         <div class="media-ph visit__photo" data-img="assets/img/facility-parking.jpg" role="img" aria-label="Photo coming soon: the BODYFID sign on the building, seen from the parking"><span class="media-ph__label">Photo: BODYFID building</span></div>
         <div class="media-ph visit__map" data-config="map" role="img" aria-label="Map coming soon">
-          <span class="media-ph__label">Google Map goes here</span>
+          <span class="media-ph__label">Map coming soon</span>
         </div>
       </div>
     </div>
@@ -207,7 +232,7 @@
        in the same grid cell, so the footer always grows to fit both. -->
   <div class="site-footer__stage">
   <div class="site-footer__seal">
-    <img class="emblem emblem--seal" src="assets/img/brand/emblem-192.png" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+    <img class="emblem emblem--seal" src="assets/img/brand/emblem-192.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
   </div>
   <div class="site-footer__bg" aria-hidden="true">
     <p class="site-footer__wordmark">BODYFID</p>
@@ -216,7 +241,7 @@
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
       <a class="brand" href="index.html">
-        <img class="brand__logo" src="assets/img/brand/logo-wordmark.png" alt="BODYFID Fitness Center" width="2317" height="561" loading="lazy">
+        <img class="brand__logo" src="assets/img/brand/logo-wordmark-400.webp" srcset="assets/img/brand/logo-wordmark-400.webp 400w, assets/img/brand/logo-wordmark-800.webp 800w" sizes="(min-width: 1024px) 165px, 132px" alt="BODYFID Fitness Center" width="2317" height="561" loading="lazy">
       </a>
       <p>BODYFID Fitness Center. Strength, fat loss and coaching in Raipur since 2021.</p>
       <ul class="socials" role="list">
@@ -224,10 +249,10 @@
         <li><a href="https://www.instagram.com/bodyfid_fitness__center/" aria-label="BODYFID on Instagram" data-link="instagram" target="_blank" rel="noopener">
           <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
         </a></li>
-        <li><a class="is-pending" aria-label="Message BODYFID on WhatsApp" data-link="whatsapp" aria-disabled="true">
+        <li><a href="join.html" class="is-pending" aria-label="Message BODYFID on WhatsApp" data-link="whatsapp">
           <svg class="icon icon--sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
         </a></li>
-        <li><a class="is-pending" aria-label="Call BODYFID" data-link="phone" aria-disabled="true">
+        <li><a href="join.html" class="is-pending" aria-label="Call BODYFID" data-link="phone">
           <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
         </a></li>
       </ul>
@@ -255,9 +280,9 @@
     <div>
       <h2 class="footer-title">Visit</h2>
       <!-- Address + map come from js/config.js (ADDRESS, MAP_EMBED) -->
-      <address class="footer-address" data-config="address">Anurag Tower, <span class="is-placeholder">[area]</span>, Raipur, Chhattisgarh</address>
+      <address class="footer-address" data-config="address">Anurag Tower, <span class="is-placeholder">area coming soon</span>, Raipur, Chhattisgarh</address>
       <div class="media-ph footer-map" data-config="map" role="img" aria-label="Map coming soon">
-        <span class="media-ph__label">Google Map goes here</span>
+        <span class="media-ph__label">Map coming soon</span>
       </div>
     </div>
   </div>
@@ -281,13 +306,14 @@
 </dialog>
 <!-- SHARED:FOOTER:END -->
 
+<!-- Brush system first (page-transition wipe must run early; no dependencies) -->
+<script defer src="js/brush.js"></script>
 <!-- Libraries (Phase 2 effects use these). defer = run after the HTML is parsed, in order. -->
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
 <!-- Site scripts -->
 <script defer src="js/config.js"></script>
-<script defer src="js/reels.js"></script>
 <script defer src="js/animations.js"></script>
 <script defer src="js/main.js"></script>
 </body>
