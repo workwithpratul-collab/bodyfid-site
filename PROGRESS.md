@@ -293,3 +293,31 @@ GitHub Pages caches files for only 10 minutes; that can't be changed there.
 - owner story
 - final domain (then replace the GitHub Pages URL on all pages, sitemap.xml and robots.txt)
 - `PREVIEW_MODE: false` when launching
+
+## Polish round (done 2026-12-06)
+Details: DESIGN.md §18.
+
+### Built
+- **A. Nav**:
+  - Liquid-glass capsule around the five centre links on tablet and desktop. The header bar is removed there; the logo and "Book a free demo" float free.
+  - Liquid cursor blob: GSAP stretch + elastic settle. It follows hover and keyboard focus, returns to the current page's link (or fades out on Home), and jumps with reduced motion.
+  - A red 5px dot marks the current page. Phones are unchanged.
+- **B. Brush texture**:
+  - Home snake re-routed: it crosses in empty bands, frames the sections and ends under "FIND YOUR PLAN". It is painted with the real PNG along the path on canvas tiles (60 / 48 / 36px).
+  - Inner h1 swipe: the PNG behind the lower half of the heading, with a clip-path wipe. The programs paragraph overlap is fixed, along with the same cause on every inner page.
+  - share.jpg remade with the texture.
+- **C. Transitions**: the full-screen red wipe is removed. Pages now use a native View Transitions cross-fade (220ms) with a stable header, and none with reduced motion.
+
+### Checks (Playwright + Chrome, local server)
+- Home at 390, 768 and 1440: snake built, text check 0 at each width, underline reached, no overflow, console clean. Reduced motion: fully drawn, check 0.
+- Inner pages (programs, trainers, membership, about, join, 404) at 320, 390, 768 and 1440: the swipe ends 6–21px above the paragraph, no overflow, console clean.
+- Header:
+  - capsule at ≥ 768 and the menu button below that
+  - fits at 768 (logo, capsule and button 13–14px apart)
+  - links #F6F5F2 over the hero video
+  - blob stretches while moving (≈185px mid-move) and settles at the link width; follows focus; sits on Programs on programs.html; hidden on Home; jumps with reduced motion
+- Clicked through all nav links: no wipe element or class, View Transitions supported in Chrome, aria-current correct on every page.
+- Screenshots: header at 1440, stats snake at 1440 and 390, programs heading at 1440 and 390.
+
+### Owner must provide
+Unchanged from the final round: WhatsApp number, phone, member and trainer counts, prices, the [area] part of the address + map, opening days, real reviews, trainer names and photos, missing photos, owner story, final domain, and `PREVIEW_MODE: false` at launch.

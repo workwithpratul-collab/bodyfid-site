@@ -2,6 +2,7 @@
    main.js — site behaviour (no animation effects; those are Phase 2)
 
    initHeader()      header turns solid after scrolling + progress bar
+   initNavBlob()     liquid cursor in the glass nav capsule (tablet + desktop)
    initMenu()        full-screen mobile menu (open/close, Esc, focus)
    initVideoSlots()  inject <video> into placeholder slots when files exist
    initPanels()      program / coach cards open a detail panel (<dialog>)
@@ -77,6 +78,74 @@
     if (header) header.addEventListener("focusin", function () { setHidden(false); });
     document.addEventListener("bf:menu", function () { setHidden(false); });
     update();
+  }
+
+  /* ------------------------------------------------------------------------
+     1b. Liquid cursor in the nav capsule (tablet + desktop)
+     One SVG pill behind the links. On hover / focus it moves to that link:
+     the leading edge runs ahead (fast), the trailing edge follows with an
+     elastic settle, so the pill stretches in the direction of travel and
+     snaps back (~350ms). Pointer leaves the capsule → back to the current
+     page's link, or fades out on Home. Reduced motion: it jumps, no stretch.
+     Only SVG attributes change (x / width): no page layout is touched.
+     ------------------------------------------------------------------------ */
+  function initNavBlob() {
+    var nav = document.querySelector(".site-nav");
+    var svg = nav && nav.querySelector(".site-nav__blob");
+    var rect = svg && svg.querySelector("rect");
+    if (!rect) return;
+    var links = [].slice.call(nav.querySelectorAll(".site-nav__link"));
+    var current = nav.querySelector('.site-nav__link[aria-current="page"]');
+    var mq = window.matchMedia("(min-width: 768px)");
+    var edge = { l: 0, r: 0 }, on = false, at = null;
+    var gsap = window.gsap;
+
+    function apply() {
+      var w = Math.max(0, edge.r - edge.l);
+      rect.setAttribute("x", (edge.l + 0.5).toFixed(2));
+      rect.setAttribute("width", Math.max(0, w - 1).toFixed(2));
+    }
+    function box(link) {
+      // link position inside the svg (which starts at the capsule padding)
+      var s = svg.getBoundingClientRect(), r = link.getBoundingClientRect();
+      return { l: r.left - s.left, r: r.right - s.left };
+    }
+    function show(v) { on = v; svg.classList.toggle("is-on", v); }
+    function moveTo(link, instant) {
+      if (!mq.matches) return;
+      if (!link) { show(false); at = null; return; }
+      var b = box(link);
+      var jump = instant || !on || reduceMotion || !gsap;
+      at = link;
+      if (gsap) gsap.killTweensOf(edge);
+      if (jump) { edge.l = b.l; edge.r = b.r; apply(); show(true); return; }
+      show(true);
+      var right = b.l > edge.l;            // travelling right: the right edge leads
+      var lead = right ? "r" : "l", trail = right ? "l" : "r";
+      var lp = {}, tp = {};
+      lp[lead] = b[lead]; tp[trail] = b[trail];
+      gsap.to(edge, Object.assign(lp, { duration: 0.24, ease: "power3.out", onUpdate: apply }));
+      gsap.to(edge, Object.assign(tp, { duration: 0.42, delay: 0.05, ease: "elastic.out(1, 0.75)", onUpdate: apply }));
+    }
+    function home(instant) { moveTo(current, instant); }
+
+    nav.addEventListener("pointerover", function (e) {
+      var a = e.target.closest && e.target.closest(".site-nav__link");
+      if (a && a !== at) moveTo(a);
+    });
+    nav.addEventListener("pointerleave", function () {
+      if (!nav.contains(document.activeElement) || !document.activeElement.matches(":focus-visible")) home();
+    });
+    links.forEach(function (a) { a.addEventListener("focus", function () { moveTo(a); }); });
+    nav.addEventListener("focusout", function (e) {
+      if (!e.relatedTarget || !nav.contains(e.relatedTarget)) home();
+    });
+
+    var rz = 0;
+    function relayout() { clearTimeout(rz); rz = setTimeout(function () { if (mq.matches) moveTo(at || current, true); }, 120); }
+    window.addEventListener("resize", relayout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { home(true); });
+    home(true);
   }
 
   /* ------------------------------------------------------------------------
@@ -687,6 +756,7 @@
   initWaFloat();
   initImageSlots();
   initHeader();
+  initNavBlob();
   initMenu();
   initVideoSlots();
   initPanels();

@@ -113,7 +113,6 @@
   --z-menu: 200;       /* header goes to z-menu + 1 while the menu is open */
   --z-float: 115;      /* floating WhatsApp button (tablet + desktop) */
   --z-skip: 1000;      /* skip link, always on top */
-  --z-wipe: 2000;      /* page-transition brush, above everything but dialogs */
   --brush: #5C1F24;    /* dry-brush maroon: texture only, never text or buttons */
 }
 

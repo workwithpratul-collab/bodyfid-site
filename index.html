@@ -14,8 +14,6 @@
 
   <!-- Early flags, set before first paint:
        - preview-off: the preview strip was dismissed this session
-       - is-arriving: the last page left with a brush wipe; it is wiped away by
-         js/brush.js, and removed here after 1.2 s no matter what
        - fx-pending: hides only the big headline until js/animations.js animates
          it in; removed after 3 s no matter what, so text never stays hidden -->
   <script>
@@ -24,11 +22,6 @@
       try { s = window.sessionStorage; } catch (e) {}
       if (s && s.getItem("bf-preview-dismissed") === "1") h.classList.add("preview-off");
       if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (s && s.getItem("bf-wipe") === "1") {
-        s.removeItem("bf-wipe");
-        h.classList.add("is-arriving");
-        setTimeout(function () { h.classList.remove("is-arriving", "is-revealing"); }, 1200);
-      }
       h.classList.add("fx-pending");
       setTimeout(function () { h.classList.remove("fx-pending"); }, 3000);
     })(document);
@@ -140,6 +133,8 @@
         <li><a class="site-nav__link" href="about.html">About</a></li>
         <li><a class="site-nav__link" href="join.html">Join</a></li>
       </ul>
+      <!-- Liquid cursor (tablet + desktop): follows the pointer / focus between links, js/main.js -->
+      <svg class="site-nav__blob" aria-hidden="true" focusable="false"><defs><linearGradient id="bf-blob-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".08" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs><rect x="0.5" y="0.5" width="0" height="39" rx="19.5"/></svg>
     </nav>
 
     <a class="btn btn--primary btn--sm site-header__cta" href="join.html?extra=demo" data-fx="magnet">Book a free demo</a>
@@ -871,7 +866,7 @@
 </dialog>
 <!-- SHARED:FOOTER:END -->
 
-<!-- Brush system first (page-transition wipe must run early; no dependencies) -->
+<!-- Brush system first (no dependencies) -->
 <script defer src="js/brush.js"></script>
 <!-- Libraries (Phase 2 effects use these). defer = run after the HTML is parsed, in order. -->
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>

@@ -130,8 +130,8 @@ Fonts: Google Fonts, `Anton` (400) + `Inter` (400, 500), `display=swap`.
 - Nested radius: inner = outer − gap (only when > 2px).
 - Depth comes from tone (graphite → surface), not shadows. The only shadow is on open
   panels: `0 24px 64px rgba(0,0,0,.5)`.
-- No glassmorphism except the scrolled header (`backdrop-filter: blur(12px)`), which has a
-  functional reason (content scrolling under it).
+- No glassmorphism except: the phone header once scrolled (`backdrop-filter: blur(12px)`), and
+  the nav capsule on tablet + desktop (§18). Both sit over content that scrolls under them.
 
 ## 6. Components
 
@@ -410,7 +410,7 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
 
 ## 17. Final round (fixing round, 2026-12-05)
 
-### Brush system (`js/brush.js`, colour `--brush: #5C1F24`, lighter bristles #74303A)
+### Brush system (`js/brush.js`, colour `--brush: #5C1F24`) — superseded by §18 (texture brush)
 - **Home snake** (`<body data-brush-snake>`):
   - One continuous dry-brush stroke (9 bristle paths on desktop, 5 on phones). It starts under the marquee and ends as an underline under "FIND YOUR PLAN".
   - It is an SVG inside `<main>` at z-index -1: above the page background, below every card, photo and text.
@@ -432,13 +432,8 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
 - **Inner pages**: a short swipe behind the last line of the h1 draws once on load (750ms). There is no snake on inner pages.
 - 10% red rule: the brush is a dark maroon, not the brand red, and sits behind the content. It counts as texture, not accent.
 
-### Page transitions (`js/brush.js` + components.css)
-- Internal `.html` links: a maroon brush panel sweeps in (300ms), the browser navigates, and the next page starts covered and wipes the panel off (380ms). Total ≈ 680ms plus load time.
-- Skipped for: hash links, other sites, `target`, downloads, panel triggers, modifier-key clicks and reduced motion.
-- `data-no-wipe` opts a single link out.
-- It never blocks navigation:
-  - the arrival cover drops after 1.2s anyway
-  - a bfcache `pageshow` cleans up
+### Page transitions
+- **Replaced in the polish round (§18):** the full-screen brush wipe is gone. Pages cross-fade with the View Transitions API.
 
 ### Motion extras (`js/animations.js`)
 - **Photo reveal**: facility, program, trainer and gallery photos below the fold wipe open (clip-path from the bottom up) and settle from scale 1.08 to 1. They play once. The start state is set in JS, so photos are visible without JS.
@@ -481,3 +476,33 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
   - an 800w size step for photos, with per-slot `data-sizes`
   - the first photo on Programs and Trainers is eager and preloaded
 - `#life { contain: layout paint }`: stops Chrome reporting the reel track as a layout shift during ScrollTrigger's load refresh.
+
+## 18. Polish round (2026-12-06)
+
+### Nav: liquid-glass capsule (tablet + desktop, ≥ 768px)
+- The header has **no bar** at ≥ 768 (transparent, scrolled or not). The logo (left) and "Book a free demo" (right) float free.
+- Only the centre links sit in the capsule (`.site-nav`): radius 999px, padding 6px, `rgba(24,25,27,.55)`, `blur(18px) saturate(150%)` (+ `-webkit-`), 1px border white 14%, inset top highlight white 16%, shadow `0 12px 32px rgba(0,0,0,.38)`, and a `::before` sheen (white 9% → 0%). Without backdrop-filter support: solid `rgba(24,25,27,.9)`.
+- Links: Inter 500, 15px, `--white`, padding 9px 16px (12px on 768–1023), 40px tall. Current page: a 5px `--red` dot under the label. The old underline is gone.
+- **Liquid cursor** (`.site-nav__blob`, js/main.js `initNavBlob`): one SVG pill (white 13% fill with a brighter top edge, white 14% border) behind the links. On hover or keyboard focus it moves to that link: the leading edge runs ahead (240ms, power3.out) and the trailing edge follows with `elastic.out(1, .75)` (420ms), so it stretches in the direction of travel and settles. Leaving the capsule sends it back to the current page's link; on Home it fades out. Reduced motion: it jumps. Only the SVG rect's x and width change (no layout).
+- Tablet sizes: logo 28px tall, CTA padding 16px. At 768 the three items fit with about 13px between them.
+- Phones (< 768) are unchanged: logo + menu button, solid bar once scrolled. Hide on scroll down / show on scroll up, at the top, at the footer and with the menu open all still apply.
+
+### Brush: the real dry-brush texture
+- Texture file: `assets/img/brand/brush-stroke-maroon.png` (2396×336, #5C1F24). The stroke body is rows ≈110–330; above it is only the tail flick. The SVG bristle generator is gone.
+- **Home snake** (canvas tiles at z −1 in `<main>`):
+  - Thickness 60px desktop, 48px tablet, 36px phone.
+  - Route: the stroke crosses the page in full-width empty bands (at least 240px apart, 200px on phones), switching sides each time, and A* joins the crossings along the sides. Example (stats): it enters at the left edge above the heading, sweeps right, curves down the empty right side, and comes back left between the paragraph and the stat row. It ends as the underline under "FIND YOUR PLAN", with the tail flick at its right end.
+  - Obstacles: text on the page is hard (`BF.brushSnake.check` must be 0). Cards, photos and buttons are very expensive: the stroke only passes behind one when there is no other way. Scroll-reveal headings are measured in their final pose.
+  - Phones: the centre line may sit up to half a stroke off screen, so the side runs show as a sliver at the edge.
+  - Paint: every 0.75px, one slice of the texture (pre-scaled once to the stroke size) is drawn rotated to the path tangent. The ragged start and the tail keep their own proportions. The middle of the texture mirrors back and forth an odd number of times, so both joins are seamless (a literal "distance / length × texture width" mapping would stretch the start and tail across 1000px+).
+  - Only new slices are painted as the head moves (head 75% down the screen, gsap.quickTo 0.45s); scrolling up repaints the tiles that changed. 512px tiles exist only from half a screen above to 1.5 screens below the viewport. devicePixelRatio ≤ 2. Debounced rebuild on resize. Reduced motion: fully drawn.
+  - `.cta-big__title` margin-bottom is now 64px, to leave room for the 60px underline.
+- **Inner page h1 swipe** (`.brush-swipe`): the PNG behind the lower half of the h1's last line. Width = the larger of 90% of that line and 76% of the widest line. Rotated −1.5° from its left end and wiped open with `clip-path` (750ms) on load.
+  - Its bottom is clamped 6px above the paragraph's line box, measured in the final pose. The programs.html bug came from measuring while the paragraph was still mid-entrance.
+  - Checked on all 6 inner pages at 320, 390, 768 and 1440: 6–21px clear.
+- **share.jpg**: the texture behind the wordmark (1200×630, 52KB).
+- 10% rule: unchanged. The brush is maroon texture, not accent.
+
+### Page transitions
+- The red brush wipe is deleted (JS, CSS, head script, `--z-wipe`).
+- `@view-transition { navigation: auto; }`: the old page fades out and the new one fades in, 220ms, `--ease-out`, no blur or colour. The header has `view-transition-name: site-header` with a 0s group, so it does not flicker. Unsupported browsers load normally. Reduced motion: `navigation: none`.

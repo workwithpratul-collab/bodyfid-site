@@ -97,30 +97,32 @@
 .brand__logo { display: block; height: 32px; width: auto; }
 @media (min-width: 1024px) { .site-header .brand__logo { height: 40px; } }
 
-/* Desktop nav (hidden on phones) */
+/* Centre nav: a liquid-glass capsule, tablet and up only (phones keep the
+   logo + menu button). Only the links sit in the glass; the logo and the
+   "Book a free demo" button float free, and the header itself has no bar. */
 .site-nav { display: none; }
-.site-nav__list { display: flex; gap: var(--space-8); }
+.site-nav__list { display: flex; gap: 0; position: relative; z-index: 1; }
 .site-nav__link {
   position: relative;
   display: inline-flex; align-items: center;
-  min-height: 44px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: var(--radius-full);
   font-weight: 500;
-  font-size: var(--fs-sm);
-  color: var(--gray);
-  transition: color var(--dur-fast) var(--ease-out);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--white);
+  white-space: nowrap;
 }
-.site-nav__link:hover,
-.site-nav__link[aria-current="page"] { color: var(--white); }
-/* small underline on the current page */
-.site-nav__link::after {
+.site-nav__link:focus-visible { outline-offset: -2px; }
+/* current page: a small red dot under the label */
+.site-nav__link[aria-current="page"]::after {
   content: "";
-  position: absolute; left: 0; right: 0; bottom: 8px;
-  height: 2px; background: var(--red);
-  transform: scaleX(0); transform-origin: left;
-  transition: transform var(--dur-ui) var(--ease-out);
+  position: absolute; left: 50%; bottom: 3px;
+  width: 5px; height: 5px; margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--red);
 }
-.site-nav__link:hover::after,
-.site-nav__link[aria-current="page"]::after { transform: scaleX(1); }
 
 .site-header__cta { display: none; }
 
@@ -144,11 +146,59 @@
 .menu-toggle[aria-expanded="true"] .menu-toggle__lines::before { transform: translateY(5px) rotate(45deg); }
 .menu-toggle[aria-expanded="true"] .menu-toggle__lines::after  { transform: translateY(-5px) rotate(-45deg); }
 
-@media (min-width: 1024px) {
-  .site-nav { display: block; }
+@media (min-width: 768px) {
+  /* no bar behind the header on tablet + desktop, scrolled or not */
+  .site-header,
+  .site-header.is-scrolled { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .site-header__inner { gap: var(--space-3); }
+  .site-nav {
+    display: block;
+    position: relative;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(24, 25, 27, 0.55);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 32px rgba(0, 0, 0, 0.38);
+    isolation: isolate;
+  }
+  /* faint top-to-bottom sheen */
+  .site-nav::before {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
   .site-header__cta { display: inline-flex; }
   .menu-toggle { display: none; }
 }
+/* tablet: tighter links so logo + capsule + button fit from 768px */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .site-nav__link { padding-inline: 12px; }
+  .site-header__cta { padding-inline: var(--space-4); }
+  .site-header .brand__logo { height: 28px; }
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .site-nav { background: rgba(24, 25, 27, 0.9); }
+}
+
+/* The liquid cursor: one SVG pill under the links (js/main.js). Moved by
+   GSAP between links; its leading edge runs ahead, the trailing edge
+   follows with an elastic settle. Geometry is SVG attributes, never layout. */
+.site-nav__blob {
+  position: absolute;
+  top: 6px; left: 6px;
+  width: calc(100% - 12px); height: 40px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.site-nav__blob.is-on { opacity: 1; }
+.site-nav__blob rect { fill: url(#bf-blob-fill); stroke: rgba(255, 255, 255, 0.14); stroke-width: 1; }
 
 /* ---- Mobile full-screen menu --------------------------------------------- */
 .mobile-menu {
@@ -731,51 +781,52 @@ button.card:hover .card__more .icon { transform: translateX(3px); }
 /* ==========================================================================
    FINAL ROUND — BRUSH SYSTEM (js/brush.js)
    ========================================================================== */
-/* Home: the snake lives at z -1 inside <main> (an isolated stacking context),
-   so every card, photo, button and line of text paints above it. */
+/* Home: the snake is a stack of <canvas> tiles at z -1 inside <main> (an
+   isolated stacking context), so every card, photo, button and line of text
+   paints above it. Only the tiles near the viewport exist at any time. */
 main { position: relative; }
 .brush-snake {
   position: absolute; top: 0; left: 0;
+  width: 100%;
   z-index: -1;
   pointer-events: none;
-  overflow: visible;
+  overflow: hidden;
 }
-/* Inner pages: swipe behind the page h1 */
+.brush-snake canvas { position: absolute; left: 0; display: block; }
+/* set for one synchronous measurement only (never painted) */
+.brush-measuring [data-fx="scroll-reveal"],
+.brush-measuring [data-fx="scroll-reveal"] *,
+.brush-measuring [data-fx="split-text"],
+.brush-measuring [data-fx="split-text"] *,
+.brush-measuring [data-fx-enter] { transform: none !important; translate: none !important; rotate: none !important; scale: none !important; }
+
+/* Inner pages: the real dry-brush texture painted behind the lower half of
+   the page h1, wiped open left to right on load (js/brush.js sets the box) */
 .page-hero { position: relative; isolation: isolate; }
 .brush-swipe {
   position: absolute; top: 0; left: 0;
   z-index: -1;
   pointer-events: none;
-  overflow: visible;
+  background: url("../assets/img/brand/brush-stroke-maroon.png") 0 0 / 100% 100% no-repeat;
+  transform-origin: 0 50%;
+  clip-path: inset(0 0 0 0);
 }
-.brush-swipe.is-drawing path { transition: stroke-dashoffset 750ms var(--ease-out); }
+.brush-swipe.is-hidden { clip-path: inset(0 100% 0 0); }
+.brush-swipe.is-drawing { transition: clip-path 750ms var(--ease-out); }
 
-/* Page transition: a dry-brush band sweeps in (300ms), the next page loads
-   under it, then it wipes away (380ms). The arriving cover is a pseudo
-   element so it shows before any script runs. */
-.bf-wipe,
-html.is-arriving body::after {
-  content: "";
-  position: fixed;
-  top: -5vh; left: 0;
-  width: 170vw; height: 110vh;
-  z-index: var(--z-wipe);
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cpolygon points='158,-20 211,20 84,60 176,100 162,140 158,180 158,220 183,260 140,300 203,340 174,380 119,420 97,460 106,500 176,540 136,580 126,620 92,660 196,700 154,740 100,780 127,820 162,860 95,900 209,940 195,980 157,1020 1507,1020 1457,980 1575,940 1460,900 1492,860 1419,820 1461,780 1548,740 1434,700 1476,660 1418,620 1394,580 1385,540 1519,500 1464,460 1492,420 1407,380 1510,340 1438,300 1397,260 1513,220 1446,180 1449,140 1429,100 1502,60 1467,20 1500,-20' fill='%235C1F24'/%3E%3Cg%3E%3Cpath d='M246 174L1441 171' stroke='%2374303A' stroke-width='2.3' stroke-opacity='0.41' stroke-linecap='round'/%3E%3Cpath d='M48 441L1488 437' stroke='%233E1418' stroke-width='10.6' stroke-opacity='0.49' stroke-linecap='round'/%3E%3Cpath d='M142 132L1447 135' stroke='%2374303A' stroke-width='7.0' stroke-opacity='0.26' stroke-linecap='round'/%3E%3Cpath d='M180 311L1302 304' stroke='%233E1418' stroke-width='5.3' stroke-opacity='0.45' stroke-linecap='round'/%3E%3Cpath d='M81 84L1419 93' stroke='%2374303A' stroke-width='3.8' stroke-opacity='0.38' stroke-linecap='round'/%3E%3Cpath d='M199 873L1342 865' stroke='%2374303A' stroke-width='10.6' stroke-opacity='0.36' stroke-linecap='round'/%3E%3Cpath d='M151 288L1549 281' stroke='%233E1418' stroke-width='4.6' stroke-opacity='0.19' stroke-linecap='round'/%3E%3Cpath d='M208 527L1354 531' stroke='%2374303A' stroke-width='11.7' stroke-opacity='0.44' stroke-linecap='round'/%3E%3Cpath d='M83 288L1365 275' stroke='%2374303A' stroke-width='2.5' stroke-opacity='0.18' stroke-linecap='round'/%3E%3Cpath d='M116 281L1559 274' stroke='%2374303A' stroke-width='11.4' stroke-opacity='0.19' stroke-linecap='round'/%3E%3Cpath d='M72 748L1466 738' stroke='%233E1418' stroke-width='6.0' stroke-opacity='0.28' stroke-linecap='round'/%3E%3Cpath d='M208 562L1586 574' stroke='%2374303A' stroke-width='6.2' stroke-opacity='0.22' stroke-linecap='round'/%3E%3Cpath d='M198 590L1481 597' stroke='%233E1418' stroke-width='10.4' stroke-opacity='0.37' stroke-linecap='round'/%3E%3Cpath d='M267 190L1588 181' stroke='%2374303A' stroke-width='7.7' stroke-opacity='0.44' stroke-linecap='round'/%3E%3Cpath d='M203 359L1352 362' stroke='%2374303A' stroke-width='11.7' stroke-opacity='0.40' stroke-linecap='round'/%3E%3Cpath d='M120 421L1303 430' stroke='%2374303A' stroke-width='3.4' stroke-opacity='0.43' stroke-linecap='round'/%3E%3Cpath d='M269 10L1376 -5' stroke='%233E1418' stroke-width='2.5' stroke-opacity='0.47' stroke-linecap='round'/%3E%3Cpath d='M190 842L1580 836' stroke='%2374303A' stroke-width='11.6' stroke-opacity='0.22' stroke-linecap='round'/%3E%3Cpath d='M298 904L1415 889' stroke='%2374303A' stroke-width='8.7' stroke-opacity='0.34' stroke-linecap='round'/%3E%3Cpath d='M164 960L1562 970' stroke='%2374303A' stroke-width='9.6' stroke-opacity='0.20' stroke-linecap='round'/%3E%3Cpath d='M114 528L1438 533' stroke='%233E1418' stroke-width='10.5' stroke-opacity='0.41' stroke-linecap='round'/%3E%3Cpath d='M277 925L1519 925' stroke='%233E1418' stroke-width='7.0' stroke-opacity='0.35' stroke-linecap='round'/%3E%3Cpath d='M69 423L1467 424' stroke='%233E1418' stroke-width='11.9' stroke-opacity='0.17' stroke-linecap='round'/%3E%3Cpath d='M31 746L1518 738' stroke='%2374303A' stroke-width='10.5' stroke-opacity='0.22' stroke-linecap='round'/%3E%3Cpath d='M123 583L1478 577' stroke='%233E1418' stroke-width='6.6' stroke-opacity='0.30' stroke-linecap='round'/%3E%3Cpath d='M274 102L1592 95' stroke='%2374303A' stroke-width='9.1' stroke-opacity='0.24' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  will-change: transform;
-}
-.bf-wipe {
-  transform: translateX(100vw);
-  transition: transform 300ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-.bf-wipe.is-in { transform: translateX(-35vw); }
-html.is-arriving body::after {
-  transform: translateX(-35vw);
-  transition: transform 380ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-html.is-arriving.is-revealing body::after { transform: translateX(-175vw); }
+/* Page transitions: a soft native cross-fade between pages (View Transitions
+   for multi-page sites). The header has its own name, so it stays put
+   instead of fading. Browsers without support just load the next page;
+   reduced motion gets no transition at all. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { animation-duration: 0s; }
+::view-transition-old(root) { animation: 220ms var(--ease-out) both bf-fade-out; }
+::view-transition-new(root) { animation: 220ms var(--ease-out) both bf-fade-in; }
+@keyframes bf-fade-out { to { opacity: 0; } }
+@keyframes bf-fade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .bf-wipe, html.is-arriving body::after { display: none; }
+  @view-transition { navigation: none; }
 }
 
 /* ==========================================================================
@@ -908,7 +959,8 @@ html.is-arriving.is-revealing body::after { transform: translateX(-175vw); }
    - dialogs never sit under the iOS toolbar: dynamic viewport units, safe-area
    ========================================================================== */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .site-header.is-scrolled, .bottom-bar, .jump-nav { background: rgba(24, 25, 27, 0.97); }
+  .bottom-bar, .jump-nav { background: rgba(24, 25, 27, 0.97); }
+  @media (max-width: 767px) { .site-header.is-scrolled { background: rgba(24, 25, 27, 0.97); } }
 }
 .demo-pop {
   max-height: calc(100vh - 32px);
