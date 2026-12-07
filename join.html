@@ -152,6 +152,22 @@
       <p class="lede" data-fx-enter>Six quick steps: your goal, experience and timing. Then send your answers to us on WhatsApp.</p>
     </div>
   </section>
+  <!-- Page artwork (sketch on black): sticky behind this run of sections,
+       revealed once with a brush-shaped wipe (js/page-art.js, DESIGN.md §20) -->
+  <div class="art-run art-run--right" data-art-run style="--art-focus: 55% 62%">
+    <div class="art-run__layer" aria-hidden="true">
+      <div class="art-run__sticky">
+        <div class="art-run__art">
+          <picture>
+            <source media="(max-width: 767px)" type="image/webp" srcset="assets/img/backgrounds/bg-join-640.webp">
+            <source media="(max-width: 767px)" srcset="assets/img/backgrounds/bg-join-640.jpg">
+            <source type="image/webp" srcset="assets/img/backgrounds/bg-join.webp">
+            <img class="art-run__img" src="assets/img/backgrounds/bg-join.jpg" alt="" width="1024" height="1536" loading="lazy" decoding="async">
+          </picture>
+        </div>
+      </div>
+    </div>
+
   <section class="section join" aria-label="Find your plan form">
     <div class="container join__grid">
       <div class="join__form">
@@ -396,6 +412,8 @@
     </div>
   </section>
 
+  </div>
+
 </main>
 
 <!-- SHARED:FOOTER:START — identical on every page -->
@@ -492,6 +510,7 @@
 <script defer src="js/config.js"></script>
 <script defer src="js/animations.js"></script>
 <script defer src="js/main.js"></script>
+<script defer src="js/page-art.js"></script>
 <script defer src="js/form.js"></script>
 
 </body>

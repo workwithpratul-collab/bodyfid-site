@@ -164,6 +164,22 @@
     </div>
   </nav>
 
+  <!-- Page artwork (sketch on black): sticky behind this run of sections,
+       revealed once with a brush-shaped wipe (js/page-art.js, DESIGN.md §20) -->
+  <div class="art-run art-run--right" data-art-run style="--art-focus: 65% 55%">
+    <div class="art-run__layer" aria-hidden="true">
+      <div class="art-run__sticky">
+        <div class="art-run__art">
+          <picture>
+            <source media="(max-width: 767px)" type="image/webp" srcset="assets/img/backgrounds/bg-programs-640.webp">
+            <source media="(max-width: 767px)" srcset="assets/img/backgrounds/bg-programs-640.jpg">
+            <source type="image/webp" srcset="assets/img/backgrounds/bg-programs.webp">
+            <img class="art-run__img" src="assets/img/backgrounds/bg-programs.jpg" alt="" width="1024" height="1536" loading="lazy" decoding="async">
+          </picture>
+        </div>
+      </div>
+    </div>
+
   <section class="section program-detail" id="personal-training" aria-labelledby="pd-personal-training">
     <div class="container program-detail__grid">
       <div data-eager class="media-ph program-detail__media" data-img="assets/img/program-personal.jpg" role="img" aria-label="Photo coming soon: trainer guiding a member one to one"><span class="media-ph__label">Photo: personal training</span></div>
@@ -248,6 +264,8 @@
       </div>
     </div>
   </section>
+
+  </div>
 
   <section class="section faq-section" aria-labelledby="programs-faq-title">
     <div class="container faq-layout">
@@ -408,5 +426,6 @@
 <script defer src="js/config.js"></script>
 <script defer src="js/animations.js"></script>
 <script defer src="js/main.js"></script>
+<script defer src="js/page-art.js"></script>
 </body>
 </html>

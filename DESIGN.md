@@ -502,6 +502,8 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
 
 ## 19. Signature strokes round (2026-12-06) — Home brush
 
+> **Superseded by §20 (combined round):** the three strokes are removed; Home has one continuous stroke again.
+
 Target: `docs/mockups/three-signature-strokes.jpg` (approved by the client). The continuous Home snake (its canvas tiles, routing and CSS) has been removed, along with the snake-route mockups' rules. The inner-page h1 swipes are unchanged.
 
 ### The three strokes
@@ -540,3 +542,40 @@ Each stroke is its own `<canvas>`, in `.brush-strokes`, a layer at z −1 inside
 - Strokes 1 and 2 keep clear of text, buttons and chips. The one near-touch: on desktop, stroke 1's curl ends about 10px from the "10" glyphs, inside the empty top of that tall line box, as in the mockup.
 - Colour: the texture's maroon only. The red 10% rule is unchanged (brush = texture, not accent).
 
+## 20. Combined round (2026-12-07) — mobile header, page artworks, continuous stroke
+
+### A. Mobile header
+- Phones behave like desktop: the header slides up (translateY −100%, 300ms `--ease-out`) when scrolling down, and comes back when scrolling up. It is always shown at the top of the page, while the menu is open and while the footer is in view. Reduced motion: instant (base.css kill switch).
+- Only **keyboard** focus (`:focus-visible`) inside the header keeps it shown. The old "any focus inside" rule was the phone bug: a tap on the menu button (and closing the menu) left focus on that button, so the header never hid again.
+- The bottom bar (Join + WhatsApp) never hides.
+
+### B. Page background artworks (`css/sections.css` §20, `js/page-art.js`)
+| Page | Run (wrapped in `.art-run`) | File | Side | Phone focus (`--art-focus`) |
+|---|---|---|---|---|
+| programs | Personal training → Diet plans (stops before the FAQ chat) | bg-programs | right | 65% 55% (arm + clipboard) |
+| trainers | expertise cards → How coaching works | bg-trainers | left | 50% 62% (folded arms) |
+| membership | plan cards → Every plan includes | bg-membership | right | 58% 50% (hand on the door) |
+| about | Our story (since 2021) → The space gallery | bg-about | left | 45% 55% (the brothers) |
+| join | the guided form + aside | bg-join | right | 55% 62% (handshake) |
+
+- Never behind the page hero, FAQ chat, CTA band or footer. Sections inside stay transparent; cards, photos and chips keep their surfaces and paint above it.
+- Files: `assets/img/backgrounds/bg-*.webp` (1024×1536), `bg-*-640.webp` / `bg-*-640.jpg` for phones, the original JPG as fallback, in one `<picture>`. `loading="lazy"` (switched to eager when its reveal starts).
+- Structure: `.art-run` (relative, isolated) › `.art-run__layer` (absolute, z −1, `overflow: clip`, mask fade in/out over min(26svh, 220px) at the top and bottom of the run) › `.art-run__sticky` (sticky, top 0, 100svh, graphite backdrop) › `.art-run__art` › `img`.
+- Tablet + desktop (≥ 768): the box is 100svh tall, 2:3, pushed 25% off its side (`translate: ±25%`), so ~3/4 shows. `mix-blend-mode: lighten` melts the black into the graphite. Opacity .55 (About .40, via `--art-op-d`). A graphite gradient goes from the text side (85%, then 45% at 28%) to clear at 62%. Copy inside a run gets a soft graphite halo (`text-shadow`).
+- Phones (< 768): full width × 100svh, `object-fit: cover` on the focal point, opacity .30, 640px file, no parallax.
+- **Reveal (once)**: ScrollTrigger `once` at the run's top reaching 78% of the screen. A brush-shaped mask (`assets/img/brand/brush-mask-lead-left.png` / `-right.png`, made from the alpha of brush-stroke-maroon.png: ragged bristle edge feathering into solid) slides from the cropped screen edge inward, 1.2s power2.inOut, while the image settles from scale 1.04 to 1 (1.6s). Phones: 0.9s plus a fade from 0 to .30. The mask is removed when done, and scrolling back up never hides the artwork again.
+- **Parallax** (≥ 768): image `yPercent` 2.8 → −2.8 scrubbed over the run (~6%); the img is 106% tall so its edges never show.
+- Only mask-position, opacity and transform animate. Reduced motion, or no GSAP: shown statically.
+- Contrast (measured behind every text box with the text hidden, brightest 5% of pixels): desktop worst 4.91:1 for 16px text, phones worst 5.11:1. All pass AA.
+
+### C. Home: one continuous stroke (`js/brush.js`) — replaces §19
+Target: `docs/mockups/continuous-stroke-route.jpg` (client-approved).
+- **Desktop (≥ 1024)**: the client's waypoints (`ROUTE`): x = % of each section's `.container` box (incl. padding), y = px from the section top at 1009px. y is mapped piece by piece through layout landmarks (`REF_LM`): the section top, the heading block, each content block and the section bottom, read off the mockup (×1009/424) and measured live. Plain height scaling put it on text, because the real sections differ from the mockup by up to ±35%.
+- **Nudge**: where the live columns sit a little off the mockup's, the nearest waypoint is pushed just clear of the text, button or chip it touches (overlap + 4px, up to 10 passes). Examples: the "10 HRS" stat, the step 03 title.
+- **Thickness**: 42px; 34px through the gap between the 2nd and 3rd First Visit steps; swelling smoothly (56 → 76px) for the final segment under FIND YOUR PLAN, which sits behind the lower half of the letters by design. 2% taper-in.
+- **Tablet (768–1023) and phones**: these layouts are stacked (e.g. First Visit is one column), so they use a router. A* on a 6px grid around text, buttons and chips (passing behind cards and photos is fine), through targets at alternating ~85% / 15% at each section boundary, with a pull toward that diagonal. It may slip into a 36px corridor just off the screen edge where a full-width text block leaves no gap. The path is pulled tight, then smoothed; any smoothed bit that touches text gets its grid points back. Thickness: phone 26 → 44px, tablet 34 → 60px.
+- **Paint**: centripetal Catmull-Rom, a texture slice every 0.75px rotated to the path. u = the ragged start (first 4%), then the body passing back and forth every ~1600px (an odd number of passes, so no seam), then the flicking tail (min(420px, 30% of the width)). DPR ≤ 2.
+- **Canvas**: one layer (`.brush-strokes`, z −1 in `<main>`) of 1024px bands, each only as wide as the stroke in it. Only the bands from 0.75 screens above to 1.75 below the view hold pixels; the others are released and repainted on return.
+- **Motion (no reverse)**: its own passive scroll listener (no GSAP). The goal is the last sample whose path stays above 62% of the screen height (slightly ahead of the centre); it only grows. The head eases toward it (14% per frame, at least 6 samples). Scrolling up never un-paints. Debounced rebuild (250ms) on resize or when `<main>` changes size, keeping the painted share. Reduced motion: fully painted at once.
+- Sections on Home are transparent, so the stroke shows in the gaps.
+- Test hooks: `BF.brushStroke.check()` (samples within half the stroke width of text, buttons or chips; text inside clipped boxes counts only where visible), `BF.brushStroke.showAll()` (all bands, for full-page screenshots).

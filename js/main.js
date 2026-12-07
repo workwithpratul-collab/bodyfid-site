@@ -48,6 +48,15 @@
       root.classList.toggle("is-header-hidden", h);
     }
 
+    /* Only KEYBOARD focus keeps the header shown. On phones a tap on the menu
+       button focuses it, and closing the menu hands focus back to it; with a
+       plain "focus inside" test the header then never hid again on phones. */
+    function keyFocusInHeader() {
+      var a = document.activeElement;
+      if (!header || !a || !header.contains(a)) return false;
+      try { return a.matches(":focus-visible"); } catch (e) { return true; }
+    }
+
     function update() {
       var y = window.scrollY;
       var max = document.documentElement.scrollHeight - window.innerHeight;
@@ -58,7 +67,7 @@
       var mustShow = y < (header ? header.offsetHeight * 2 : 128) ||
         document.body.classList.contains("menu-open") ||
         footerInView ||
-        (header && header.contains(document.activeElement));
+        keyFocusInHeader();
       if (mustShow) setHidden(false);
       else if (Math.abs(dy) > 6) setHidden(dy > 0);
       if (Math.abs(dy) > 6 || mustShow) lastY = y;
@@ -75,7 +84,7 @@
         if (footerInView) setHidden(false);
       }).observe(footer);
     }
-    if (header) header.addEventListener("focusin", function () { setHidden(false); });
+    if (header) header.addEventListener("focusin", function () { if (keyFocusInHeader()) setHidden(false); });
     document.addEventListener("bf:menu", function () { setHidden(false); });
     update();
   }

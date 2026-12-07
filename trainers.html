@@ -168,6 +168,22 @@
     </div>
   </section>
 
+  <!-- Page artwork (sketch on black): sticky behind this run of sections,
+       revealed once with a brush-shaped wipe (js/page-art.js, DESIGN.md §20) -->
+  <div class="art-run art-run--left" data-art-run style="--art-focus: 50% 62%">
+    <div class="art-run__layer" aria-hidden="true">
+      <div class="art-run__sticky">
+        <div class="art-run__art">
+          <picture>
+            <source media="(max-width: 767px)" type="image/webp" srcset="assets/img/backgrounds/bg-trainers-640.webp">
+            <source media="(max-width: 767px)" srcset="assets/img/backgrounds/bg-trainers-640.jpg">
+            <source type="image/webp" srcset="assets/img/backgrounds/bg-trainers.webp">
+            <img class="art-run__img" src="assets/img/backgrounds/bg-trainers.jpg" alt="" width="1024" height="1536" loading="lazy" decoding="async">
+          </picture>
+        </div>
+      </div>
+    </div>
+
   <section class="section coaches" aria-labelledby="expertise-title">
     <div class="container">
       <div class="section-head">
@@ -289,6 +305,8 @@
     </div>
   </section>
 
+  </div>
+
   <!-- ================================================================
        TRAINER PROFILES — ready but hidden until the gym shares real names
        and photos. To show it: remove the "hidden" attribute, copy one
@@ -406,5 +424,6 @@
 <script defer src="js/config.js"></script>
 <script defer src="js/animations.js"></script>
 <script defer src="js/main.js"></script>
+<script defer src="js/page-art.js"></script>
 </body>
 </html>

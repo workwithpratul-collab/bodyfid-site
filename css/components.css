@@ -781,9 +781,9 @@ button.card:hover .card__more .icon { transform: translateX(3px); }
 /* ==========================================================================
    FINAL ROUND — BRUSH SYSTEM (js/brush.js)
    ========================================================================== */
-/* Home: three signature strokes, one <canvas> each, in a layer at z -1
-   inside <main> (an isolated stacking context), so every card, photo, button
-   and line of text paints above them. Clipped to the page width. */
+/* Home: the one continuous stroke (canvas bands) in a layer at z -1 inside
+   <main> (an isolated stacking context), so every card, photo, button and
+   line of text paints above it. Clipped to the page width. */
 main { position: relative; isolation: isolate; }
 .brush-strokes {
   position: absolute; inset: 0;

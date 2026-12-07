@@ -355,3 +355,31 @@ Home brush only. Details: DESIGN.md §19. Target: docs/mockups/three-signature-s
 - Scrub at 1024 and 390: 0% before each area, ~75% halfway, 100% at the end, back to 0% after scrolling to the top.
 - Screenshots of the 3 stroke areas at 1024 and 390, compared with the mockup.
 
+## Combined round (done 2026-12-07)
+Mobile header, page background artworks, continuous Home stroke. Details: DESIGN.md §20. Plan: `docs/superpowers/plans/2026-12-07-combined-round.md`.
+
+### Built
+- **A. Mobile header**: hides on scroll down and shows on scroll up on phones too. The cause was the "focus inside the header keeps it shown" rule: tapping the menu button left focus there for good. Now only keyboard focus counts. The bottom bar always stays.
+- **B. Artworks** on programs, trainers, membership, about and join:
+  - sticky behind a run of sections, ~1/4 cut off at the right or left screen edge (alternating), lighten blend at .55 (About .40), graphite gradient from the text side, fading in and out at the run's ends;
+  - revealed once with a brush-shaped mask wipe plus a 1.04 → 1 settle, then ~6% parallax;
+  - phones: full width at .30, 640px WebP, framed on each focal point, fade + wipe, no parallax;
+  - new files: WebP + 640px versions of the five artworks and two brush mask PNGs.
+- **C. Home stroke**: the three signature strokes are removed. One continuous stroke follows the approved route (desktop waypoints mapped through layout landmarks, nudged clear of text) at 42 / 34 / 76px. Phones and tablets get a router-built route at 26 → 44px (tablet 34 → 60). It paints ahead of the screen centre and never un-paints.
+
+### Checks (Playwright + Chrome, local server)
+- Home stroke text/button/chip hits: **0** at 360, 390, 412, 768, 820, 1024, 1280 and 1440.
+- Home at 1440 and 390: fully painted at the bottom, and still 100% after scrolling back to the top (no reverse). Reduced motion: 100% on load.
+- Inner pages at 1440 and 390:
+  - the artwork is armed before its run, revealed on reaching it (mask wipe ~1.2s, phone 0.9s + fade), then left unmasked;
+  - still shown after scrolling up;
+  - correct side and crop, opacity .55 / .40 / .30;
+  - 640px WebP and focal points on phones.
+- Text contrast over the artworks: every visible text box passes AA (desktop worst 4.91:1, phones worst 5.11:1). Two phone readings were text sitting under the fixed chip bar / bottom bar, not over the art.
+- Phone header at 390: hidden after scrolling down, shown on scrolling up and with the menu open, hides again after the menu closes. The bottom bar never moves.
+- No horizontal overflow and a clean console on all 7 pages at 320, 390, 768, 1024 and 1440.
+- Screenshots: Home stats, First Visit and CTA at 1440, plus full Home at 1440 and 390; one mid-run shot per inner page at 1440 and 390.
+
+### Known
+- On desktop programs rows with the photo on the right, the photo covers most of the artwork, so it shows in the margin and fully on the flipped rows.
+- On phones and tablets the router sends the stroke briefly off the screen edge where a block of text spans the full width (e.g. the First Visit steps).
