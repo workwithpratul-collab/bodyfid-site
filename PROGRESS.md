@@ -321,3 +321,37 @@ Details: DESIGN.md §18.
 
 ### Owner must provide
 Unchanged from the final round: WhatsApp number, phone, member and trainer counts, prices, the [area] part of the address + map, opening days, real reviews, trainer names and photos, missing photos, owner story, final domain, and `PREVIEW_MODE: false` at launch.
+
+## Snake path round (done 2026-12-06)
+Home brush snake only. Details: DESIGN.md §18 "Snake path round".
+
+### Built
+- Slimmer stroke: 42 / 34 / 26px.
+- New route following the two mockups: a guide S-curve swinging between ~14% and ~80% of the width (one swing per ~2.5 sections), grid A* around text/buttons/chips, then a constrained curvature relaxation so the bends are calm arcs with no kinks where pieces join.
+- Stats segment as in the mockup: over the heading, down right of the paragraph, down the divider before "10 HRS".
+- It still ends as the "FIND YOUR PLAN" underline, now coming in from the left in one round turn.
+
+### Checks (Playwright + Chrome)
+- Home at 1440, 768 and 390: text hits 0, button/chip hits 0, underline reached, no horizontal overflow, console clean.
+- Screenshots: stats at 1440 and 390, full page at 1440 and 390.
+- Known: on desktop the stroke passes behind some cards (program, coach and reel cards). It is hidden there, as the brief allows, so it never shows on top of a photo or text.
+
+## Signature strokes round (done 2026-12-06)
+Home brush only. Details: DESIGN.md §19. Target: docs/mockups/three-signature-strokes.jpg.
+
+### Built
+- The continuous Home snake is removed (canvas tiles, routing, CSS, `data-brush-snake`). It supersedes the snake path round above.
+- Three signature strokes, each its own canvas behind the content:
+  1. A stats arc over the heading that comes down the 3|4 divider.
+  2. A stroke coming out from behind the 4th trainer card and sweeping down-left above "Real people. Real results."
+  3. A stroke behind the lower half of "FIND YOUR PLAN".
+- Each stroke paints itself in with a ScrollTrigger scrub and un-paints on scroll-up. Reduced motion shows them fully painted.
+- Tablet: thickness ×0.85, with stroke 1 adjusted to the narrower columns. Phones: a shorter arc, a short diagonal and the CTA stroke at 28 / 28 / 48px.
+- Inner-page h1 swipes unchanged.
+
+### Checks (Playwright + Chrome)
+- Home at 1440, 1024, 900, 768 and 390: all three strokes built, no horizontal overflow, console clean.
+- Strokes 1 and 2 clear text, buttons and chips at every width; on desktop stroke 1's curl sits ~10px from the "10" glyphs, as in the mockup.
+- Scrub at 1024 and 390: 0% before each area, ~75% halfway, 100% at the end, back to 0% after scrolling to the top.
+- Screenshots of the 3 stroke areas at 1024 and 390, compared with the mockup.
+

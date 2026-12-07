@@ -329,7 +329,7 @@
 /* ==== 13. BIG CTA ========================================================= */
 .cta-big { text-align: center; }
 .cta-big .container { display: grid; justify-items: center; gap: var(--space-6); }
-.cta-big__title { font-size: clamp(3.5rem, 1rem + 10vw, 10rem); line-height: 0.88; margin-bottom: var(--space-16); } /* room for the brush underline (60px texture stroke) */
+.cta-big__title { font-size: clamp(3.5rem, 1rem + 10vw, 10rem); line-height: 0.88; margin-bottom: var(--space-16); } /* room for signature stroke 3 under the letters */
 .cta-big .lede { margin-inline: auto; }
 
 /* ==== INNER PAGES ========================================================= */

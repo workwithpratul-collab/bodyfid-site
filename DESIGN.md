@@ -489,14 +489,7 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
 
 ### Brush: the real dry-brush texture
 - Texture file: `assets/img/brand/brush-stroke-maroon.png` (2396×336, #5C1F24). The stroke body is rows ≈110–330; above it is only the tail flick. The SVG bristle generator is gone.
-- **Home snake** (canvas tiles at z −1 in `<main>`):
-  - Thickness 60px desktop, 48px tablet, 36px phone.
-  - Route: the stroke crosses the page in full-width empty bands (at least 240px apart, 200px on phones), switching sides each time, and A* joins the crossings along the sides. Example (stats): it enters at the left edge above the heading, sweeps right, curves down the empty right side, and comes back left between the paragraph and the stat row. It ends as the underline under "FIND YOUR PLAN", with the tail flick at its right end.
-  - Obstacles: text on the page is hard (`BF.brushSnake.check` must be 0). Cards, photos and buttons are very expensive: the stroke only passes behind one when there is no other way. Scroll-reveal headings are measured in their final pose.
-  - Phones: the centre line may sit up to half a stroke off screen, so the side runs show as a sliver at the edge.
-  - Paint: every 0.75px, one slice of the texture (pre-scaled once to the stroke size) is drawn rotated to the path tangent. The ragged start and the tail keep their own proportions. The middle of the texture mirrors back and forth an odd number of times, so both joins are seamless (a literal "distance / length × texture width" mapping would stretch the start and tail across 1000px+).
-  - Only new slices are painted as the head moves (head 75% down the screen, gsap.quickTo 0.45s); scrolling up repaints the tiles that changed. 512px tiles exist only from half a screen above to 1.5 screens below the viewport. devicePixelRatio ≤ 2. Debounced rebuild on resize. Reduced motion: fully drawn.
-  - `.cta-big__title` margin-bottom is now 64px, to leave room for the 60px underline.
+- **Home snake**: removed in the signature strokes round. Home now has three separate strokes (§19).
 - **Inner page h1 swipe** (`.brush-swipe`): the PNG behind the lower half of the h1's last line. Width = the larger of 90% of that line and 76% of the widest line. Rotated −1.5° from its left end and wiped open with `clip-path` (750ms) on load.
   - Its bottom is clamped 6px above the paragraph's line box, measured in the final pose. The programs.html bug came from measuring while the paragraph was still mid-entrance.
   - Checked on all 6 inner pages at 320, 390, 768 and 1440: 6–21px clear.
@@ -506,3 +499,44 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
 ### Page transitions
 - The red brush wipe is deleted (JS, CSS, head script, `--z-wipe`).
 - `@view-transition { navigation: auto; }`: the old page fades out and the new one fades in, 220ms, `--ease-out`, no blur or colour. The header has `view-transition-name: site-header` with a 0s group, so it does not flicker. Unsupported browsers load normally. Reduced motion: `navigation: none`.
+
+## 19. Signature strokes round (2026-12-06) — Home brush
+
+Target: `docs/mockups/three-signature-strokes.jpg` (approved by the client). The continuous Home snake (its canvas tiles, routing and CSS) has been removed, along with the snake-route mockups' rules. The inner-page h1 swipes are unchanged.
+
+### The three strokes
+Each stroke is its own `<canvas>`, in `.brush-strokes`, a layer at z −1 inside `<main>` (an isolated stacking context). Every card, photo, button and line of text paints above it, and the layer clips at the page width. Between the strokes the page stays clean black.
+
+| # | Anchor (y = 0) | Path | Thickness (desktop / tablet / phone) | Taper in / out |
+|---|---|---|---|---|
+| 1 | `#stats-title` "RAIPUR TRAINS HERE" | enters from the left above the heading, arcs over to the right, curls down right of the paragraph, runs down the divider between the 3rd and 4th stat and fades out below the row | 44 / 37 / 28 | 15% / 22% (phone 30% out) |
+| 2 | `#results-title` "REAL PEOPLE. REAL RESULTS." | starts behind the 4th trainer card ("Diet and nutrition"), comes out from under it and sweeps down-left through the gap, leaving past the left edge ~70px above the heading | 44 / 37 / 28 | none / 25% (phone 20% in) |
+| 3 | `#cta-title` "FIND YOUR PLAN" | behind the lower half of the letters, rising to the right, ending in the texture's upward flick | 80 / 68 / 48 | 10% / none |
+
+- **Coordinates** (`STROKES` in js/brush.js): x is a share of the anchor's content width (it may run below 0 or above 1 to enter or leave off screen); y is px from the anchor's top at 1024px wide. Stroke 3 uses shares of the h2 box for both x and y.
+- **Layout landmarks**: y is mapped piecewise through landmarks measured at 1024, so every point keeps its place at any width. Stroke 1 uses the h2 bottom (56), paragraph bottom (134), stat row top (198) and stat row bottom (388). Stroke 2 uses the trainer list top (−704) and bottom (−256).
+- **Tablet (768–1023)**: same anchors, thickness ×0.85. Stroke 1 has its own x values on the right, because the columns are narrower: the curl stays past the paragraph, rejoins the real 3|4 divider (75%) above the stat row, and runs between the "Coming soon" chip and "10".
+- **Phones (< 768)**: own point sets, no landmarks.
+  - Stroke 1: a short arc over the heading, then down the free strip right of the paragraph, fading out before the stat grid. It clears the heading by 7px and the paragraph by 19px.
+  - Stroke 2: one short diagonal in the gap between the trainer rail and the results heading.
+  - Stroke 3: same idea as desktop.
+- **Smoothing**: centripetal Catmull-Rom through the points.
+
+### Paint
+- Every 0.75px, one thin vertical slice of the PNG is drawn, rotated to the path tangent.
+- u = distance along the path / path length × texture width, as the brief asks: the texture stretches once along each stroke, so its ragged start and its flicking tail land at the two ends.
+- Taper: each slice's height is scaled 35% → 100% (smoothstep) over the taper-in share, and back to 35% over the taper-out share, on top of the texture's own feathered tail.
+- The texture is pre-scaled once per stroke. devicePixelRatio ≤ 2.
+
+### Motion
+- One ScrollTrigger per stroke, scrubbing from the first point at 80% of the viewport height to the last point at 40%, with at least a quarter screen between start and end.
+- Progress goes through power1.out, so the brush runs slightly ahead of the scroll (≈75% painted halfway), then through gsap.quickTo (0.35s, power2.out) for a brush-like lag.
+- Scrolling down paints only the new slices; scrolling back up clears and repaints up to the new head, so the stroke un-paints.
+- Debounced rebuild (250ms) on resize and on a `<main>` size change.
+- Reduced motion, or no GSAP: all three strokes are shown fully painted.
+
+### Rules
+- The strokes never sit in front of anything; they pass behind cards and photos. Stroke 3 sits behind the "FIND YOUR PLAN" letters by design.
+- Strokes 1 and 2 keep clear of text, buttons and chips. The one near-touch: on desktop, stroke 1's curl ends about 10px from the "10" glyphs, inside the empty top of that tall line box, as in the mockup.
+- Colour: the texture's maroon only. The red 10% rule is unchanged (brush = texture, not accent).
+

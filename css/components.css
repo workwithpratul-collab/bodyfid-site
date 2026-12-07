@@ -781,18 +781,17 @@ button.card:hover .card__more .icon { transform: translateX(3px); }
 /* ==========================================================================
    FINAL ROUND — BRUSH SYSTEM (js/brush.js)
    ========================================================================== */
-/* Home: the snake is a stack of <canvas> tiles at z -1 inside <main> (an
-   isolated stacking context), so every card, photo, button and line of text
-   paints above it. Only the tiles near the viewport exist at any time. */
-main { position: relative; }
-.brush-snake {
-  position: absolute; top: 0; left: 0;
-  width: 100%;
+/* Home: three signature strokes, one <canvas> each, in a layer at z -1
+   inside <main> (an isolated stacking context), so every card, photo, button
+   and line of text paints above them. Clipped to the page width. */
+main { position: relative; isolation: isolate; }
+.brush-strokes {
+  position: absolute; inset: 0;
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
 }
-.brush-snake canvas { position: absolute; left: 0; display: block; }
+.brush-strokes canvas { position: absolute; display: block; }
 /* set for one synchronous measurement only (never painted) */
 .brush-measuring [data-fx="scroll-reveal"],
 .brush-measuring [data-fx="scroll-reveal"] *,
