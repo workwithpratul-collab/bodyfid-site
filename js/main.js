@@ -770,14 +770,17 @@
   }
 
   /* ------------------------------------------------------------------------
-     Footer seal (≥768, "V6" footer): the emblem sits centred on the boundary
-     between the "D" and the "Y" of the outlined BODYFID, its bottom edge
-     clamp(24px, 2.5vw, 42px) below the top of the letters; the columns'
-     headings start clamp(44px, 4.5vw, 64px) below it (padding-top set here). The D/Y position depends on the font size
-     (32.5vw), so it is measured: a DOM Range on the word's text node, chars
-     2–3 = "D", gives the D's right edge and the font's ascent line; canvas
-     measureText gives the gap from that line down to the cap top.
-     Phones keep the seal in the normal flow (CSS), so nothing is set there.
+     Footer seal + column top (≥768, "V6 scaled with --u"; 1u = 1px at a
+     1024px viewport = innerWidth / 1024).
+     a) the real glyph top of the outlined BODYFID: a DOM Range on the word's
+        text node, chars 2–3 = "D", gives the D's box (the font's ascent
+        line) and its right edge; canvas measureText gives the gap from that
+        ascent line down to the cap top.
+     b) the columns: the grid's padding-top is set so the headings start at
+        letterTop + 56u.
+     c) the seal: centred on the D/Y boundary (the D's right edge), its
+        bottom edge at letterTop + 42u.
+     Phones keep the seal and the columns in the normal flow (CSS).
      ------------------------------------------------------------------------ */
   function positionFooterSeal() {
     var stage = document.querySelector(".site-footer__stage");
@@ -792,6 +795,7 @@
     }
     var node = word.firstChild;
     if (!node || node.nodeType !== 3 || node.length < 4) return;
+    var u = window.innerWidth / 1024;
     var range = document.createRange();
     range.setStart(node, 2); range.setEnd(node, 3);                // "D"
     var d = range.getBoundingClientRect(), s = stage.getBoundingClientRect();
@@ -800,18 +804,18 @@
     var ctx = positionFooterSeal.ctx || (positionFooterSeal.ctx = document.createElement("canvas").getContext("2d"));
     ctx.font = "400 " + fs + "px " + cs.fontFamily;
     var m = ctx.measureText("D");
-    // range top = the font's ascent line; the cap top sits (ascent − cap height) below it
     var gap = (m.fontBoundingBoxAscent && m.actualBoundingBoxAscent) ? m.fontBoundingBoxAscent - m.actualBoundingBoxAscent : 0;
-    var letterTop = d.top + gap - s.top;
-    seal.style.left = (d.right - s.left).toFixed(1) + "px";
-    // CSS clamp(min, x vw, max) in px; 1vw = 1% of the viewport incl. scrollbar
-    var vw = window.innerWidth / 100;
-    function clampPx(min, v, max) { return Math.min(max, Math.max(min, v * vw)); }
-    seal.style.top = (letterTop + clampPx(24, 2.5, 42) - seal.offsetHeight).toFixed(1) + "px";
-    if (grid) {
-      // the grid shares the word's cell: its padding puts the headings at letter top + gap
-      var g = grid.getBoundingClientRect().top - s.top;
-      grid.style.paddingTop = Math.max(0, letterTop + clampPx(44, 4.5, 64) - g).toFixed(1) + "px";
+    var letterTop = d.top + gap - s.top;                            // glyph top, stage coordinates
+
+    seal.style.left = (d.right - s.left).toFixed(2) + "px";
+    seal.style.top = (letterTop + 42 * u - seal.offsetHeight).toFixed(2) + "px";
+
+    var head = grid && grid.querySelector(".footer-title");
+    if (head) {
+      // move the headings by the difference between where they are and letterTop + 56u
+      var pad = parseFloat(getComputedStyle(grid).paddingTop) || 0;
+      var now = head.getBoundingClientRect().top - s.top;
+      grid.style.paddingTop = Math.max(0, pad + (letterTop + 56 * u - now)).toFixed(2) + "px";
     }
   }
   function initFooterSeal() {

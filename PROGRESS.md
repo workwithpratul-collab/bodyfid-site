@@ -440,3 +440,12 @@ Previews: docs/mockups/footer-fix-wide.jpg (1536), footer-fix-1024.jpg. ≥ 768 
 - `positionFooterSeal()` now also sets the grid's padding-top: headings at letter top + clamp(44px, 4.5vw, 64px); seal bottom at letter top + clamp(24px, 2.5vw, 42px).
 - Tablet 768–1023: 4 columns would be cramped in 645px, so it stays 2×2 (brand + timings / explore + visit) on the word.
 - Checks at 768 / 1024 / 1280 / 1536 / 1920: seal exactly on the D/Y boundary; seal gap 24 / 26 / 32 / 38 / 42px and heading gap 44 / 46 / 58 / 64 / 64px, both equal to their targets. The seal never touches EXPLORE; equal word margins (18–46px); times on one line; no horizontal scroll. Screenshots at 1536, 1920, 1024 and 768 compared with the previews.
+
+## Footer: V6 rebuilt as one scaled picture (done 2026-12-08)
+Reference: docs/mockups/footer-v6-desktop.jpg (made at 1024). ≥ 768 only; mobile untouched (computed styles of all 61 footer elements at 390 identical to the previous commit).
+- Undid both earlier fixes (333px / 980px lock, 31.5vw / 84vw / clamps). One unit: `--u: calc(100vw / 1024)` on `.site-footer`; every desktop/tablet footer size is `calc(N * var(--u))` (only unitless line-height and opacity are left).
+- V6 values: word 333u, stroke 3u, opacity .55; panel 929u wide, padding 24u 48u, columns `.9fr .65fr .55fr 1.7fr`, gap 32u; text 17u, headings 14u / .14em / 12u below; times 16u after their label; map 150u tall, 14u under the address, radius 12u; © row 929u, 15u; seal 156u, padding 10u.
+- `positionFooterSeal()`: u = innerWidth / 1024; headings at the D's glyph top + 56u, seal centred on the D/Y boundary with its bottom at glyph top + 42u.
+- Matching V6 at 1024 also needed: stage padding-top 116u (letter tops 150u below the footer top), footer bottom padding 12u, © row 12u under the map, address capped at 310u so it breaks after "Krishna Nagar," and "Raipur," (3 lines) like V6.
+- Checks: at 1024 / 1280 / 1536 / 1920 every measurement in u is the same (seal on D/Y, headings, columns, map, © row, footer height 559u). At 768 the text is 12.75px, headings 10.5px, © row 11.25px. Times on one line; no horizontal scroll on all 7 pages at 390–1920; console clean.
+- Left as in the spec, not V6: the heading-to-first-line gap is ~8u smaller than V6 (spec says 12u), columns start within ±8u of V6, the © row is 929u wide (V6 ~942u).
