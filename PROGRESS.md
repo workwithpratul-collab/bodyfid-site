@@ -411,3 +411,19 @@ Details: DESIGN.md §21. Plan: `docs/superpowers/plans/2026-12-08-client-feedbac
 
 ### Owner must provide
 Yearly price (and the other plan prices), member and trainer counts (for a future stats swap), opening days (JSON-LD assumes Mo–Su), trainer names and photos, the remaining missing photos, the owner story (About), the final domain, and `PREVIEW_MODE: false` at launch.
+
+## Footer round (done 2026-12-08)
+Details: DESIGN.md §22. Target: docs/mockups/footer-v6-desktop.jpg.
+
+### Built
+- **Desktop + tablet (≥ 768), "V6"**: no panel. A giant outlined BODYFID (3px #8A8C91 stroke at 55%, no fade) spans the footer, never cut at the edges. The 156px seal sits on the D/Y boundary, its bottom 42px into the letters, placed by `positionFooterSeal()` in js/main.js (DOM Range + canvas metrics; load, fonts.ready, resize). The columns sit on the word 56px below the letter tops: off-white text with a dark glow, #E06A71 14px tracked headings, 500 weight for links, address and times, a 17px brand line. 4 columns (.9 / .65 / .55 / 1.7fr) from 1024, 2×2 on tablets. The map is 150px with a 12px radius, "Get directions" is hidden, and the © row is tighter.
+- **Phones (< 768)**: the 7 Dec footer restored exactly (computed styles identical to 751c2ef at 390), plus the map under the address and a full-width "Get directions".
+- **Phone number text removed** from the footer on all screens (the call icon stays).
+- **Times never wrap** anywhere (footer, About, join, menu, the Home stats label and First Visit line).
+- All 7 pages synced with tools/sync-shared.js; version bumped.
+
+### Checks (Playwright CLI + Chrome, local server)
+- 1440 / 1024 / 820 / 768: the seal centre is exactly on the D/Y boundary (695 / 494 / 396 / 371px), its bottom is 42px below the cap top, the columns start 56–60px below it, no heading is covered, and the word has 13–14px clear at each edge.
+- All 7 pages at 1440, 1024, 820, 390 and 320: no horizontal scroll, the seal never covers a heading, every time value on one line, no phone text, 0 console errors.
+- The Home brush stroke still clears all text: 0 hits at 1440, 1024, 768 and 390.
+- Screenshots: footer at 1440, 1024, 820 and 390.

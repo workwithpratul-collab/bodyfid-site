@@ -100,7 +100,7 @@ Fonts: Google Fonts, `Anton` (400) + `Inter` (400, 500), `display=swap`.
 
 - **Anton**: headlines and stat numbers only. ALWAYS uppercase. 2–5 words. Never for
   sentences, never for buttons.
-- **Inter 400**: body copy. **Inter 500**: labels, nav, buttons. **Inter 600**: footer column titles only (§21). No other weights.
+- **Inter 400**: body copy. **Inter 500**: labels, nav, buttons. **Inter 600**: footer column titles on tablet + desktop only (§22). No other weights.
 - Max line length for body: 60ch. Headlines use `text-wrap: balance`; body `text-wrap: pretty`.
 - No italics anywhere, except the Google highlight quotes on Home (client request, §21).
 
@@ -197,7 +197,7 @@ Posters: `assets/img/posters/<same-name>.jpg` (e.g. `hero-1.jpg`). Hero clips us
 11. Membership teaser `#membership` — "Plans starting from Rs ____ / year" + "Call for discounts".
 12. Testimonials `#testimonials` — "4.7 ON GOOGLE": 3 real Google review cards, highlight quotes, link to all reviews (§21).
 13. Big CTA `#cta` — "FIND YOUR PLAN".
-14. Footer — faint giant BODYFID wordmark, columns on a dark glass panel: logo, timings, explore, visit (address, phone, Google map, directions) (§21).
+14. Footer — ≥768 "V6": outlined giant BODYFID, the seal on its D/Y boundary, columns straight on the word (brand, timings, explore, visit = address + map). Phones: the 7 Dec stacked footer + map + "Get directions" (§22).
 
 Other pages: programs, trainers, membership, about, join (guided form in Phase 3).
 
@@ -615,7 +615,7 @@ Every "2021" became 2019: page titles, meta, OG and Twitter text, the About h1 a
 - Footer Visit column: title, address, phone (tel link), map, directions. About "Visit us": address, "Phone and WhatsApp", map + directions beside the building photo.
 - JSON-LD HealthClub: full streetAddress + postalCode 492015, `telephone`, `geo` (21.2099786, 81.6433198), `hasMap`, `foundingDate` 2019.
 
-### F. Footer readability
+### F. Footer readability — replaced by §22 (footer round)
 - Wordmark `#232427` on #18191B with a mask: transparent at the top, 35% at 30%, solid from 85%. It reads as texture.
 - `.site-footer__panel` (inside `.site-footer__grid`, which now only places it): `rgba(24,25,27,.72)` + `blur(10px)` (with `-webkit-`), solid `#1A1B1D` fallback via `@supports`, 1px `rgba(255,255,255,.08)`, radius 20px. Padding 32/24 (phone), 40 (tablet), 48 (desktop). Columns: 1 / 2 / `1.2fr .8fr .8fr 1.4fr`.
 - Titles: Inter 600, 13px (14px ≥ 1024), uppercase, .08em, #F6F5F2. Text and links 16px (17px ≥ 1024), line-height 1.6, white; secondary (brand line, hours labels) #B8B8B5; links underline on hover. Bottom row 15px gray.
@@ -623,3 +623,29 @@ Every "2021" became 2019: page titles, meta, OG and Twitter text, the About h1 a
 
 ### Cache busting
 `node tools/bump-version.js` stamps `?v=YYYYMMDDHHmm` on every local css/js reference in all 7 pages. Run it before each push.
+
+## 22. Footer round (2026-12-08) — "V6" desktop/tablet, 7 Dec footer on phones
+
+Target: `docs/mockups/footer-v6-desktop.jpg` (approved). Replaces the §21 glass panel. CSS: `css/sections.css`, block "Footer (footer round)". JS: `js/main.js → positionFooterSeal()`.
+
+### Markup (shared footer in index.html, copied by `node tools/sync-shared.js`)
+`.site-footer__stage › .site-footer__seal, .site-footer__bg › p.site-footer__wordmark, .site-footer__grid › .site-footer__panel › (brand, Timings, Explore, Visit)`, then `.site-footer__bottom`. The phone number text is gone everywhere (the call icon in the socials row stays). Visit = heading, address, map iframe, "Get directions".
+
+### ≥ 768: "V6"
+- **No panel**: `.site-footer__panel` is transparent, with no border, blur, shadow or padding. The columns sit straight on the word.
+- **Outlined word**: Anton, `color: transparent`, `-webkit-text-stroke: 3px #8A8C91`, opacity .55, no mask or fade, no scaleY. `font-size: min(32.5vw, (100cqi − 24px) / 3.03)` (the cap keeps the whole 3.023em-wide word plus its outline inside the footer: 13–14px clear at each edge at 1440/1024/820/768), `line-height: .86`, nowrap, centred. `margin-top: .0215em` puts the letters at the top of the shared grid cell. `.site-footer__stage { overflow-x: clip }`.
+- **Same cell**: the word (`.site-footer__bg`, full width, no max-width/padding) and the columns (`.site-footer__grid`, padding-top 62px) share grid row 1, top-aligned. The columns start **56px below the cap top** (measured 56–60px at every width).
+- **Seal**: 156px disc, `#18191B`, 10px padding, emblem inside, z 2. Absolutely positioned in the stage. It must have `grid-row/column: auto`: a placed grid item is positioned in its grid area, which starts below the stage's 128px `--seal-room` padding. `positionFooterSeal()`: a Range on the word's text node (chars 2–3 = "D") gives the D's right edge (= the D/Y boundary) and the font's ascent line; `measureText("D")` gives ascent − cap height. So `left` = the D's right edge (translate −50%) and `top` = cap top + 42 − 156. It runs on init, on load, on `document.fonts.ready` and on resize (120ms debounce). Below 768 it clears its inline styles. CSS fallback: left 45%.
+  - The seal's bottom sits 42px below the cap top and the headings start 56px below it, so the seal can never cover TIMINGS / EXPLORE / VISIT (checked on all 7 pages at 1440/1024/820).
+- **Text**: all #F6F5F2 with `text-shadow: 0 0 2px #18191B, 0 0 6px #18191B, 0 0 14px #18191B` (the outline never shows through), including the © row. Morning/Evening #CFCFCB. Headings #E06A71, Inter 600, 14px, uppercase, .14em. Links, address and time values weight 500. Brand line 17px. Body 16px (17px ≥ 1024).
+- **Columns**: ≥ 1024 `.9fr .65fr .55fr 1.7fr`, column-gap 32px. 768–1023: 2 × 2 (brand + timings / explore + visit), still over the word.
+- **Map**: full column width, 150px tall, radius 12px. It may run past the bottom of the letters. "Get directions" is hidden at ≥ 768.
+- © row: margin-top 40px (was 64).
+
+### < 768: exactly the 7 Dec footer (commit 751c2ef)
+- None of the ≥768 rules apply. The §14 / Phase 5 rules give the solid `#37393D` word at 100cqi/3.03 with the seal dipping into it, stacked columns under the letters, gray Inter 500 titles, 16px text.
+- Computed styles of every footer element at 390 are identical to 751c2ef. The only differences are heights from the new content.
+- New on phones: "since 2019", the map right under the address (full width, 16:9, radius 12px) and a full-width "Get directions" (`MAP_DIRECTIONS`, new tab). The bottom bar is unchanged.
+
+### Everywhere
+Time values never wrap: `.hours dd`, `[data-config^="hours-"]` and the `.nowrap` spans in Home's "10 HRS" stat label and First Visit line get `white-space: nowrap`.

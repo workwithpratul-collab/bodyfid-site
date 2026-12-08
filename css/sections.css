@@ -1301,63 +1301,134 @@ p.is-placeholder::before {
 .visit__mapbox { display: grid; align-content: start; justify-items: start; }
 .visit__mapbox .map-embed { width: 100%; }
 
-/* ---- Footer readability: faint word, columns on a dark glass panel ------ */
-.site-footer__wordmark {
-  color: #232427;                              /* texture, not text (on #18191B) */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .35) 30%, #000 85%);
-          mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .35) 30%, #000 85%);
+/* ---- Footer (footer round, 2026-12-08) ----------------------------------
+   Phones (< 768): the 7 Dec footer exactly (the §14 + Phase 5 rules above:
+   solid #37393D word, stacked columns under it, Inter 500 gray titles), plus
+   the map right under the address and a full-width "Get directions".
+   ≥ 768: "V6" (docs/mockups/footer-v6-desktop.jpg): an outlined BODYFID
+   across the whole footer, the seal on its D/Y boundary (js/main.js
+   positionFooterSeal), the columns straight on top of the word.
+   The "4.7 on Google" glass panel of the feedback round is gone. */
+
+/* everywhere: a time value never breaks ("6–11 AM", "5–10 PM") */
+.hours dd,
+[data-config^="hours-"],
+.nowrap { white-space: nowrap; }
+
+@media (max-width: 767px) {
+  .site-footer__panel { display: grid; gap: var(--space-10); }   /* the old .site-footer__grid */
+  .site-footer .footer-map { margin-top: var(--space-4); border-radius: 12px; }
+  .site-footer .map-directions { width: 100%; }
 }
-.site-footer__grid { display: block; }
-.site-footer__panel {
-  display: grid;
-  gap: var(--space-10);
-  padding: var(--space-8) var(--space-6);
-  border: 1px solid rgba(255, 255, 255, .08);
-  border-radius: 20px;
-  background: #1A1B1D;                         /* solid fallback */
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--white);
-}
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .site-footer__panel {
-    background: rgba(24, 25, 27, .72);
-    -webkit-backdrop-filter: blur(10px);
-            backdrop-filter: blur(10px);
-  }
-}
-.site-footer .footer-title {
-  margin-bottom: var(--space-4);
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 13px;
-  line-height: 1.4;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: var(--white);
-}
-.site-footer__brand p { color: var(--gray); }
-.site-footer .hours dt { color: var(--gray); }
-.site-footer .hours dd { color: var(--white); }
-.site-footer .footer-list a,
-.site-footer .footer-phone a { color: var(--white); text-underline-offset: 4px; }
-.site-footer .footer-list a:hover,
-.site-footer .footer-phone a:hover { color: var(--white); text-decoration: underline; }
-.footer-phone { margin-top: var(--space-2); }
-.footer-phone a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 500; }
-.site-footer__bottom { font-size: 15px; }
+
 @media (min-width: 768px) {
-  .site-footer__grid { grid-template-columns: none; }
-  .site-footer__panel { grid-template-columns: repeat(2, 1fr); padding: var(--space-10); }
+  .site-footer {
+    padding-top: var(--space-10);
+    /* the seal's top sits 156 − 42 = 114px above the letters: the stage keeps room for it */
+    --seal-room: 128px;
+  }
+  .site-footer__stage {
+    overflow-x: clip;                          /* the word can never cause side-scroll */
+    grid-template-rows: auto;
+    padding-top: var(--seal-room);
+  }
+
+  /* the outlined word: full width, top of the shared cell, behind the columns */
+  .site-footer__bg {
+    grid-row: 1; grid-column: 1;
+    align-self: start;
+    max-width: none;
+    padding-inline: 0;
+  }
+  .site-footer__wordmark {
+    /* 32.5vw as specified, capped so the 3.023em-wide word (+ its 3px outline)
+       always fits the footer: no letter is ever cut at the edges */
+    font-size: min(32.5vw, calc((100cqi - 24px) / 3.03));
+    line-height: .86;
+    /* in a .86 line box the cap top sits 0.0215em above the box: this margin
+       puts the top of the letters exactly at the top of the cell */
+    margin: 0.0215em 0 0;
+    color: transparent;
+    -webkit-text-stroke: 3px #8A8C91;
+    opacity: .55;
+    -webkit-mask-image: none;
+            mask-image: none;
+  }
+
+  /* the seal: 156px graphite disc, emblem inside; JS sets left/top */
+  .site-footer__seal {
+    position: absolute;
+    grid-row: auto; grid-column: auto;         /* a placed grid item would be positioned in its grid area, not the stage */
+    z-index: 2;
+    left: 45%;                                 /* ≈ the D/Y boundary until JS measures it */
+    top: calc(var(--seal-room) - 114px);
+    width: 156px; height: 156px;
+    margin: 0;
+    padding: 10px;
+    border-radius: 50%;
+    background: #18191B;
+    translate: -50% 0;
+  }
+  .site-footer__seal .emblem--seal { width: 100%; height: 100%; box-shadow: none; }
+
+  /* the columns: same cell, starting 56px below the top of the letters */
+  .site-footer__grid {
+    grid-row: 1; grid-column: 1;
+    align-self: start;
+    display: block;
+    padding-top: 62px;                         /* the cap top sits ~6px below the cell top: 56px below the letters */
+    padding-bottom: 0;
+  }
+  .site-footer__panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;            /* tablet: brand + timings / explore + visit */
+    gap: var(--space-10) var(--space-8);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+    box-shadow: none;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .site-footer__panel .site-footer__brand { align-content: start; }
+
+  /* text: off-white with a soft graphite glow, so the outline never shows through */
+  .site-footer__panel,
+  .site-footer__bottom { color: #F6F5F2; text-shadow: 0 0 2px #18191B, 0 0 6px #18191B, 0 0 14px #18191B; }
+  .site-footer__brand p { color: #F6F5F2; font-size: 17px; max-width: 26ch; }
+  .site-footer .footer-title {
+    margin-bottom: var(--space-4);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: #E06A71;
+  }
+  .site-footer .hours div { gap: var(--space-4); }
+  .site-footer .hours dt { color: #CFCFCB; }
+  .site-footer .hours dd,
+  .site-footer .footer-address,
+  .site-footer .footer-list a { color: #F6F5F2; font-weight: 500; }
+  .site-footer .footer-list a { text-underline-offset: 4px; }
+  .site-footer .footer-list a:hover { color: #F6F5F2; text-decoration: underline; }
+
+  /* Visit: heading → address → map (150px; it may run past the letters) */
+  .site-footer .footer-map { aspect-ratio: auto; height: 150px; margin-top: var(--space-4); border-radius: 12px; }
+  .site-footer .map-directions { display: none; }
+
+  .site-footer__bottom { margin-top: var(--space-10); }
 }
 @media (min-width: 1024px) {
   .site-footer__panel {
-    grid-template-columns: 1.2fr .8fr .8fr 1.4fr;
-    gap: var(--space-10);
-    padding: var(--space-12) var(--space-12);
+    grid-template-columns: .9fr .65fr .55fr 1.7fr;
+    column-gap: 32px;
     font-size: 17px;
   }
-  .site-footer .footer-title { font-size: 14px; }
 }
 
 /* ---- Half-width page artworks (≥ 768) -----------------------------------
@@ -1371,7 +1442,6 @@ p.is-placeholder::before {
   .art-run--right .art-run__art::after { background: linear-gradient(to right, rgba(24, 25, 27, .94) 0%, rgba(24, 25, 27, .7) 22%, rgba(24, 25, 27, .25) 42%, rgba(24, 25, 27, 0) 58%); }
   .art-run--left  .art-run__art::after { background: linear-gradient(to left,  rgba(24, 25, 27, .94) 0%, rgba(24, 25, 27, .7) 22%, rgba(24, 25, 27, .25) 42%, rgba(24, 25, 27, 0) 58%); }
 }
-.site-footer__panel .site-footer__brand { align-content: start; }
 .visit__mapbox .map-embed { border-radius: var(--radius-md); }
 /* the art now reaches the centre: headings and the step numerals get the same
    soft graphite halo as body copy, so every line keeps AA contrast over it */

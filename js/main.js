@@ -3,6 +3,7 @@
 
    initHeader()      header turns solid after scrolling + progress bar
    initNavBlob()     liquid cursor in the glass nav capsule (tablet + desktop)
+   initFooterSeal()  footer emblem on the D/Y boundary of the outlined word (≥768)
    initMenu()        full-screen mobile menu (open/close, Esc, focus)
    initVideoSlots()  inject <video> into placeholder slots when files exist
    initPanels()      program / coach cards open a detail panel (<dialog>)
@@ -768,12 +769,56 @@
     btn.classList.add("is-ready");                                            // runs the one gentle pulse
   }
 
+  /* ------------------------------------------------------------------------
+     Footer seal (≥768, "V6" footer): the emblem sits centred on the boundary
+     between the "D" and the "Y" of the outlined BODYFID, its bottom edge 42px
+     below the top of the letters. The D/Y position depends on the font size
+     (32.5vw), so it is measured: a DOM Range on the word's text node, chars
+     2–3 = "D", gives the D's right edge and the font's ascent line; canvas
+     measureText gives the gap from that line down to the cap top.
+     Phones keep the seal in the normal flow (CSS), so nothing is set there.
+     ------------------------------------------------------------------------ */
+  function positionFooterSeal() {
+    var stage = document.querySelector(".site-footer__stage");
+    var seal = stage && stage.querySelector(".site-footer__seal");
+    var word = stage && stage.querySelector(".site-footer__wordmark");
+    if (!seal || !word) return;
+    if (!window.matchMedia("(min-width: 768px)").matches) {
+      seal.style.left = ""; seal.style.top = "";
+      return;
+    }
+    var node = word.firstChild;
+    if (!node || node.nodeType !== 3 || node.length < 4) return;
+    var range = document.createRange();
+    range.setStart(node, 2); range.setEnd(node, 3);                // "D"
+    var d = range.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    if (!d.width) return;
+    var cs = getComputedStyle(word), fs = parseFloat(cs.fontSize);
+    var ctx = positionFooterSeal.ctx || (positionFooterSeal.ctx = document.createElement("canvas").getContext("2d"));
+    ctx.font = "400 " + fs + "px " + cs.fontFamily;
+    var m = ctx.measureText("D");
+    // range top = the font's ascent line; the cap top sits (ascent − cap height) below it
+    var gap = (m.fontBoundingBoxAscent && m.actualBoundingBoxAscent) ? m.fontBoundingBoxAscent - m.actualBoundingBoxAscent : 0;
+    var letterTop = d.top + gap - s.top;
+    seal.style.left = (d.right - s.left).toFixed(1) + "px";
+    seal.style.top = (letterTop + 42 - seal.offsetHeight).toFixed(1) + "px";
+  }
+  function initFooterSeal() {
+    if (!document.querySelector(".site-footer__seal")) return;
+    var t;
+    positionFooterSeal();
+    window.addEventListener("load", positionFooterSeal);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(positionFooterSeal);
+    window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(positionFooterSeal, 120); });
+  }
+
   initConfigLinks();
   initPreviewStrip();
   initWaFloat();
   initImageSlots();
   initHeader();
   initNavBlob();
+  initFooterSeal();
   initMenu();
   initVideoSlots();
   initPanels();
