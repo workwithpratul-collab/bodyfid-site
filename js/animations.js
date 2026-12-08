@@ -269,7 +269,7 @@
   function initCountUp() {
     if (!hasST) return;
     var els = toArray('[data-fx="count-up"]').filter(function (el) {
-      return /^\d+$/.test((el.getAttribute("data-count-to") || "").trim());
+      return /^\d+(\.\d+)?$/.test((el.getAttribute("data-count-to") || "").trim());
     });
     var undo = [];
 
@@ -289,6 +289,14 @@
       el.appendChild(sr);
 
       var cols = Array.from(to).map(function (digit, i) {
+        if (digit === ".") {                        // decimal point stays put ("4.7")
+          var dot = document.createElement("span");
+          dot.className = "odo__dot";
+          dot.setAttribute("aria-hidden", "true");
+          dot.textContent = ".";
+          el.appendChild(dot);
+          return null;
+        }
         var box = document.createElement("span");
         box.className = "odo";
         box.setAttribute("aria-hidden", "true");
@@ -303,9 +311,9 @@
         box.appendChild(col);
         el.appendChild(box);
         // each cell is 10% of the column: digit d sits at yPercent -d*10
-        gsap.set(col, { yPercent: -Number(from[i]) * 10 });
+        gsap.set(col, { yPercent: -(Number(from[i]) || 0) * 10 });
         return { col: col, to: Number(digit) };
-      });
+      }).filter(Boolean);
 
       var tl = gsap.timeline({
         scrollTrigger: { trigger: el, start: "top 88%", once: true }

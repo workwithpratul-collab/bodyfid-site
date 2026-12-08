@@ -1,0 +1,3 @@
+
+# Playwright CLI session logs (local checks only)
+.playwright-cli/

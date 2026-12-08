@@ -383,3 +383,31 @@ Mobile header, page background artworks, continuous Home stroke. Details: DESIGN
 ### Known
 - On desktop programs rows with the photo on the right, the photo covers most of the artwork, so it shows in the margin and fully on the flipped rows.
 - On phones and tablets the router sends the stroke briefly off the screen edge where a block of text spans the full width (e.g. the First Visit steps).
+
+## Client feedback round (done 2026-12-08)
+Details: DESIGN.md §21. Plan: `docs/superpowers/plans/2026-12-08-client-feedback-round.md`.
+
+### Built
+- **A. Artworks at half width** (programs, trainers, membership, about, join; ≥ 768): the box is 2/3 of the screen, 1/4 of it off the edge, visible part = 50% of the screen, cover-cropped on each focal point. Stronger text-side gradient, layered halos, a graphite outline on the red step numerals, Trainers opacity .42, tablets at 80%. Phones unchanged.
+- **B. Since 2019** everywhere: titles, meta/OG/Twitter, About h1, Home lede + stat, footer, JSON-LD, PRODUCT.md, DESIGN.md and share.jpg (text strip rebuilt).
+- **C. Stats row**: SINCE 2019 / 4.7 Google rating (off-white stars, 4.7 filled) / 301 Google reviews / 10 HRS. Stats 2 and 3 link to the Google listing (new tab). The odometer now counts to decimals.
+- **D. "4.7 ON GOOGLE"**: 3 real Google reviews word for word, 3 highlight quotes, "See all 301 reviews on Google". All data in `BF_CONFIG.GOOGLE`, rendered by the new `js/google.js`. No review/rating JSON-LD.
+- **E. Contact**: real address, phone 079998 77069 and WhatsApp 917999877069 in config.js and written into every link in the HTML; all "soon" states removed. Free Google Maps embeds (dark filter, lazy) with "Get directions" in the footer and on About. JSON-LD gets the address, telephone, geo, hasMap and foundingDate 2019.
+- **F. Footer**: the giant word fades to texture (#232427 + top fade), the columns sit on a dark glass panel, titles Inter 600 caps, text 16–17px, links underline on hover.
+- **Version**: new `tools/bump-version.js` (`?v=` stamp on local css/js).
+
+### Checks (Playwright CLI + Chrome, local server)
+- Home at 1440 and 390: stats count up to 2019 / 4.7 / 301 / 10 (screen reader text "4.7"), Google links open in a new tab, reviews section and footer screenshotted at both widths.
+- About at 1440: the map iframe loads (lazy, correct title and referrer policy), with directions under it, beside the building photo.
+- Programs at 1440: artwork box 960px, visible 720px = exactly half; arm and clipboard in view.
+- All 7 pages at 1440 and 390: no horizontal overflow, 0 console errors, every WhatsApp link goes to `https://wa.me/917999877069`, every call link to `tel:+917999877069`, no "soon" tags left, a map on every page.
+- The Home brush stroke still clears text, buttons and chips: 0 hits at 1440, 1024, 768 and 390.
+- Text contrast over the artworks: text hidden and screenshotted, then the brightest 5% of the background pixels in each text box measured, with halos on and text under the fixed header/bars skipped. All body copy passes AA at 1440, 1024 and 768 on all five pages (worst 4.81:1 at 1440, 5.01:1 at 1024, 5.26:1 at 768).
+  - One exception by that box metric: the decorative red "01" step numeral on Trainers (aria-hidden) reads 2.5–2.8:1 at 1024 and 1280. That metric includes art outside the glyph. The numeral now has an 8px graphite outline, so its edges meet graphite at ≈3.8:1, and it reads clearly in the screenshot.
+
+### Known
+- The highlight quotes are the only italics on the site (client request). Inter has no italic file, so the browser slants it.
+- Rating, count and reviews are a hand-kept copy of the Google listing: update `BF_CONFIG.GOOGLE` when they change.
+
+### Owner must provide
+Yearly price (and the other plan prices), member and trainer counts (for a future stats swap), opening days (JSON-LD assumes Mo–Su), trainer names and photos, the remaining missing photos, the owner story (About), the final domain, and `PREVIEW_MODE: false` at launch.

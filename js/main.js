@@ -415,8 +415,8 @@
 
   /* ------------------------------------------------------------------------
      5. Site config → links and text (values live in js/config.js)
-     <a data-link="whatsapp | phone | instagram" [data-wa-text="prefilled message"]>
-     <… data-config="address | map | hours-morning | hours-evening">
+     <a data-link="whatsapp | phone | instagram | map | directions" [data-wa-text="prefilled message"]>
+     <… data-config="address | map | phone-display | hours-morning | hours-evening">
      Empty value → the link gets NO href (so it can't be a broken link),
      looks dimmed (.is-pending) and shows a small "soon" tag.
      ------------------------------------------------------------------------ */
@@ -448,6 +448,8 @@
       if (type === "whatsapp") href = BF.waLink(a.getAttribute("data-wa-text") || "");
       else if (type === "phone") href = BF.telLink();
       else if (type === "instagram") href = CFG.INSTAGRAM_URL || "";
+      else if (type === "map") href = CFG.MAP_URL || "";
+      else if (type === "directions") href = CFG.MAP_DIRECTIONS || CFG.MAP_URL || "";
 
       if (href) {
         a.href = href;
@@ -502,12 +504,18 @@
           } else el.appendChild(document.createTextNode(part));
         });
       }
+      else if (key === "phone-display" && (CFG.PHONE_DISPLAY || CFG.PHONE)) el.textContent = CFG.PHONE_DISPLAY || CFG.PHONE;
       else if (key === "hours-morning" && hours.morning) el.textContent = hours.morning;
       else if (key === "hours-evening" && hours.evening) el.textContent = hours.evening;
-      else if (key === "map" && /^https:\/\//.test(CFG.MAP_EMBED || "") && !el.querySelector("iframe")) {
+      else if (key === "map" && /^https:\/\//.test(CFG.MAP_EMBED || "") && el.querySelector("iframe")) {
+        // the HTML already carries the map (works without JS): keep its src in step with config.js
+        var have = el.querySelector("iframe");
+        if (have.getAttribute("src") !== CFG.MAP_EMBED) have.setAttribute("src", CFG.MAP_EMBED);
+      }
+      else if (key === "map" && /^https:\/\//.test(CFG.MAP_EMBED || "")) {
         var frame = document.createElement("iframe");
         frame.src = CFG.MAP_EMBED;
-        frame.title = "Map: BODYFID Fitness Center, Raipur";
+        frame.title = "BODYFID Fitness Center on Google Maps";
         frame.loading = "lazy";
         frame.referrerPolicy = "no-referrer-when-downgrade";
         frame.allowFullscreen = true;

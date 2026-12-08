@@ -2,7 +2,7 @@
 
 Written from the client brief (no interview held). Assumptions are marked **(assumed)**.
 
-- **What:** BODYFID Fitness Center, a gym in Raipur, Chhattisgarh, open since 2021.
+- **What:** BODYFID Fitness Center, a gym in Raipur, Chhattisgarh, open since 2019.
 - **Offer:** gym membership (yearly plans, price TBC), personal training, weight loss,
   strength training, diet plans. Free demo session (never mention a number of days).
 - **Who:** Raipur locals wanting to start or get back into training; many beginners and
@@ -12,6 +12,9 @@ Written from the client brief (no interview held). Assumptions are marked **(ass
 - **Tone:** confident, campaign-bold headlines; warm, plain, reassuring body copy. English
   only **(assumed — a Hindi version may come later)**.
 - **Hours:** Morning 6–11 AM, Evening 5–10 PM.
-- **Unknown, to be supplied:** member count, trainer count, yearly price, address, phone,
-  WhatsApp number, Instagram handle, photos, videos, real member reviews.
+- **Known (client feedback round, 2026-12-08):** address Anurag Tower, Krishna Nagar, Santoshi Nagar,
+  Mathpurena, Raipur, Chhattisgarh 492015; phone + WhatsApp 079998 77069; Google listing
+  rating 4.7 from 301 reviews (real reviews shown on Home, kept word for word).
+- **Unknown, to be supplied:** member count, trainer count, prices (yearly and others), opening days,
+  trainer names and photos, missing photos, owner story, final domain.
 - **Surface mode:** Persuade (marketing site).

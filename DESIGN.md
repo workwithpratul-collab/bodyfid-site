@@ -2,7 +2,7 @@
 version: 1.0
 name: BODYFID-design-system
 description: |
-  Premium sportswear-campaign system for BODYFID Fitness Center, Raipur (since 2021).
+  Premium sportswear-campaign system for BODYFID Fitness Center, Raipur (since 2019).
   Dark graphite canvas, towering uppercase Anton headlines, calm Inter body text,
   and one disciplined red accent. Campaign energy (Nike Training, Gymshark, Equinox,
   Barry's) without intimidation: generous space, plain friendly copy, beginners and
@@ -100,9 +100,9 @@ Fonts: Google Fonts, `Anton` (400) + `Inter` (400, 500), `display=swap`.
 
 - **Anton**: headlines and stat numbers only. ALWAYS uppercase. 2–5 words. Never for
   sentences, never for buttons.
-- **Inter 400**: body copy. **Inter 500**: labels, nav, buttons. No other weights.
+- **Inter 400**: body copy. **Inter 500**: labels, nav, buttons. **Inter 600**: footer column titles only (§21). No other weights.
 - Max line length for body: 60ch. Headlines use `text-wrap: balance`; body `text-wrap: pretty`.
-- No italics anywhere.
+- No italics anywhere, except the Google highlight quotes on Home (client request, §21).
 
 | Style (class) | Mobile | Desktop (≥1024) | Notes |
 |---|---|---|---|
@@ -187,7 +187,7 @@ Posters: `assets/img/posters/<same-name>.jpg` (e.g. `hero-1.jpg`). Hero clips us
 1. Header — logo, nav (Programs, Trainers, Membership, About, Join), "Book a free demo"; mobile menu + bottom bar; red scroll progress bar.
 2. Hero `#hero` — video triptych / phone video, "TRAIN HARDER. GET STRONGER.", one line, "Find your plan", discount call strip.
 3. Marquee `#marquee` — "TRAIN HARD • BODYFID • RAIPUR •".
-4. Stats `#stats` — "RAIPUR TRAINS HERE" + open stat row (Since 2021, [X]+ members, [X] expert coaches, 10 HRS daily), see §16.
+4. Stats `#stats` — "RAIPUR TRAINS HERE" + open stat row (Since 2019, 4.7 Google rating, 301 Google reviews, 10 HRS daily), see §16 and §21.
 5. Facilities `#facilities` — bento: spacious floor, separate cardio zone, steam bath, lockers, parking.
 6. Programs `#programs` — personal training, weight loss, strength, diet plans; tap → detail panel.
 7. First visit `#first-visit` — 3 beginner steps.
@@ -195,9 +195,9 @@ Posters: `assets/img/posters/<same-name>.jpg` (e.g. `hero-1.jpg`). Hero clips us
 9. Transformations `#results` — "REAL PEOPLE. REAL RESULTS." + 3 Instagram reel cards (featured + 2), see §14.
 10. Life at BODYFID `#life` — reel strip + "Follow us on Instagram".
 11. Membership teaser `#membership` — "Plans starting from Rs ____ / year" + "Call for discounts".
-12. Testimonials `#testimonials` — 3 placeholder quote cards.
+12. Testimonials `#testimonials` — "4.7 ON GOOGLE": 3 real Google review cards, highlight quotes, link to all reviews (§21).
 13. Big CTA `#cta` — "FIND YOUR PLAN".
-14. Footer — giant BODYFID wordmark, logo, timings, address, social icons, map placeholder.
+14. Footer — faint giant BODYFID wordmark, columns on a dark glass panel: logo, timings, explore, visit (address, phone, Google map, directions) (§21).
 
 Other pages: programs, trainers, membership, about, join (guided form in Phase 3).
 
@@ -220,7 +220,7 @@ Recreate in vanilla JS + GSAP. The React libraries are visual reference only.
 |---|---|---|---|
 | Hero headline letters slam in | React Bits "Split Text" | `[data-fx="split-text"]` on `.hero__title` (words already wrapped in `.word`) | Split into chars in JS; keep `aria-label` on the h1 |
 | Marquee speeds up with scroll velocity | React Bits "Scroll Velocity" | `[data-fx="scroll-velocity"]` on `.marquee`, track `.marquee__track` | Replace CSS loop with GSAP ticker |
-| Stats count / slide up | React Bits "Count Up", Motion Primitives "Sliding Number" | `[data-fx="count-up"]` + `data-count-to="2021"` on `.stat-num` | Placeholder numbers have empty `data-count-to` → skip |
+| Stats count / slide up | React Bits "Count Up", Motion Primitives "Sliding Number" | `[data-fx="count-up"]` + `data-count-to="2019"` (decimals like "4.7" allowed) on `.stat-num` | Placeholder numbers have empty `data-count-to` → skip |
 | Facilities glow follows cursor/finger | React Bits "Magic Bento" | `[data-fx="magic-bento"]` on `.bento--facilities`, tiles `.bento__tile` | Use CSS vars `--glow-x/--glow-y` |
 | Program arc (replaced the circular gallery in feedback round 1) | — | `[data-fx="program-arc"]` on `.programs__list` | ≥1024: static CSS arc, settles in on scroll. <1024: scroll-snap row. See §14 |
 | Card expands into detail panel | Motion Primitives "Morphing Dialog" | `[data-fx="morph-dialog"]` on cards + `[data-panel-target]`; dialog `#detail-panel` | Use GSAP Flip-style FLIP from card rect to panel rect |
@@ -463,7 +463,7 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
 ### Hosting, iOS, speed
 - Every path is relative. `.nojekyll` is in the root. `404.html` adds a `<base>` for nested missing paths.
 - Canonical, og:url, og:image and twitter:image point at the GitHub Pages URL. The `DOMAIN.example` swap is kept as a comment.
-- `share.jpg` (1200×630, 52KB): the floor photo darkened, the wordmark centred over a maroon brush sweep, and "GYM IN RAIPUR · SINCE 2021", all inside the centre square.
+- `share.jpg` (1200×630, 52KB): the floor photo darkened, the wordmark centred over a maroon brush sweep, and "GYM IN RAIPUR · SINCE 2019" (line rebuilt in the feedback round, §21), all inside the centre square.
 - iOS:
   - hero videos have both the `muted` and `autoplay` attributes, `playsinline`, no controls, and a `play()` nudge on canplay
   - every `backdrop-filter` has a `-webkit-` twin, plus an opaque fallback
@@ -555,7 +555,7 @@ Each stroke is its own `<canvas>`, in `.brush-strokes`, a layer at z −1 inside
 | programs | Personal training → Diet plans (stops before the FAQ chat) | bg-programs | right | 65% 55% (arm + clipboard) |
 | trainers | expertise cards → How coaching works | bg-trainers | left | 50% 62% (folded arms) |
 | membership | plan cards → Every plan includes | bg-membership | right | 58% 50% (hand on the door) |
-| about | Our story (since 2021) → The space gallery | bg-about | left | 45% 55% (the brothers) |
+| about | Our story (since 2019) → The space gallery | bg-about | left | 45% 55% (the brothers) |
 | join | the guided form + aside | bg-join | right | 55% 62% (handshake) |
 
 - Never behind the page hero, FAQ chat, CTA band or footer. Sections inside stay transparent; cards, photos and chips keep their surfaces and paint above it.
@@ -579,3 +579,47 @@ Target: `docs/mockups/continuous-stroke-route.jpg` (client-approved).
 - **Motion (no reverse)**: its own passive scroll listener (no GSAP). The goal is the last sample whose path stays above 62% of the screen height (slightly ahead of the centre); it only grows. The head eases toward it (14% per frame, at least 6 samples). Scrolling up never un-paints. Debounced rebuild (250ms) on resize or when `<main>` changes size, keeping the painted share. Reduced motion: fully painted at once.
 - Sections on Home are transparent, so the stroke shows in the gaps.
 - Test hooks: `BF.brushStroke.check()` (samples within half the stroke width of text, buttons or chips; text inside clipped boxes counts only where visible), `BF.brushStroke.showAll()` (all bands, for full-page screenshots).
+
+## 21. Client feedback round (2026-12-08)
+
+Plan: `docs/superpowers/plans/2026-12-08-client-feedback-round.md`. Everything is free: plain HTML/CSS/JS and the Google Maps iframe embed (no API key, no widget, no review plugin).
+
+### A. Page artworks: half the screen (≥ 768)
+- `.art-run__art` is **66.667% of the screen wide** (was a 2:3 box) and still pushed 25% of its own width off its edge, so the visible part is **exactly 50%** (720px at 1440, measured). Full viewport height, sticky, `object-fit: cover` (top/bottom crop).
+- Focal points: `--art-focus-d` per page (programs 50% 55%, trainers 50% 62%, membership 50% 50%, about 50% 55%, join 50% 62%). The phone values (`--art-focus`) are unchanged.
+- Text-side gradient, now stronger: graphite .94 → .70 (22%) → .25 (42%) → clear (58%).
+- Halos: body copy gets a layered graphite `text-shadow` (2 / 6 / 16px); headings, `.detail-label` and step numerals get one too. The red step numerals (`.step__num`) also get an 8px graphite `-webkit-text-stroke` under the fill (`paint-order: stroke fill`, inside `@supports`), so every glyph edge meets graphite (≈3.8:1).
+- Opacity: Trainers now `--art-op-d: .42` (About stays .40, the rest .55). Tablets (768–1023) show every artwork at 80% of that.
+- Blend, mask fade, once-only reveal and parallax are unchanged (page-art.js measures the box live). Phones are unchanged.
+
+### B. Since 2019
+Every "2021" became 2019: page titles, meta, OG and Twitter text, the About h1 and story placeholder, the Home lede and first stat, footer text, JSON-LD `foundingDate`, PRODUCT.md and share.jpg. share.jpg has no source file. Its text strip (y 352–400) was rebuilt from the floor photo with a per-row linear grade fit to the untouched pixels (mean error 2.4/255, under 2 levels of difference at the seam). The line was redrawn in Inter 500 at 21px with 5.3px tracking, matching the old 425px width.
+
+### C. Stats row: Google trust stats
+- Row: **2019** Training Raipur since / **4.7** Google rating + stars + "on Google ↗" / **301** Google reviews + "on Google ↗" / **10 HRS**.
+- Stats 2 and 3 are `a.stat__link` (a 2-row subgrid inside the `li`, so the numbers and labels stay on the shared rows) to the Google listing, `target="_blank" rel="noopener"`, with sr-only "(opens in a new tab)". Hover: the name turns white and "on Google" underlines.
+- Odometer: `initCountUp` accepts `^\d+(\.\d+)?$`. A "." is a static `.odo__dot`, and the sr-only text keeps "4.7".
+- **Stars** (`.stars`, `.stars--sm`): one CSS mask tile per star (a 1em star in a 1.25em tile) over a two-stop gradient: off-white filled, white at 30% unfilled. `--fill = floor(r) × 1.25em + fraction × 1em` (4.7 → 5.7em). No gold, no red. No Google logo image, plain text only.
+
+### D. Real Google reviews (`#testimonials`)
+- "4.7 ON GOOGLE" + "301 reviews from people who train here." 3 cards (`.g-review`: surface, 8px radius, 5 stars, "Google review" pill, text, first name + initial, "Local Guide" badge for Parker, no dates). Then "What reviewers mention" with 3 italic highlight quotes on hairlines, then the ghost button "See all 301 reviews on Google ↗".
+- Class `.g-review` (not `.review`: that name belongs to the join form's answer summary).
+- Data: `BF_CONFIG.GOOGLE { rating, count, url, reviews[], highlights[] }`. **js/google.js** (loaded after config.js, before animations.js) rewrites the stats numbers, stars, heading, sub-line, button, cards and highlights from config. The HTML holds the same content for no-JS visitors.
+- Rules: reviews word for word, never edited or invented. **No `aggregateRating` or `Review` JSON-LD** (Google treats them as self-serving). A comment in the JSON-LD block says so.
+
+### E. Contact, WhatsApp, maps
+- config.js: `WHATSAPP_NUMBER 917999877069`, `PHONE +917999877069`, `PHONE_DISPLAY "079998 77069"`, the full `ADDRESS`, `MAP_URL`, `MAP_DIRECTIONS`, `MAP_EMBED`.
+- Every `data-link="whatsapp|phone"` anchor in the HTML now carries its real `href` (wa.me/917999877069 with the encoded `data-wa-text`, or tel:+917999877069). The `is-pending` classes, the plan "Number coming soon" notes and the join form's "WhatsApp number coming soon" box are removed (form.js null-guards it). The floating button, demo popup and form all use `BF.waLink`.
+- New link types: `data-link="map"` (MAP_URL) and `data-link="directions"` (MAP_DIRECTIONS). `data-config="phone-display"` sets the shown number.
+- **Map** (`.map-embed`): an iframe written into the HTML (`loading="lazy"`, `referrerpolicy="no-referrer-when-downgrade"`, title "BODYFID Fitness Center on Google Maps", allowfullscreen), radius 16px (8px on About, matching the photo), 1px hairline. Filter `invert(.9) hue-rotate(180deg) grayscale(.3)` gives a dark map with readable labels. A "Get directions" ghost button (pin icon) sits under each map. initConfigLinks keeps the iframe `src` in step with MAP_EMBED.
+- Footer Visit column: title, address, phone (tel link), map, directions. About "Visit us": address, "Phone and WhatsApp", map + directions beside the building photo.
+- JSON-LD HealthClub: full streetAddress + postalCode 492015, `telephone`, `geo` (21.2099786, 81.6433198), `hasMap`, `foundingDate` 2019.
+
+### F. Footer readability
+- Wordmark `#232427` on #18191B with a mask: transparent at the top, 35% at 30%, solid from 85%. It reads as texture.
+- `.site-footer__panel` (inside `.site-footer__grid`, which now only places it): `rgba(24,25,27,.72)` + `blur(10px)` (with `-webkit-`), solid `#1A1B1D` fallback via `@supports`, 1px `rgba(255,255,255,.08)`, radius 20px. Padding 32/24 (phone), 40 (tablet), 48 (desktop). Columns: 1 / 2 / `1.2fr .8fr .8fr 1.4fr`.
+- Titles: Inter 600, 13px (14px ≥ 1024), uppercase, .08em, #F6F5F2. Text and links 16px (17px ≥ 1024), line-height 1.6, white; secondary (brand line, hours labels) #B8B8B5; links underline on hover. Bottom row 15px gray.
+- Contrast on the panel, worst case over the word (#232427): white 14.3:1, gray 7.8:1, both AA. Inter's font-face now declares `400 600` (the file is variable).
+
+### Cache busting
+`node tools/bump-version.js` stamps `?v=YYYYMMDDHHmm` on every local css/js reference in all 7 pages. Run it before each push.

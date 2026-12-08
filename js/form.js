@@ -268,11 +268,11 @@
     if (link) {
       sendBtn.href = link;
       sendBtn.hidden = false;
-      sendSoon.hidden = true;
+      if (sendSoon) sendSoon.hidden = true;
     } else {
       sendBtn.removeAttribute("href");
       sendBtn.hidden = true;
-      sendSoon.hidden = false;
+      if (sendSoon) sendSoon.hidden = false;
     }
   }
 
