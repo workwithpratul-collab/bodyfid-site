@@ -771,8 +771,9 @@
 
   /* ------------------------------------------------------------------------
      Footer seal (≥768, "V6" footer): the emblem sits centred on the boundary
-     between the "D" and the "Y" of the outlined BODYFID, its bottom edge 42px
-     below the top of the letters. The D/Y position depends on the font size
+     between the "D" and the "Y" of the outlined BODYFID, its bottom edge
+     clamp(24px, 2.5vw, 42px) below the top of the letters; the columns'
+     headings start clamp(44px, 4.5vw, 64px) below it (padding-top set here). The D/Y position depends on the font size
      (32.5vw), so it is measured: a DOM Range on the word's text node, chars
      2–3 = "D", gives the D's right edge and the font's ascent line; canvas
      measureText gives the gap from that line down to the cap top.
@@ -782,9 +783,11 @@
     var stage = document.querySelector(".site-footer__stage");
     var seal = stage && stage.querySelector(".site-footer__seal");
     var word = stage && stage.querySelector(".site-footer__wordmark");
+    var grid = stage && stage.querySelector(".site-footer__grid");
     if (!seal || !word) return;
     if (!window.matchMedia("(min-width: 768px)").matches) {
       seal.style.left = ""; seal.style.top = "";
+      if (grid) grid.style.paddingTop = "";
       return;
     }
     var node = word.firstChild;
@@ -801,7 +804,15 @@
     var gap = (m.fontBoundingBoxAscent && m.actualBoundingBoxAscent) ? m.fontBoundingBoxAscent - m.actualBoundingBoxAscent : 0;
     var letterTop = d.top + gap - s.top;
     seal.style.left = (d.right - s.left).toFixed(1) + "px";
-    seal.style.top = (letterTop + 42 - seal.offsetHeight).toFixed(1) + "px";
+    // CSS clamp(min, x vw, max) in px; 1vw = 1% of the viewport incl. scrollbar
+    var vw = window.innerWidth / 100;
+    function clampPx(min, v, max) { return Math.min(max, Math.max(min, v * vw)); }
+    seal.style.top = (letterTop + clampPx(24, 2.5, 42) - seal.offsetHeight).toFixed(1) + "px";
+    if (grid) {
+      // the grid shares the word's cell: its padding puts the headings at letter top + gap
+      var g = grid.getBoundingClientRect().top - s.top;
+      grid.style.paddingTop = Math.max(0, letterTop + clampPx(44, 4.5, 64) - g).toFixed(1) + "px";
+    }
   }
   function initFooterSeal() {
     if (!document.querySelector(".site-footer__seal")) return;

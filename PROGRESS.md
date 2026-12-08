@@ -432,3 +432,11 @@ Details: DESIGN.md §22. Target: docs/mockups/footer-v6-desktop.jpg.
 - Problem: from 1440 up the 32.5vw outline kept growing while the content did not (huge letters, content in the top half, spread columns, a flat map).
 - Word locked at `min(32.5vw, 333px)` (plus the existing no-clip cap); footer columns and the © row locked to 980px of content, centred inside the letters. ≥ 768 only, mobile untouched.
 - Checks at 1024 / 1280 / 1440 / 1920: word 330 / 333 / 333 / 333px, content 944 / 980 / 980 / 980px. The seal is exactly on the D/Y boundary with its bottom 42px below the letter tops. Headings start 57–58px below the letter tops, and the 150px map ends 27–30px below the bottom of the letters. No heading covered, no horizontal scroll. Screenshots at 1440 and 1920.
+
+## Footer fix 2: full-width BODYFID, content scales with it (done 2026-12-08)
+Previews: docs/mockups/footer-fix-wide.jpg (1536), footer-fix-1024.jpg. ≥ 768 only; mobile untouched.
+- Undid the 333px word lock and the 980px content lock.
+- Word `31.5vw` edge to edge, stroke `clamp(3px, .22vw, 4px)`. Content and © row `84vw`. Columns `1fr .7fr .6fr 1.8fr` with a `clamp(32px, 3vw, 64px)` gap. Text, headings and map scale with clamps.
+- `positionFooterSeal()` now also sets the grid's padding-top: headings at letter top + clamp(44px, 4.5vw, 64px); seal bottom at letter top + clamp(24px, 2.5vw, 42px).
+- Tablet 768–1023: 4 columns would be cramped in 645px, so it stays 2×2 (brand + timings / explore + visit) on the word.
+- Checks at 768 / 1024 / 1280 / 1536 / 1920: seal exactly on the D/Y boundary; seal gap 24 / 26 / 32 / 38 / 42px and heading gap 44 / 46 / 58 / 64 / 64px, both equal to their targets. The seal never touches EXPLORE; equal word margins (18–46px); times on one line; no horizontal scroll. Screenshots at 1536, 1920, 1024 and 768 compared with the previews.

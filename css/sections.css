@@ -1325,7 +1325,7 @@ p.is-placeholder::before {
   .site-footer {
     padding-top: var(--space-10);
     /* the seal's top sits 156 − 42 = 114px above the letters: the stage keeps room for it */
-    --seal-room: 128px;
+    --seal-room: 144px;
   }
   .site-footer__stage {
     overflow-x: clip;                          /* the word can never cause side-scroll */
@@ -1341,16 +1341,15 @@ p.is-placeholder::before {
     padding-inline: 0;
   }
   .site-footer__wordmark {
-    /* 32.5vw, locked at 333px (its size at 1024, where V6 was designed) so the
-       proportions never change on wide screens; also capped so the 3.023em-wide
-       word (+ its 3px outline) always fits: no letter is ever cut at the edges */
-    font-size: min(32.5vw, 333px, calc((100cqi - 24px) / 3.03));
+    /* full width, edge to edge: 31.5vw × 3.023em ≈ 95vw, so no letter is ever cut */
+    font-size: 31.5vw;
     line-height: .86;
     /* in a .86 line box the cap top sits 0.0215em above the box: this margin
        puts the top of the letters exactly at the top of the cell */
     margin: 0.0215em 0 0;
     color: transparent;
     -webkit-text-stroke: 3px #8A8C91;
+    -webkit-text-stroke-width: clamp(3px, .22vw, 4px);
     opacity: .55;
     -webkit-mask-image: none;
             mask-image: none;
@@ -1362,7 +1361,7 @@ p.is-placeholder::before {
     grid-row: auto; grid-column: auto;         /* a placed grid item would be positioned in its grid area, not the stage */
     z-index: 2;
     left: 45%;                                 /* ≈ the D/Y boundary until JS measures it */
-    top: calc(var(--seal-room) - 114px);
+    top: calc(var(--seal-room) - 132px);
     width: 156px; height: 156px;
     margin: 0;
     padding: 10px;
@@ -1424,16 +1423,23 @@ p.is-placeholder::before {
 
   .site-footer__bottom { margin-top: var(--space-10); }
 
-  /* content locked to 980px (the columns sit inside the 1006px-wide letters,
-     like the mockup); the © row uses the same width */
+  /* content width scales with the screen (and with the word): 84vw, centred */
   .site-footer__grid,
-  .site-footer__bottom { max-width: calc(980px + 2 * var(--gutter)); }
+  .site-footer__bottom { width: 84vw; max-width: 84vw; margin-inline: auto; padding-left: 0; padding-right: 0; }
+  .site-footer__panel { padding-left: 0; padding-right: 0; }
+
+  /* text scales a little on big screens */
+  .site-footer__panel,
+  .site-footer__brand p { font-size: clamp(17px, 1.3vw, 22px); }
+  .site-footer .footer-title { font-size: clamp(14px, .95vw, 16px); }
+
+  /* the map grows with the screen */
+  .site-footer .footer-map { height: clamp(110px, 13vw, 240px); }
 }
 @media (min-width: 1024px) {
   .site-footer__panel {
-    grid-template-columns: .9fr .65fr .55fr 1.7fr;
-    column-gap: 32px;
-    font-size: 17px;
+    grid-template-columns: 1fr .7fr .6fr 1.8fr;
+    column-gap: clamp(32px, 3vw, 64px);
   }
 }
 
