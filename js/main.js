@@ -790,7 +790,7 @@
     if (!seal || !word) return;
     if (!window.matchMedia("(min-width: 768px)").matches) {
       seal.style.left = ""; seal.style.top = "";
-      if (grid) grid.style.paddingTop = "";
+      if (grid) { grid.style.paddingTop = ""; var p0 = grid.querySelector(".site-footer__panel"); if (p0) p0.style.removeProperty("--col-h"); }
       return;
     }
     var node = word.firstChild;
@@ -806,6 +806,7 @@
     var m = ctx.measureText("D");
     var gap = (m.fontBoundingBoxAscent && m.actualBoundingBoxAscent) ? m.fontBoundingBoxAscent - m.actualBoundingBoxAscent : 0;
     var letterTop = d.top + gap - s.top;                            // glyph top, stage coordinates
+    var letterBottom = d.top + (m.fontBoundingBoxAscent || 0) - s.top; // the baseline = bottom of the letters
 
     seal.style.left = (d.right - s.left).toFixed(2) + "px";
     seal.style.top = (letterTop + 42 * u - seal.offsetHeight).toFixed(2) + "px";
@@ -816,6 +817,9 @@
       var pad = parseFloat(getComputedStyle(grid).paddingTop) || 0;
       var now = head.getBoundingClientRect().top - s.top;
       grid.style.paddingTop = Math.max(0, pad + (letterTop + 56 * u - now)).toFixed(2) + "px";
+      // every column runs from its heading to the bottom of the letters (CSS --col-h)
+      var panel = grid.querySelector(".site-footer__panel");
+      if (panel && letterBottom > letterTop) panel.style.setProperty("--col-h", (letterBottom - letterTop - 56 * u).toFixed(2) + "px");
     }
   }
   function initFooterSeal() {
