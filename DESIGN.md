@@ -100,7 +100,7 @@ Fonts: Google Fonts, `Anton` (400) + `Inter` (400, 500), `display=swap`.
 
 - **Anton**: headlines and stat numbers only. ALWAYS uppercase. 2–5 words. Never for
   sentences, never for buttons.
-- **Inter 400**: body copy. **Inter 500**: labels, nav, buttons. **Inter 600**: footer column titles on tablet + desktop only (§22). No other weights.
+- **Inter 400**: body copy. **Inter 500**: labels, nav, buttons. **Inter 600**: the footer badge ring text on tablet + desktop only (§23). No other weights.
 - Max line length for body: 60ch. Headlines use `text-wrap: balance`; body `text-wrap: pretty`.
 - No italics anywhere, except the Google highlight quotes on Home (client request, §21).
 
@@ -197,7 +197,7 @@ Posters: `assets/img/posters/<same-name>.jpg` (e.g. `hero-1.jpg`). Hero clips us
 11. Membership teaser `#membership` — "Plans starting from Rs ____ / year" + "Call for discounts".
 12. Testimonials `#testimonials` — "4.7 ON GOOGLE": 3 real Google review cards, highlight quotes, link to all reviews (§21).
 13. Big CTA `#cta` — "FIND YOUR PLAN".
-14. Footer — ≥768 "V6": outlined giant BODYFID, the seal on its D/Y boundary, columns straight on the word (brand, timings, explore, visit = address + map). Phones: the 7 Dec stacked footer + map + "Get directions" (§22).
+14. Footer — ≥768 "Emblem badge": rotating ring text around the emblem, one links row, one info line, socials, © row; centred, fixed px (§23). Phones: the 7 Dec stacked footer + map + "Get directions" (§22).
 
 Other pages: programs, trainers, membership, about, join (guided form in Phase 3).
 
@@ -626,6 +626,8 @@ Every "2021" became 2019: page titles, meta, OG and Twitter text, the About h1 a
 
 ## 22. Footer round (2026-12-08) — "V6" desktop/tablet, 7 Dec footer on phones
 
+**≥ 768 superseded by §23 (Emblem badge).** The V6 CSS and `positionFooterSeal()` were removed. The "< 768" and "Everywhere" parts below still apply.
+
 Target: `docs/mockups/footer-v6-desktop.jpg` (approved). Replaces the §21 glass panel. CSS: `css/sections.css`, block "Footer (footer round)". JS: `js/main.js → positionFooterSeal()`.
 
 ### Markup (shared footer in index.html, copied by `node tools/sync-shared.js`)
@@ -651,3 +653,23 @@ Target: `docs/mockups/footer-v6-desktop.jpg` (approved). Replaces the §21 glass
 
 ### Everywhere
 Time values never wrap: `.hours dd`, `[data-config^="hours-"]` and the `.nowrap` spans in Home's "10 HRS" stat label and First Visit line get `white-space: nowrap`.
+
+## 23. Desktop footer = "Emblem badge" (idea 5, 2026-12-08)
+
+≥ 768 only. Phones keep the §22 "< 768" footer, unchanged (390px screenshot pixel-identical to the previous commit). CSS: `css/sections.css`, block "≥ 768: Emblem badge footer". No JS: `positionFooterSeal()` is gone.
+
+### Markup (first child of `<footer>`, shared via `node tools/sync-shared.js`)
+`.footer-badge › .footer-badge__mark (svg.footer-badge__ring, span.footer-badge__line, img.footer-badge__emblem), nav.footer-badge__nav, p.footer-badge__info (2 × .footer-badge__group › 2 × .footer-badge__item), ul.socials.footer-badge__socials, .footer-badge__bottom`.
+- `.footer-badge` is `display: none` by default. At ≥ 768 it shows and `.site-footer__stage` + `.site-footer__bottom` are hidden. Both footers stay in the HTML, so only one is ever in the tab order.
+- sync-shared.js adds `aria-current="page"` to the matching `.footer-badge__link` on each page (index has no Home link, so none there).
+
+### Sizes (fixed px, never scaled: the same size on every screen)
+- Container: max-width 1100px, centred, padding 110 / 40 / 36, centred text, #18191B. `.site-footer` padding 0 at ≥ 768 (its 1px top border stays).
+- Badge 300 × 300. Ring: SVG viewBox 300, a circle path of r 128 starting at the top, `textPath` with `textLength="800"` and `lengthAdjust="spacing"` (circumference 804, no gap). "BODYFID FITNESS CENTER • RAIPUR • SINCE 2019 •", Inter 600 13.5px, .32em, uppercase, #B8B8B5; dots #E06A71. Rotates 360° every 40s, linear; off with reduced motion. `aria-hidden`.
+- Inner line: inset 34px, a 1px #2A2B2F circle. Emblem 176px, round, `0 0 0 1px #2C2D31, 0 20px 60px rgba(0,0,0,.45)`, srcset emblem-192.webp / emblem.png (800). Glow: `::before` inset −60px, `radial-gradient(circle, rgba(201,71,79,.10), transparent 62%)`.
+- Links row: 64px below. Programs · Trainers · Membership · About · Join, Inter 500 15px, .02em, #F6F5F2, gap 44px. Hover and current page #E06A71 (200ms).
+- Info line: 26px below, Inter 14.5px #B8B8B5. Morning **6–11 AM** • Evening **5–10 PM** • short address • Get directions ↗ (`MAP_DIRECTIONS`, new tab, #E06A71 500, 1px underline rgba(224,106,113,.4)). Values #F6F5F2 500, nowrap. Separators: 4px #C9474F dots, 22px each side. The times come from `HOURS` (data-config). The short address is written in the HTML, because data-config would put in the long form.
+- Below 1100px the line (999px wide) does not fit. It breaks into two centred lines, times / place, and the dot between the two groups is hidden. It is one line from 1100px.
+- Socials: 34px below, 42px circles, 1px #37393D, 17px icons, gap 12. Hover border #E06A71.
+- © row: 56px below, 1px #26272B top border, padding-top 24, space-between, Inter 12.5px, .04em. Colour #818388: the spec's #7D7F84 is 4.4:1 on graphite, nudged to 4.6:1 for AA.
+- No map in the desktop footer (the full map stays on About).

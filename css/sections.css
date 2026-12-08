@@ -406,13 +406,6 @@
   font-size: var(--fs-sm);
 }
 
-@media (min-width: 768px) {
-  .site-footer__grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (min-width: 1024px) {
-  .site-footer { padding-top: var(--space-24); }
-  .site-footer__grid { grid-template-columns: 1.3fr 1fr 1fr 1.3fr; gap: var(--space-8); }
-}
 
 /* ==========================================================================
    PHASE 3 — FOOTER BRAND, INNER PAGES, GUIDED FORM
@@ -784,7 +777,6 @@
   padding-top: var(--space-16);
   padding-bottom: var(--space-6);
 }
-@media (min-width: 1024px) { .site-footer { padding-top: var(--space-20); } }
 .site-footer__stage {
   position: relative;
   display: grid;
@@ -835,11 +827,6 @@
   .site-footer__grid {
     padding-top: calc(var(--seal-overlap) + (100vw - 2 * var(--gutter)) / 3.03 * 0.89 + var(--space-8));
   }
-}
-@media (min-width: 1024px) {
-  .site-footer__bg,
-  .site-footer__grid { align-self: center; }
-  .site-footer__grid { padding-block: var(--seal-overlap); }
 }
 .site-footer__bottom { position: relative; }
 
@@ -1305,11 +1292,8 @@ p.is-placeholder::before {
    Phones (< 768): the 7 Dec footer exactly (the §14 + Phase 5 rules above:
    solid #37393D word, stacked columns under it, Inter 500 gray titles), plus
    the map right under the address and a full-width "Get directions".
-   ≥ 768: "V6, scaled as one picture" (docs/mockups/footer-v6-desktop.jpg,
-   made at a 1024px viewport). Every size is N × --u, with 1u = 1px at 1024,
-   so at any width the footer is the same picture, just bigger or smaller.
-   js/main.js positionFooterSeal() places the seal and the columns' top from
-   the measured top of the letters. */
+   ≥ 768: the "Emblem badge" footer (.footer-badge, below); the stage and
+   bottom row are hidden there. */
 
 /* everywhere: a time value never breaks ("6–11 AM", "5–10 PM") */
 .hours dd,
@@ -1322,166 +1306,165 @@ p.is-placeholder::before {
   .site-footer .map-directions { width: 100%; }
 }
 
+/* ---- ≥ 768: "Emblem badge" footer (idea 5, 2026-12-08) -----------------
+   Centred, every size in fixed px: the same refined size on every screen.
+   The phone footer (stage + bottom row) is hidden here; the badge is hidden
+   on phones. No map here: the full map stays on the About page. */
+.footer-badge { display: none; }
+
 @media (min-width: 768px) {
-  .site-footer {
-    --u: calc(100vw / 1024);                   /* layout: 1u = 1px at a 1024px viewport */
-    --t: min(var(--u), 1.1px);                 /* text: the V6 size up to 1024, at most +10% above */
-    padding-top: calc(40 * var(--u));
-    padding-bottom: calc(12 * var(--u));
-    border-top-width: calc(1 * var(--u));
-  }
-  .site-footer__stage {
-    overflow-x: clip;                          /* never a horizontal scrollbar */
-    grid-template-rows: auto;
-    padding-top: calc(116 * var(--u));        /* room for the seal above the letters (V6: letter top 150u below the footer top) */
-  }
+  .site-footer { padding: 0; }
+  .site-footer__stage,
+  .site-footer__bottom { display: none; }
 
-  /* the outlined word: top of the shared cell, behind the columns */
-  .site-footer__bg {
-    grid-row: 1; grid-column: 1;
-    align-self: start;
-    z-index: -1;
-    max-width: none;
-    padding-inline: 0;
-  }
-  .site-footer__wordmark {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: calc(333 * var(--u));
-    line-height: .86;
-    white-space: nowrap;
-    text-align: center;
-    color: transparent;
-    -webkit-text-stroke: calc(3 * var(--u)) #8A8C91;
-    opacity: .55;
-    -webkit-mask-image: none;
-            mask-image: none;
-  }
-
-  /* the seal: 156u graphite disc, emblem inside; JS sets left/top */
-  .site-footer__seal {
-    position: absolute;
-    grid-row: auto; grid-column: auto;         /* a placed grid item would be positioned in its grid area */
-    z-index: 2;
-    left: 45%;                                 /* ≈ the D/Y boundary until JS measures it */
-    top: 0;
-    width: calc(156 * var(--u)); height: calc(156 * var(--u));
-    margin: 0;
-    padding: calc(10 * var(--u));
-    border-radius: 50%;
-    background: #18191B;
-    translate: -50% 0;
-  }
-  .site-footer__seal .emblem--seal { width: 100%; height: 100%; box-shadow: none; }
-
-  /* the columns: same cell as the word; JS sets padding-top (headings at letter top + 56u) */
-  .site-footer__grid {
-    grid-row: 1; grid-column: 1;
-    align-self: start;
-    position: relative;
+  .footer-badge {
     display: block;
-    width: 100%;
-    max-width: none;
-    padding: calc(62 * var(--u)) 0 0;
-  }
-  .site-footer__panel {
     box-sizing: border-box;
-    width: calc(929 * var(--u));
-    margin-inline: auto;
-    padding: calc(24 * var(--u)) calc(48 * var(--u));
-    display: grid;
-    /* columns sized by their content, the spare width shared out as equal gaps */
-    grid-template-columns: auto auto auto auto;
-    justify-content: space-between;
-    column-gap: calc(32 * var(--u));
-    row-gap: 0;
-    background: transparent;
-    -webkit-backdrop-filter: none;
-            backdrop-filter: none;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    font-size: calc(17 * var(--t));
-    line-height: 1.6;
-  }
-  /* every column runs from its heading down to the bottom of the letters
-     (--col-h is set by positionFooterSeal); the space in between grows with the screen */
-  .site-footer__panel > * { display: flex; flex-direction: column; align-items: flex-start; min-height: var(--col-h, auto); }
-  /* one row pitch shared by Timings and Explore: 32t rows + the gap that puts "Join" on the bottom of the letters
-     (column height − heading block − 5 rows) / 4; never under 8t */
-  .site-footer__panel {
-    --row-gap: max(calc(8 * var(--t)),
-      calc((var(--col-h, 0px) - 1.4 * min(calc(14 * var(--t)), 15px) - 12 * var(--t) - 5 * 32 * var(--t)) / 4));
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 110px 40px 36px;
+    text-align: center;
+    background: #18191B;
+    font-family: var(--font-body);
   }
 
-  /* text: off-white with a soft graphite glow, so the outline never shows through */
-  .site-footer__panel,
-  .site-footer__bottom {
-    color: #F6F5F2;
-    text-shadow: 0 0 calc(2 * var(--u)) #18191B, 0 0 calc(6 * var(--u)) #18191B, 0 0 calc(14 * var(--u)) #18191B;
+  /* a) the badge: rotating ring text, thin inner circle, emblem, faint red glow */
+  .footer-badge__mark {
+    position: relative;
+    isolation: isolate;
+    width: 300px; height: 300px;
+    margin: 0 auto;
   }
-  .site-footer .footer-title {
-    margin: 0 0 calc(12 * var(--t));
+  .footer-badge__mark::before {
+    content: "";
+    position: absolute;
+    inset: -60px;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201, 71, 79, .10), transparent 62%);
+    pointer-events: none;
+  }
+  .footer-badge__ring {
+    position: absolute;
+    inset: 0;
+    width: 300px; height: 300px;
+    overflow: visible;
+    animation: footer-badge-spin 40s linear infinite;
+  }
+  .footer-badge__ring text {
     font-family: var(--font-body);
     font-weight: 600;
-    font-size: min(calc(14 * var(--t)), 15px);
-    line-height: 1.4;
+    font-size: 13.5px;
+    letter-spacing: .32em;
     text-transform: uppercase;
-    letter-spacing: .14em;
-    color: #E06A71;
+    fill: #B8B8B5;
+  }
+  .footer-badge__ring .footer-badge__dot { fill: #E06A71; }
+  @keyframes footer-badge-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .footer-badge__ring { animation: none; }
+  }
+  .footer-badge__line {
+    position: absolute;
+    inset: 34px;
+    border: 1px solid #2A2B2F;
+    border-radius: 50%;
+  }
+  .footer-badge__emblem {
+    position: absolute;
+    top: 62px; left: 62px;                     /* (300 − 176) / 2 */
+    width: 176px; height: 176px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #2C2D31, 0 20px 60px rgba(0, 0, 0, .45);
   }
 
-  /* brand: logo, description, socials */
-  .site-footer__panel .site-footer__brand { width: calc(170 * var(--t)); gap: calc(16 * var(--t)); }
-  .site-footer .brand { min-height: calc(44 * var(--t)); }
-  .site-footer .brand__logo { height: calc(40 * var(--t)); }
-  .site-footer__brand p { max-width: none; margin: 0; font-size: calc(17 * var(--t)); color: #F6F5F2; }
-  .site-footer .socials { margin-top: auto; gap: calc(12 * var(--t)); }
-  .site-footer .socials a { width: calc(48 * var(--t)); height: calc(48 * var(--t)); border-width: 1px; }
-  .site-footer .socials .icon--sm { width: calc(20 * var(--t)); height: calc(20 * var(--t)); }
-
-  /* timings: the time sits right next to its label */
-  .site-footer .hours { display: flex; flex-direction: column; gap: var(--row-gap); }
-  .site-footer .hours div { justify-content: flex-start; align-items: center; min-height: calc(32 * var(--t)); gap: calc(16 * var(--t)); max-width: none; }
-  .site-footer .hours dt { color: #CFCFCB; }
-  .site-footer .hours dd { white-space: nowrap; }
-
-  /* explore */
-  .site-footer .footer-list { display: flex; flex-direction: column; gap: var(--row-gap); }
-  .site-footer .footer-list li { display: flex; min-height: calc(32 * var(--t)); align-items: center; }
-  .site-footer .footer-list a { min-height: calc(32 * var(--t)); text-underline-offset: calc(4 * var(--t)); }
-  .site-footer .footer-list a:hover { color: #F6F5F2; text-decoration: underline; }
-  .site-footer .hours dd,
-  .site-footer .footer-address,
-  .site-footer .footer-list a { color: #F6F5F2; font-weight: 500; }
-
-  /* visit: heading / address / map */
-  /* visit: 288t (address, 3 lines) or 280u (the map), whichever is wider; its right edge
-     is the content's right edge */
-  .site-footer__visit { width: max(calc(288 * var(--t)), calc(280 * var(--u))); }
-  .site-footer .footer-address { margin: 0; max-width: calc(310 * var(--t)); }
-  /* the map: layout, so it scales with u; 112u tall (39% of the letters), at most 2.6 : 1,
-     pushed to the bottom of the column = the bottom of the letters */
-  .site-footer .footer-map {
-    aspect-ratio: auto;
-    width: 100%;
-    height: calc(112 * var(--u));
-    margin-top: auto;
-    border-width: calc(1 * var(--u));
-    border-radius: calc(12 * var(--u));
+  /* b) links row */
+  .footer-badge__nav { margin-top: 64px; }
+  .footer-badge__nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 44px;
+    margin: 0; padding: 0;
+    list-style: none;
   }
-  .site-footer .map-directions { display: none; }
+  .footer-badge__link {
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: .02em;
+    color: #F6F5F2;
+    transition: color 200ms var(--ease-out);
+  }
+  .footer-badge__link:hover,
+  .footer-badge__link[aria-current="page"] { color: #E06A71; }
 
-  /* © row: same width as the content box */
-  .site-footer__bottom {
-    box-sizing: border-box;
-    width: calc(929 * var(--u));
+  /* c) info line: hours • address • directions (wraps to centred lines on tablet) */
+  .footer-badge__info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    row-gap: 6px;
+    margin: 26px auto 0;
     max-width: none;
-    margin: calc(24 * var(--u)) auto 0;
-    padding: 0 calc(48 * var(--u));            /* lines up with the content edges */
-    gap: calc(12 * var(--u));
-    font-size: min(calc(15 * var(--t)), 15px);
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #B8B8B5;
   }
+  .footer-badge__group,
+  .footer-badge__item { display: inline-flex; align-items: center; }
+  .footer-badge__item + .footer-badge__item::before,
+  .footer-badge__group + .footer-badge__group::before {
+    content: "";
+    flex: none;
+    width: 4px; height: 4px;
+    margin-inline: 22px;
+    border-radius: 50%;
+    background: #C9474F;
+  }
+  /* too narrow for one line (tablet): times on line 1, place on line 2, no dot between */
+  @media (max-width: 1099px) {
+    .footer-badge__info { flex-direction: column; }
+    .footer-badge__group + .footer-badge__group::before { display: none; }
+  }
+  .footer-badge__info b { margin-left: .3em; color: #F6F5F2; font-weight: 500; white-space: nowrap; }
+  .footer-badge__dir {
+    color: #E06A71;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(224, 106, 113, .4);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 200ms var(--ease-out);
+  }
+  .footer-badge__dir:hover { text-decoration-color: #E06A71; }
+
+  /* d) social icons */
+  .footer-badge__socials { justify-content: center; gap: 12px; margin-top: 34px; }
+  .footer-badge__socials a {
+    width: 42px; height: 42px;
+    border: 1px solid #37393D;
+    background: transparent;
+    transition: border-color 200ms var(--ease-out);
+  }
+  .footer-badge__socials a:hover { background: transparent; border-color: #E06A71; }
+  .footer-badge__socials .icon { width: 17px; height: 17px; }
+
+  /* e) bottom bar */
+  .footer-badge__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid #26272B;
+    font-size: 12.5px;
+    letter-spacing: .04em;
+    color: #818388;                            /* spec #7D7F84 is 4.4:1 on graphite; nudged to 4.6:1 for AA */
+  }
+  .footer-badge__bottom p { margin: 0; }
 }
 
 /* ---- Half-width page artworks (≥ 768) -----------------------------------

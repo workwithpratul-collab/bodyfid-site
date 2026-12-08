@@ -449,3 +449,23 @@ Reference: docs/mockups/footer-v6-desktop.jpg (made at 1024). ≥ 768 only; mobi
 - Matching V6 at 1024 also needed: stage padding-top 116u (letter tops 150u below the footer top), footer bottom padding 12u, © row 12u under the map, address capped at 310u so it breaks after "Krishna Nagar," and "Raipur," (3 lines) like V6.
 - Checks: at 1024 / 1280 / 1536 / 1920 every measurement in u is the same (seal on D/Y, headings, columns, map, © row, footer height 559u). At 768 the text is 12.75px, headings 10.5px, © row 11.25px. Times on one line; no horizontal scroll on all 7 pages at 390–1920; console clean.
 - Left as in the spec, not V6: the heading-to-first-line gap is ~8u smaller than V6 (spec says 12u), columns start within ±8u of V6, the © row is 929u wide (V6 ~942u).
+
+## Footer: new "Emblem badge" on desktop/tablet (done 2026-12-08)
+Details: DESIGN.md §23. ≥ 768 only; phones unchanged.
+- New `.footer-badge` inside `<footer>`: a 300px badge (ring text that rotates once every 40s, thin inner circle, 176px emblem, faint red glow), a links row, an info line (times • short address • Get directions), socials and a © row. Every size is fixed px, centred, max 1100px.
+- Removed: the V6 / --u / --t desktop CSS, the old ≥768 / ≥1024 column rules for the hidden stage, and `positionFooterSeal()` + `initFooterSeal()` in js/main.js. Rules for < 768 were not touched.
+- All 7 pages synced, version bumped.
+
+### Decisions made without asking
+- **aria-current on footer links**: sync-shared.js copies the footer identically, so I added one line to it that marks the current page's `.footer-badge__link`. It is the only change outside footer markup/CSS/main.js besides ?v=.
+- **Tablet wrap**: the info line needs 999px, so below 1100px it breaks into times / place on two centred lines, with no dot at the start of line 2. 1024 is two lines too (fixed px, by design); 1440 and 1920 are one line.
+- **© row colour** #818388 instead of #7D7F84 (4.4:1 → 4.6:1, WCAG AA for 12.5px text).
+- **Emblem srcset**: emblem-192.webp, plus emblem.png (800px, 548 KB, lazy) for 2× screens. There is no 352px webp, and images were out of scope.
+- The `.impeccable/hook.cache.json` tool cache was left out of the commit (not footer).
+
+### Checks (Playwright + Chrome, local server)
+- 1024 / 1440 / 1920: emblem 176px and ring 300px at every width, exactly centred. The ring text closes the circle with no gap. Info line on 1 line at 1440/1920, 2 at 1024. No horizontal scroll.
+- 820: two clean centred info lines, nothing cramped, no horizontal scroll.
+- 390: footer screenshot pixel-identical to the previous commit (0 of 540,540 px differ), height 1385px both.
+- Keyboard (about.html, 1440): Tab goes Programs → Join → Get directions → Instagram → WhatsApp → Call, each with the 2px #E06A71 focus ring. The hidden phone footer is skipped. About carries aria-current.
+- Reduced motion: ring animation none.

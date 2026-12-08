@@ -3,7 +3,6 @@
 
    initHeader()      header turns solid after scrolling + progress bar
    initNavBlob()     liquid cursor in the glass nav capsule (tablet + desktop)
-   initFooterSeal()  footer emblem on the D/Y boundary of the outlined word (≥768)
    initMenu()        full-screen mobile menu (open/close, Esc, focus)
    initVideoSlots()  inject <video> into placeholder slots when files exist
    initPanels()      program / coach cards open a detail panel (<dialog>)
@@ -769,75 +768,12 @@
     btn.classList.add("is-ready");                                            // runs the one gentle pulse
   }
 
-  /* ------------------------------------------------------------------------
-     Footer seal + column top (≥768, "V6 scaled with --u"; 1u = 1px at a
-     1024px viewport = innerWidth / 1024).
-     a) the real glyph top of the outlined BODYFID: a DOM Range on the word's
-        text node, chars 2–3 = "D", gives the D's box (the font's ascent
-        line) and its right edge; canvas measureText gives the gap from that
-        ascent line down to the cap top.
-     b) the columns: the grid's padding-top is set so the headings start at
-        letterTop + 56u.
-     c) the seal: centred on the D/Y boundary (the D's right edge), its
-        bottom edge at letterTop + 42u.
-     Phones keep the seal and the columns in the normal flow (CSS).
-     ------------------------------------------------------------------------ */
-  function positionFooterSeal() {
-    var stage = document.querySelector(".site-footer__stage");
-    var seal = stage && stage.querySelector(".site-footer__seal");
-    var word = stage && stage.querySelector(".site-footer__wordmark");
-    var grid = stage && stage.querySelector(".site-footer__grid");
-    if (!seal || !word) return;
-    if (!window.matchMedia("(min-width: 768px)").matches) {
-      seal.style.left = ""; seal.style.top = "";
-      if (grid) { grid.style.paddingTop = ""; var p0 = grid.querySelector(".site-footer__panel"); if (p0) p0.style.removeProperty("--col-h"); }
-      return;
-    }
-    var node = word.firstChild;
-    if (!node || node.nodeType !== 3 || node.length < 4) return;
-    var u = window.innerWidth / 1024;
-    var range = document.createRange();
-    range.setStart(node, 2); range.setEnd(node, 3);                // "D"
-    var d = range.getBoundingClientRect(), s = stage.getBoundingClientRect();
-    if (!d.width) return;
-    var cs = getComputedStyle(word), fs = parseFloat(cs.fontSize);
-    var ctx = positionFooterSeal.ctx || (positionFooterSeal.ctx = document.createElement("canvas").getContext("2d"));
-    ctx.font = "400 " + fs + "px " + cs.fontFamily;
-    var m = ctx.measureText("D");
-    var gap = (m.fontBoundingBoxAscent && m.actualBoundingBoxAscent) ? m.fontBoundingBoxAscent - m.actualBoundingBoxAscent : 0;
-    var letterTop = d.top + gap - s.top;                            // glyph top, stage coordinates
-    var letterBottom = d.top + (m.fontBoundingBoxAscent || 0) - s.top; // the baseline = bottom of the letters
-
-    seal.style.left = (d.right - s.left).toFixed(2) + "px";
-    seal.style.top = (letterTop + 42 * u - seal.offsetHeight).toFixed(2) + "px";
-
-    var head = grid && grid.querySelector(".footer-title");
-    if (head) {
-      // move the headings by the difference between where they are and letterTop + 56u
-      var pad = parseFloat(getComputedStyle(grid).paddingTop) || 0;
-      var now = head.getBoundingClientRect().top - s.top;
-      grid.style.paddingTop = Math.max(0, pad + (letterTop + 56 * u - now)).toFixed(2) + "px";
-      // every column runs from its heading to the bottom of the letters (CSS --col-h)
-      var panel = grid.querySelector(".site-footer__panel");
-      if (panel && letterBottom > letterTop) panel.style.setProperty("--col-h", (letterBottom - letterTop - 56 * u).toFixed(2) + "px");
-    }
-  }
-  function initFooterSeal() {
-    if (!document.querySelector(".site-footer__seal")) return;
-    var t;
-    positionFooterSeal();
-    window.addEventListener("load", positionFooterSeal);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(positionFooterSeal);
-    window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(positionFooterSeal, 120); });
-  }
-
   initConfigLinks();
   initPreviewStrip();
   initWaFloat();
   initImageSlots();
   initHeader();
   initNavBlob();
-  initFooterSeal();
   initMenu();
   initVideoSlots();
   initPanels();

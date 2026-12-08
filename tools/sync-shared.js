@@ -40,7 +40,9 @@ for (const page of PAGES) {
   let [a, b] = block(s, "HEADER");
   s = s.slice(0, a) + h + s.slice(b);
   [a, b] = block(s, "FOOTER");
-  s = s.slice(0, a) + footer + s.slice(b);
+  // desktop footer links: mark the current page too
+  const f = footer.replace(new RegExp('(class="footer-badge__link" href="' + page.replace(".", "\\.") + '")', "g"), '$1 aria-current="page"');
+  s = s.slice(0, a) + f + s.slice(b);
   fs.writeFileSync(file, crlf ? s.replace(/\n/g, "\r\n") : s);
   console.log("synced", page);
 }
