@@ -1341,9 +1341,10 @@ p.is-placeholder::before {
     padding-inline: 0;
   }
   .site-footer__wordmark {
-    /* 32.5vw as specified, capped so the 3.023em-wide word (+ its 3px outline)
-       always fits the footer: no letter is ever cut at the edges */
-    font-size: min(32.5vw, calc((100cqi - 24px) / 3.03));
+    /* 32.5vw, locked at 333px (its size at 1024, where V6 was designed) so the
+       proportions never change on wide screens; also capped so the 3.023em-wide
+       word (+ its 3px outline) always fits: no letter is ever cut at the edges */
+    font-size: min(32.5vw, 333px, calc((100cqi - 24px) / 3.03));
     line-height: .86;
     /* in a .86 line box the cap top sits 0.0215em above the box: this margin
        puts the top of the letters exactly at the top of the cell */
@@ -1422,6 +1423,11 @@ p.is-placeholder::before {
   .site-footer .map-directions { display: none; }
 
   .site-footer__bottom { margin-top: var(--space-10); }
+
+  /* content locked to 980px (the columns sit inside the 1006px-wide letters,
+     like the mockup); the © row uses the same width */
+  .site-footer__grid,
+  .site-footer__bottom { max-width: calc(980px + 2 * var(--gutter)); }
 }
 @media (min-width: 1024px) {
   .site-footer__panel {

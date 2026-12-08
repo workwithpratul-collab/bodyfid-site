@@ -427,3 +427,8 @@ Details: DESIGN.md §22. Target: docs/mockups/footer-v6-desktop.jpg.
 - All 7 pages at 1440, 1024, 820, 390 and 320: no horizontal scroll, the seal never covers a heading, every time value on one line, no phone text, 0 console errors.
 - The Home brush stroke still clears all text: 0 hits at 1440, 1024, 768 and 390.
 - Screenshots: footer at 1440, 1024, 820 and 390.
+
+## Footer fix: V6 proportions locked on wide screens (done 2026-12-08)
+- Problem: from 1440 up the 32.5vw outline kept growing while the content did not (huge letters, content in the top half, spread columns, a flat map).
+- Word locked at `min(32.5vw, 333px)` (plus the existing no-clip cap); footer columns and the © row locked to 980px of content, centred inside the letters. ≥ 768 only, mobile untouched.
+- Checks at 1024 / 1280 / 1440 / 1920: word 330 / 333 / 333 / 333px, content 944 / 980 / 980 / 980px. The seal is exactly on the D/Y boundary with its bottom 42px below the letter tops. Headings start 57–58px below the letter tops, and the 150px map ends 27–30px below the bottom of the letters. No heading covered, no horizontal scroll. Screenshots at 1440 and 1920.
