@@ -194,10 +194,10 @@ Posters: `assets/img/posters/<same-name>.jpg` (e.g. `hero-1.jpg`). Hero clips us
 8. Coaches `#coaches` — 4 expertise cards (no names), neck-down images; tap → detail panel.
 9. Transformations `#results` — "REAL PEOPLE. REAL RESULTS." + 3 Instagram reel cards (featured + 2), see §14.
 10. Life at BODYFID `#life` — reel strip + "Follow us on Instagram".
-11. Membership teaser `#membership` — "Plans starting from Rs ____ / year" + "Call for discounts".
+11. Membership teaser `#membership` — the yearly price block (§24) + "Call for discounts".
 12. Testimonials `#testimonials` — "4.7 ON GOOGLE": 3 real Google review cards, highlight quotes, link to all reviews (§21).
 13. Big CTA `#cta` — "FIND YOUR PLAN".
-14. Footer — ≥768 "Emblem badge": rotating ring text around the emblem, one links row, one info line, socials, © row; centred, fixed px (§23). Phones: the 7 Dec stacked footer + map + "Get directions" (§22).
+14. Footer — "Emblem badge" on every screen size: rotating ring text around the emblem, links, hours + address + directions, socials, © row; centred, fixed px (§23). Phones get the same parts stacked (§23, final round).
 
 Other pages: programs, trainers, membership, about, join (guided form in Phase 3).
 
@@ -377,7 +377,7 @@ text overlaps its last 0.45s. The `[data-fx-logo]` element is covered by the hea
 
 **Videos.** `preload="metadata"` always. Hero slots load only when `BF_CONFIG.HERO_VIDEOS` is true (it stays false until the files exist, so no 404s); phones still inject only `hero-mobile`.
 
-**SEO.** Unique title + description per page (local terms: gym / fitness center / personal trainer / weight loss + Raipur), canonical, OG + Twitter on every page, `assets/img/share.jpg` (1200×630). HealthClub JSON-LD on index only (the generator strips it from inner pages). `sitemap.xml` and `robots.txt` live in the root. Every `DOMAIN.example` must be replaced at launch. Anton latin woff2 is preloaded.
+**SEO.** Unique title + description per page (local terms: gym / fitness center / personal trainer / weight loss + Raipur), canonical, OG + Twitter on every page, `assets/img/share-building.jpg` (1200×630, the lit building; final round, §24). The old `share.jpg` is kept but unused. HealthClub JSON-LD on index only (the generator strips it from inner pages). `sitemap.xml` and `robots.txt` live in the root. Every `DOMAIN.example` must be replaced at launch. Anton latin woff2 is preloaded.
 
 ## 16. Phase 5 (corrections round)
 
@@ -656,7 +656,7 @@ Time values never wrap: `.hours dd`, `[data-config^="hours-"]` and the `.nowrap`
 
 ## 23. Desktop footer = "Emblem badge" (idea 5, 2026-12-08)
 
-≥ 768 only. Phones keep the §22 "< 768" footer, unchanged (390px screenshot pixel-identical to the previous commit). CSS: `css/sections.css`, block "≥ 768: Emblem badge footer". No JS: `positionFooterSeal()` is gone.
+**Final round (2026-12-09): the badge is the footer on every screen size.** The phone section at the end of §23 replaces the §22 "< 768" footer, and that footer's markup and CSS are deleted. Originally this section applied to ≥ 768 only, and phones kept the §22 "< 768" footer unchanged (390px screenshot pixel-identical to the previous commit). CSS: `css/sections.css`, block "≥ 768: Emblem badge footer". No JS: `positionFooterSeal()` is gone.
 
 ### Markup (first child of `<footer>`, shared via `node tools/sync-shared.js`)
 `.footer-badge › .footer-badge__mark (svg.footer-badge__ring, span.footer-badge__line, img.footer-badge__emblem), nav.footer-badge__nav, p.footer-badge__info (2 × .footer-badge__group › 2 × .footer-badge__item), ul.socials.footer-badge__socials, .footer-badge__bottom`.
@@ -673,3 +673,70 @@ Time values never wrap: `.hours dd`, `[data-config^="hours-"]` and the `.nowrap`
 - Socials: 34px below, 42px circles, 1px #37393D, 17px icons, gap 12. Hover border #E06A71.
 - © row: 56px below, 1px #26272B top border, padding-top 24, space-between, Inter 12.5px, .04em. Colour #818388: the spec's #7D7F84 is 4.4:1 on graphite, nudged to 4.6:1 for AA.
 - No map in the desktop footer (the full map stays on About).
+
+### Phones (< 768): the badge stacked (final round, 2026-12-09)
+Reference: `docs/mockups/footer-mobile-badge.jpg` (approved). CSS: `css/sections.css`, block "< 768: the badge footer stacked for phones". The ≥ 768 badge is unchanged: it is pixel-identical to the previous commit at 768, 820, 1024, 1280, 1440 and 1920.
+- Padding 72 / 22 / 28, everything centred. The footer's bottom padding is `--bottom-bar-h` + the safe area. It replaces the body's bottom padding below 768, so the fixed Join/WhatsApp bar never covers the © lines.
+- Badge 240 × 240: the same SVG ring, scaled down (viewBox 300, same textPath, 40s spin, no spin with reduced motion). Inner line inset 27. Emblem 140, at 50 / 50. Glow inset −48.
+- Links: 40px below, `max-width: 320px`, gap 14 / 28 → Programs · Trainers · Membership / About · Join. Each link has 10px of invisible padding above and below, so every tap target is 44px tall and the layout does not change.
+- Info: 28px below, one column, gap 10, no red dots: Morning / Evening / the address on 2 lines.
+  - The 2-line address is a second span (`.footer-badge__addr-m`, phones only). Only one of the two spans is ever displayed.
+  - The desktop span (`.footer-badge__addr`) is left exactly as it was. Putting any element inside that text run moved the desktop kerning by a sub-pixel.
+- "Get directions" is the same link, restyled as a pill:
+  - inline-flex, 46px tall, margin-top 12
+  - 16px pin icon in #E06A71 (`.footer-badge__pin`, hidden ≥ 768)
+  - 1px #E06A71 border, radius 999, padding 13 / 26
+  - Inter 500 15px, white
+  - links to `MAP_DIRECTIONS` in a new tab
+  - the ↗ is hidden on phones
+- Socials: 30px below, the same 42px circles.
+- © rows: a centred column, gap 8, 40px below.
+- No map in the footer. The map stays on About.
+
+## 24. Final round (2026-12-09) — yearly price block, share image, Our Story
+
+### Yearly price block (`.price-block`)
+This block replaces the "Plans starting from Rs ____ / year" heading inside the membership band, on Home (`#membership`) and on Membership. The band itself is unchanged.
+- **Code**: CSS at the end of `css/sections.css`. JS in `js/main.js → initPrice()`.
+- **Data**: `BF_CONFIG.PRICE { regular, offer, period }` in `js/config.js`. Numbers use Indian digit grouping (`toLocaleString("en-IN")`). The HTML holds the same numbers for visitors without JavaScript.
+
+**Layout, top to bottom:**
+1. **Label**: `h2.detail-label.price-block__label` "Yearly plan", #E06A71. It keeps the section's `aria-labelledby` id.
+2. **Price row**: flex, wraps, baseline-aligned, gap 16 / 24.
+   - Old price: `<s class="price-block__old">` with sr-only "Regular price". Inter 400 at `--fs-stat × .55`, #B8B8B5, nowrap.
+   - Strike line: an `::after` on the old price, 2px `--red`, −2% overshoot each side, `rotate(-8deg)`, origin left.
+   - New price: `.price-block__now` holds the Anton number at `--fs-stat` (60 → 96px), white, plus "/ year" in Inter 15px gray. It is nowrap, so "/ year" always stays with the number.
+   - ₹ in the big price: U+20B9 is missing from the self-hosted Anton/Inter latin subsets. `.price-block__cur` sets it as a small Inter/system mark (0.4em, weight 500, raised 0.95em) before the Anton digits.
+3. **Save pill**: Inter 600 13px, letter-spacing .04em, padding 6 / 12, radius 999.
+   - Text #E06A71 on `rgba(92,31,36,.55)`: the brush maroon at 55% over graphite, 4.65:1.
+   - Full #5C1F24 would be 3.8:1, below AA for 13px text.
+4. **Note**: "Call or WhatsApp us for current offers.", gray 14px.
+   - Call is a `tel:` link and WhatsApp a `wa.me` link, both from config.
+   - Links are white with a 1px underline and 12px of invisible tap padding.
+
+The block has 32px below it, before the band's lede.
+
+**Motion:**
+- When motion is allowed, JS adds `.is-armed`: the strike line starts at scaleX 0, and the pill at opacity 0 and scale .92.
+- An IntersectionObserver (rootMargin −12% at the bottom, fires once) adds `.is-drawn`.
+- The line then draws in over 500ms (`--ease-out`). After a 500ms delay, the pill fades and scales in over 300ms.
+- With reduced motion, no JS or no IntersectionObserver, both show statically.
+
+**Rules:**
+- If `offer` ≥ `regular`, the struck price and the pill are removed.
+- 10% rule: red only on the label, the strike line and the pill text.
+- The Home stroke (§20 C) routes through this band. The 32px gap under the block keeps the stroke clear of the reviews at 1024. Re-run `BF.brushStroke.check()` at 1024 after changing the block's height.
+
+### Share image
+On every page, 404 included:
+- `og:image` and `twitter:image` point to `https://workwithpratul-collab.github.io/bodyfid-site/assets/img/share-building.jpg`
+- size 1200 × 630
+- alt text "BODYFID Fitness Center building in Raipur, lit up at night"
+- `twitter:card` is summary_large_image
+
+The JSON-LD `image` on Home points to the same file.
+
+### About: Our story
+- The placeholder panels are gone.
+- Two real paragraphs: the two brothers, 2019, and the gym as spacious, organised and budget-friendly.
+- A closing line in the existing `.lede` style: "Room to train. A system that works. A fee that makes sense."

@@ -83,5 +83,11 @@ window.BF_CONFIG = {
   HOURS: {
     morning: "6–11 AM",
     evening: "5–10 PM"
-  }
+  },
+
+  // Yearly plan price (Home membership band + Membership page), in rupees,
+  // digits only. Shown as ₹10,999 struck through, ₹7,999 / year and
+  // "Save ₹3,000" (worked out here). The HTML carries the same numbers for
+  // visitors without JavaScript: update them too when this changes.
+  PRICE: { regular: 10999, offer: 7999, period: "year" }
 };

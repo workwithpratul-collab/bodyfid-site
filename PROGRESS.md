@@ -469,3 +469,112 @@ Details: DESIGN.md §23. ≥ 768 only; phones unchanged.
 - 390: footer screenshot pixel-identical to the previous commit (0 of 540,540 px differ), height 1385px both.
 - Keyboard (about.html, 1440): Tab goes Programs → Join → Get directions → Instagram → WhatsApp → Call, each with the 2px #E06A71 focus ring. The hidden phone footer is skipped. About carries aria-current.
 - Reduced motion: ring animation none.
+
+## Final round before publish (done 2026-12-09)
+Five items: the mobile badge footer, the new lockers photo, the link preview image, the Our Story text and the discounted price block. Details are in DESIGN.md §23 (phones) and §24. Nothing else was restyled.
+
+### Built
+1. **Footer = the emblem badge on every screen.**
+   - The old phone footer is deleted:
+     - markup: `.site-footer__stage` / `__bottom`, with the seal, the giant word, the columns and the footer map
+     - its CSS: Phase 5 stage/seal/word rules, `.site-footer__grid/__brand`, `.footer-title`, `.footer-list`, `.footer-map`, `.site-footer__bottom`, `.site-footer .brand__logo`, `.emblem--seal`
+   - Kept, because About and Join still use them: `.hours`, `.footer-address`, `.map-directions`, `.socials`.
+   - Phones (< 768) follow docs/mockups/footer-mobile-badge.jpg:
+     - 240px badge with the same spinning ring, 140px emblem
+     - links in a 3 + 2 layout
+     - stacked hours and address (address on 2 lines)
+     - a "Get directions" pill with a map-pin icon
+     - socials, then the © rows stacked
+   - The footer's bottom padding equals the bottom bar's height, so the © lines sit 28px above the bar.
+2. **Lockers photo.**
+   - facility-lockers-new.jpg (1536×960) is now facility-lockers.jpg.
+   - Regenerated 640/800/1024/1600 in jpg (q4) and webp (q78). The "1600" files are 1536 wide (no upscaling).
+   - aria-label changed to "Locker area at BODYFID" on Home and About.
+   - The -new file is deleted.
+3. **Share image.**
+   - og:image and twitter:image point to the absolute share-building.jpg URL on all 7 pages (404 included), plus the Home JSON-LD image.
+   - 1200×630, new alt text, summary_large_image.
+   - share.jpg is kept but no longer used.
+4. **Our Story.**
+   - The client's two paragraphs replace the placeholders (TODO comment and is-placeholder removed), word for word.
+   - The closing line uses `.lede`.
+   - Layout, artwork and reveal unchanged.
+5. **Yearly price block** (Home membership band and Membership page).
+   - Prices come from `BF_CONFIG.PRICE { regular: 10999, offer: 7999, period: "year" }`, formatted as ₹10,999 / ₹7,999.
+   - "YEARLY PLAN" label.
+   - Struck old price, with a 2px −8° line that draws once in view.
+   - Anton ₹7,999 at stat size, then "/ year".
+   - "Save ₹3,000" pill, calculated from the two prices, which fades in after the line.
+   - "Call or WhatsApp us for current offers." with tel: and wa.me links.
+   - Reduced motion: the line and pill simply show, with no animation.
+
+### Decisions made without asking
+- **Small red heading style**: the site has no red small heading any more (the V6 footer headings are gone). The label uses the existing `.detail-label` (Inter 500 14px, .08em, uppercase) recoloured #E06A71.
+- **₹ in Anton**: U+20B9 is not in the self-hosted Anton/Inter latin subsets. The big price shows ₹ as a small Inter/system currency mark (0.4em, raised) before the Anton digits. In the old price and the pill, ₹ falls back to the system font.
+- **Save pill background**: `rgba(92,31,36,.55)` (the brush maroon at 55% over graphite) instead of solid #5C1F24.
+  - 13px #E06A71 text on solid #5C1F24 is 3.8:1, which fails AA.
+  - The tint gives 4.65:1.
+- **Bottom bar padding**: the body already had bottom padding for the bar. Below 768 that padding moves to the footer (body 0, footer = bar height + safe area), so the space is not doubled. 768–1023 is unchanged.
+- **Phone address on 2 lines**: done with a second phone-only span. Any `<br>` or `<span>` inside the desktop address shifted the desktop kerning by a sub-pixel (37 px of difference at 768–1024). The desktop span is now byte-for-byte as before, and only one of the two spans is ever displayed.
+- **"Get directions" pill**: the same link as on desktop, restyled on phones, plus a pin `<svg>` that is hidden at ≥ 768. There is only one link in the tab order.
+- **Tap targets**: footer links get invisible 10px padding above and below (44px tall). The pill is 46px tall. The Call/WhatsApp links in the note get 12px invisible padding.
+- **Kept per the brief, although the critique flagged them**:
+  - the note line, even though the band's lede and button also ask people to call
+  - the 42px social circles (WCAG AA minimum is 24px)
+  - "/ year" at 15px
+  - the "Save ₹3,000" wording
+- **Inner pages' footer markup**: at the previous commit, the 6 inner pages still carried an older, ungrouped info line. The sync after the grouping edit was missed. This round's sync gives every page the approved index footer.
+- **Placeholder CSS**: `.membership-band__price` and its `.is-placeholder` rule are removed. They only styled the old "Plans starting from" heading.
+- **Home brush stroke**: the taller membership band moved the stroke onto the middle Google review at 1024 (134 hits; 0 before). A 32px gap under the price block (`--space-8`, also suggested by the critique) brings it back to 0 hits at 390/768/1024/1180/1280/1366/1440/1536/1920. 1100 has about 21 hits, the same as the previous commit (23): not new. brush.js is untouched.
+- The `.impeccable/hook.cache.json` tool cache was modified before this round. It is left out of the commit.
+
+### Critique (Impeccable, two separate reviews) and accessibility checks (Vercel web-design-guidelines)
+- **Footer (phone)**: matches the mockup. Nothing was called cheap, cluttered or cramped. Ring text is about 10.8px, as in the mockup.
+- **Price block fixes applied** (inside the block only):
+  - wrapped row gap 8 → 16px, so the old price never sits on the new one
+  - column gap 24px
+  - strike overshoot −4% → −2%, so it no longer reaches the new price's ₹
+  - pill 16px under the row, note 12px under the pill
+  - 32px under the block, so it reads as one unit
+  - tap padding on the note links
+- **Detector**: the only in-scope findings are 3 "colour not in DESIGN.md" warnings (pill tint, © colour #818388, © border #26272B). These are deliberate AA nudges and are now documented. Out-of-scope findings (marquee, halo, preview strip and so on) were left alone.
+- **Contrast** (measured):
+  - label 5.42
+  - old price, "/ year" and note 8.85
+  - new price and links 16.1
+  - pill 4.65
+  - © 4.64
+  - All pass AA.
+- **Focus**: the global 2px #E06A71 `:focus-visible` ring covers every new link and the pill.
+- **Reduced motion**: the ring does not spin, and the strike line and pill are static.
+
+### Checks (Playwright + Chrome, local server)
+- **Footer ≥ 768**: isolated footer screenshots are **pixel-identical** to the previous commit at 768, 820, 1024, 1280, 1440 and 1920 (0 px differ).
+- **Footer at 390**:
+  - badge 240, emblem 140, inner circle 186 (inset 27)
+  - links 3 + 2, every link 44px tall
+  - address on 2 lines, pill 180×46
+  - at the bottom of the page the last © line ends at 744 and the bar starts at 772
+- **Footer at 320**: links wrap 2 + 3 and the address takes 3 lines. No overflow.
+- **Lockers**: correct on the Home bento tile and in the About gallery at 390 and 1440 (16:10, no distortion).
+- **Our Story**: correct at 390 and 1440.
+- **Price block**:
+  - 390: the old price wraps above "₹7,999 / year"; no number breaks.
+  - 1440: one row.
+  - Animation sampled on Home: armed before scrolling; line scale 0 → 0.48 (120ms) → 0.95 (250ms) → 1; pill opacity 0 → 0.38 (450ms) → 1 (700ms).
+  - Reduced motion: no `.is-armed`; line drawn and pill at opacity 1.
+- **All 7 pages at 390, 768 and 1440**: no horizontal scroll and 0 console errors.
+
+### Files changed
+- `index.html`: footer (old phone footer removed, phone address span, pin icon), price block, lockers aria-label, share meta and JSON-LD image, ?v=
+- `about.html`: Our Story, lockers aria-label, share meta, footer (sync), ?v=
+- `membership.html`: price block, share meta, footer (sync), ?v=
+- `programs.html`, `trainers.html`, `join.html`: share meta, footer (sync), ?v=
+- `404.html`: share image meta added, footer (sync), ?v=
+- `css/sections.css`: badge rules made global plus the phone block; old phone footer CSS removed; `.membership-band__price` rules removed; price block added
+- `css/components.css`: `.emblem--seal` removed (old footer seal only)
+- `js/config.js`: `PRICE`
+- `js/main.js`: `initPrice()`
+- `assets/img/facility-lockers.jpg` and the 8 `-640/-800/-1024/-1600` jpg/webp files: new photo
+- `assets/img/share-building.jpg` (new), `docs/mockups/footer-mobile-badge.jpg` (new, the approved reference)
+- `DESIGN.md` (§9, §15 SEO, §23 phones, new §24), `PROGRESS.md`

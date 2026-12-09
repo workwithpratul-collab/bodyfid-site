@@ -7,6 +7,7 @@
    initVideoSlots()  inject <video> into placeholder slots when files exist
    initPanels()      program / coach cards open a detail panel (<dialog>)
    initYear()        footer year
+   initPrice()       yearly price block (BF_CONFIG.PRICE) + strike-line draw
 
    Runs after animations.js (both use `defer`), so window.BF already exists.
    ========================================================================== */
@@ -768,6 +769,54 @@
     btn.classList.add("is-ready");                                            // runs the one gentle pulse
   }
 
+  /* ------------------------------------------------------------------------
+     10. Yearly price block (final round): the numbers come from
+     BF_CONFIG.PRICE, in Indian digit grouping (₹10,999). The strike line
+     over the old price draws once when the row scrolls into view, then the
+     "Save" badge settles in. Reduced motion or no observer: both just show.
+     ------------------------------------------------------------------------ */
+  function initPrice() {
+    var blocks = document.querySelectorAll("[data-price]");
+    if (!blocks.length) return;
+    var P = (window.BF_CONFIG || {}).PRICE || {};
+    var regular = Number(P.regular), offer = Number(P.offer);
+    var fmt = function (n) {
+      try { return n.toLocaleString("en-IN"); } catch (e) { return String(n); }
+    };
+
+    blocks.forEach(function (block) {
+      var set = function (key, text) {
+        var el = block.querySelector("[data-price-" + key + "]");
+        if (el) el.textContent = text;
+      };
+      if (offer > 0) {
+        set("offer", fmt(offer));
+        if (P.period) set("period", P.period);
+        if (regular > offer) {
+          set("regular", "₹" + fmt(regular));
+          set("save", "₹" + fmt(regular - offer));
+        } else {
+          // no discount: drop the struck price and the badge
+          var old = block.querySelector(".price-block__old");
+          var save = block.querySelector(".price-block__save");
+          if (old) old.remove();
+          if (save) save.remove();
+        }
+      }
+
+      var row = block.querySelector(".price-block__row");
+      if (reduceMotion || !row || !block.querySelector(".price-block__old") ||
+          !("IntersectionObserver" in window)) return;
+      block.classList.add("is-armed");
+      var io = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        io.disconnect();
+        block.classList.add("is-drawn");
+      }, { rootMargin: "0px 0px -12% 0px" });
+      io.observe(row);
+    });
+  }
+
   initConfigLinks();
   initPreviewStrip();
   initWaFloat();
@@ -780,6 +829,7 @@
   initDemoPopup();
   initFaqChat();
   initYear();
+  initPrice();
 
   // form.js (join.html) uses these too
   BF.initConfigLinks = initConfigLinks;

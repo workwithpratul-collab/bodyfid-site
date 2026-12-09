@@ -301,7 +301,6 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
 }
-.membership-band__price { font-size: var(--fs-section); line-height: 0.95; }
 .membership-band__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 @media (min-width: 1024px) {
   .membership-band {
@@ -363,30 +362,13 @@
 /* ==== 14. FOOTER ========================================================== */
 .site-footer {
   position: relative;
-  padding-top: var(--space-20);
   border-top: 1px solid var(--line);
   overflow: hidden;
 }
-.site-footer__grid { display: grid; gap: var(--space-10); }
-.site-footer__brand { display: grid; gap: var(--space-4); justify-items: start; }
-.site-footer__brand p { color: var(--gray); max-width: 32ch; }
-.footer-title {
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: var(--fs-sm);
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--gray);
-  margin-bottom: var(--space-3);
-}
-.footer-list { display: grid; gap: var(--space-2); }
-.footer-list a { display: inline-flex; min-height: 32px; align-items: center; transition: color var(--dur-fast) var(--ease-out); }
-.footer-list a:hover { color: var(--red-light); }
 .hours { display: grid; gap: var(--space-2); }
 .hours div { display: flex; justify-content: space-between; gap: var(--space-6); max-width: 280px; }
 .hours dt { color: var(--gray); }
 .footer-address { font-style: normal; color: var(--white); }
-.footer-map { --ratio: 16 / 9; margin-top: var(--space-4); }
 
 .socials { display: flex; gap: var(--space-3); }
 .socials a {
@@ -399,20 +381,11 @@
 }
 .socials a:hover { background: var(--surface); border-color: var(--surface); }
 
-.site-footer__bottom {
-  margin-top: var(--space-16);
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3);
-  color: var(--gray);
-  font-size: var(--fs-sm);
-}
-
 
 /* ==========================================================================
    PHASE 3 — FOOTER BRAND, INNER PAGES, GUIDED FORM
    ========================================================================== */
 
-/* ---- Footer: wordmark logo (seal + background word: FEEDBACK ROUND 1) ---- */
-.site-footer .brand__logo { height: 40px; }
 /* ---- Shared inner-page pieces ------------------------------------------- */
 .page-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .detail-label {
@@ -760,76 +733,6 @@
 .reel__item { display: block; }
 .reel__item .reel-card { height: 100%; }
 
-/* ---- Footer (Phase 5): seal + giant BODYFID + columns, nothing clipped ----
-   .site-footer__stage is a 2-row grid:
-     row 1  the emblem seal, centred; it overlaps the top of the letters a little
-     row 2  the giant word (background, z -1) and the columns share one cell,
-            so the row is as tall as whichever is taller: nothing is cut off.
-   Word size: Anton "BODYFID" is 3.023em wide, so 100cqi / 3.03 fits the
-   width of .site-footer__bg exactly. Its letters sit 0.0485em → 0.939em
-   inside a line-height:1 box; the negative margins trim the box to the
-   letters, so box height = letter height. No overflow:hidden on the word.
-   ≥1024 the word is centred behind the columns; below that it sits at the
-   top of the cell, right under the seal, and the stacked columns run on. */
-.site-footer {
-  --seal: clamp(72px, 10vw, 128px);
-  --seal-overlap: calc(var(--seal) * 0.22);
-  padding-top: var(--space-16);
-  padding-bottom: var(--space-6);
-}
-.site-footer__stage {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto;
-}
-.site-footer__seal {
-  grid-row: 1; grid-column: 1;
-  position: relative; z-index: 1;
-  display: grid; justify-items: center;
-  margin-bottom: calc(-1 * var(--seal-overlap));
-}
-.site-footer__seal .emblem--seal { width: var(--seal); box-shadow: 0 0 0 6px var(--graphite); }
-.site-footer__bg {
-  grid-row: 2; grid-column: 1;
-  align-self: start;
-  z-index: -1;
-  width: 100%;
-  max-width: 1600px;
-  justify-self: center;
-  padding-inline: var(--gutter);
-  container-type: inline-size;
-  pointer-events: none;
-}
-.site-footer__wordmark {
-  margin: -0.0485em 0 -0.061em;
-  font-family: var(--font-display);
-  font-size: calc((100vw - 2 * var(--gutter)) / 3.03); /* fallback */
-  font-size: calc(100cqi / 3.03);
-  line-height: 1;
-  letter-spacing: 0;
-  text-align: center;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--surface);
-  user-select: none;
-}
-.site-footer__grid {
-  grid-row: 2; grid-column: 1;
-  align-self: start;
-  position: relative;
-  /* clear the part of the seal that dips into this row */
-  padding-top: calc(var(--seal-overlap) + var(--space-10));
-}
-/* Phones: the stacked columns start just under the letters (word height =
-   0.89 × its font size), so the logo and text never sit on the grey word. */
-@media (max-width: 767px) {
-  .site-footer__grid {
-    padding-top: calc(var(--seal-overlap) + (100vw - 2 * var(--gutter)) / 3.03 * 0.89 + var(--space-8));
-  }
-}
-.site-footer__bottom { position: relative; }
-
 /* ---- About → Visit us: building photo (BODYFID sign) beside the map ----- */
 .visit__media { display: grid; gap: var(--space-4); }
 .visit__media .visit__photo,
@@ -1063,7 +966,6 @@ fieldset { min-inline-size: 0; min-width: 0; }
 /* bigger inside big type so it doesn't vanish next to Anton */
 .h-section .is-placeholder,
 .h-display .is-placeholder,
-.membership-band__price .is-placeholder,
 .stat-num .is-placeholder { font-size: 0.875rem; padding: 0.4em 0.9em; }
 .stat-num .is-placeholder { align-self: end; margin-bottom: 0.4em; }
 .chat__bubble .is-placeholder { background: var(--graphite); }
@@ -1095,7 +997,6 @@ p.is-placeholder::before {
 }
 
 /* Map placeholder: calm panel with a small label */
-.footer-map:not(.has-map) .media-ph__label,
 .visit__map:not(.has-map) .media-ph__label {
   padding: 0.4em 0.9em;
   border-radius: var(--radius-full);
@@ -1288,183 +1189,237 @@ p.is-placeholder::before {
 .visit__mapbox { display: grid; align-content: start; justify-items: start; }
 .visit__mapbox .map-embed { width: 100%; }
 
-/* ---- Footer (footer round, 2026-12-08) ----------------------------------
-   Phones (< 768): the 7 Dec footer exactly (the §14 + Phase 5 rules above:
-   solid #37393D word, stacked columns under it, Inter 500 gray titles), plus
-   the map right under the address and a full-width "Get directions".
-   ≥ 768: the "Emblem badge" footer (.footer-badge, below); the stage and
-   bottom row are hidden there. */
+/* ---- Footer = "Emblem badge" on every screen (final round, 2026-12-09) ---
+   ≥ 768: the approved desktop/tablet badge (idea 5, 2026-12-08), fixed px,
+   unchanged. < 768: the same parts stacked and centred, smaller badge
+   (docs/mockups/footer-mobile-badge.jpg). No map here: the full map stays
+   on the About page. */
 
 /* everywhere: a time value never breaks ("6–11 AM", "5–10 PM") */
 .hours dd,
 [data-config^="hours-"],
 .nowrap { white-space: nowrap; }
 
-@media (max-width: 767px) {
-  .site-footer__panel { display: grid; gap: var(--space-10); }   /* the old .site-footer__grid */
-  .site-footer .footer-map { margin-top: var(--space-4); border-radius: 12px; }
-  .site-footer .map-directions { width: 100%; }
+.site-footer { padding: 0; }
+
+.footer-badge {
+  display: block;
+  box-sizing: border-box;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 110px 40px 36px;
+  text-align: center;
+  background: #18191B;
+  font-family: var(--font-body);
 }
 
-/* ---- ≥ 768: "Emblem badge" footer (idea 5, 2026-12-08) -----------------
-   Centred, every size in fixed px: the same refined size on every screen.
-   The phone footer (stage + bottom row) is hidden here; the badge is hidden
-   on phones. No map here: the full map stays on the About page. */
-.footer-badge { display: none; }
+/* a) the badge: rotating ring text, thin inner circle, emblem, faint red glow */
+.footer-badge__mark {
+  position: relative;
+  isolation: isolate;
+  width: 300px; height: 300px;
+  margin: 0 auto;
+}
+.footer-badge__mark::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 71, 79, .10), transparent 62%);
+  pointer-events: none;
+}
+.footer-badge__ring {
+  position: absolute;
+  inset: 0;
+  width: 300px; height: 300px;
+  overflow: visible;
+  animation: footer-badge-spin 40s linear infinite;
+}
+.footer-badge__ring text {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  fill: #B8B8B5;
+}
+.footer-badge__ring .footer-badge__dot { fill: #E06A71; }
+@keyframes footer-badge-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .footer-badge__ring { animation: none; }
+}
+.footer-badge__line {
+  position: absolute;
+  inset: 34px;
+  border: 1px solid #2A2B2F;
+  border-radius: 50%;
+}
+.footer-badge__emblem {
+  position: absolute;
+  top: 62px; left: 62px;                     /* (300 − 176) / 2 */
+  width: 176px; height: 176px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #2C2D31, 0 20px 60px rgba(0, 0, 0, .45);
+}
 
-@media (min-width: 768px) {
-  .site-footer { padding: 0; }
-  .site-footer__stage,
-  .site-footer__bottom { display: none; }
+/* b) links row */
+.footer-badge__nav { margin-top: 64px; }
+.footer-badge__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 44px;
+  margin: 0; padding: 0;
+  list-style: none;
+}
+.footer-badge__link {
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: .02em;
+  color: #F6F5F2;
+  transition: color 200ms var(--ease-out);
+}
+.footer-badge__link:hover,
+.footer-badge__link[aria-current="page"] { color: #E06A71; }
 
-  .footer-badge {
-    display: block;
-    box-sizing: border-box;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 110px 40px 36px;
-    text-align: center;
-    background: #18191B;
-    font-family: var(--font-body);
-  }
+/* c) info line: hours • address • directions (wraps to centred lines on tablet) */
+.footer-badge__info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  row-gap: 6px;
+  margin: 26px auto 0;
+  max-width: none;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #B8B8B5;
+}
+.footer-badge__group,
+.footer-badge__item { display: inline-flex; align-items: center; }
+.footer-badge__item + .footer-badge__item::before,
+.footer-badge__group + .footer-badge__group::before {
+  content: "";
+  flex: none;
+  width: 4px; height: 4px;
+  margin-inline: 22px;
+  border-radius: 50%;
+  background: #C9474F;
+}
+/* too narrow for one line (tablet): times on line 1, place on line 2, no dot between */
+@media (max-width: 1099px) {
+  .footer-badge__info { flex-direction: column; }
+  .footer-badge__group + .footer-badge__group::before { display: none; }
+}
+.footer-badge__info b { margin-left: .3em; color: #F6F5F2; font-weight: 500; white-space: nowrap; }
+.footer-badge__dir {
+  color: #E06A71;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(224, 106, 113, .4);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 200ms var(--ease-out);
+}
+.footer-badge__dir:hover { text-decoration-color: #E06A71; }
+.footer-badge__pin { display: none; }        /* phones only (pill button) */
+.footer-badge__addr-m { display: none; }     /* phones: the address on 2 lines (one copy shown at a time) */
 
-  /* a) the badge: rotating ring text, thin inner circle, emblem, faint red glow */
-  .footer-badge__mark {
-    position: relative;
-    isolation: isolate;
-    width: 300px; height: 300px;
-    margin: 0 auto;
-  }
-  .footer-badge__mark::before {
-    content: "";
-    position: absolute;
-    inset: -60px;
-    z-index: -1;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(201, 71, 79, .10), transparent 62%);
-    pointer-events: none;
-  }
-  .footer-badge__ring {
-    position: absolute;
-    inset: 0;
-    width: 300px; height: 300px;
-    overflow: visible;
-    animation: footer-badge-spin 40s linear infinite;
-  }
-  .footer-badge__ring text {
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: 13.5px;
-    letter-spacing: .32em;
-    text-transform: uppercase;
-    fill: #B8B8B5;
-  }
-  .footer-badge__ring .footer-badge__dot { fill: #E06A71; }
-  @keyframes footer-badge-spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) {
-    .footer-badge__ring { animation: none; }
-  }
-  .footer-badge__line {
-    position: absolute;
-    inset: 34px;
-    border: 1px solid #2A2B2F;
-    border-radius: 50%;
-  }
+/* d) social icons */
+.footer-badge__socials { justify-content: center; gap: 12px; margin-top: 34px; }
+.footer-badge__socials a {
+  width: 42px; height: 42px;
+  border: 1px solid #37393D;
+  background: transparent;
+  transition: border-color 200ms var(--ease-out);
+}
+.footer-badge__socials a:hover { background: transparent; border-color: #E06A71; }
+.footer-badge__socials .icon { width: 17px; height: 17px; }
+
+/* e) bottom bar */
+.footer-badge__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid #26272B;
+  font-size: 12.5px;
+  letter-spacing: .04em;
+  color: #818388;                            /* spec #7D7F84 is 4.4:1 on graphite; nudged to 4.6:1 for AA */
+}
+.footer-badge__bottom p { margin: 0; }
+
+/* ---- < 768: the badge footer stacked for phones ------------------------- */
+@media (max-width: 767px) {
+  /* the fixed bottom bar (Join + WhatsApp) never covers the © lines: the
+     footer carries the bar's height as bottom padding (replaces the body's) */
+  body { padding-bottom: 0; }
+  .site-footer { padding-bottom: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom)); }
+
+  .footer-badge { padding: 72px 22px 28px; }
+
+  /* badge 240: same ring path and spin, scaled by the SVG viewBox */
+  .footer-badge__mark,
+  .footer-badge__ring { width: 240px; height: 240px; }
+  .footer-badge__mark::before { inset: -48px; }
+  .footer-badge__line { inset: 27px; }
   .footer-badge__emblem {
-    position: absolute;
-    top: 62px; left: 62px;                     /* (300 − 176) / 2 */
-    width: 176px; height: 176px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px #2C2D31, 0 20px 60px rgba(0, 0, 0, .45);
+    top: 50px; left: 50px;                   /* (240 − 140) / 2 */
+    width: 140px; height: 140px;
   }
 
-  /* b) links row */
-  .footer-badge__nav { margin-top: 64px; }
-  .footer-badge__nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px 44px;
-    margin: 0; padding: 0;
-    list-style: none;
-  }
+  /* links: Programs · Trainers · Membership / About · Join */
+  .footer-badge__nav { margin-top: 40px; }
+  .footer-badge__nav ul { max-width: 320px; margin-inline: auto; gap: 14px 28px; }
   .footer-badge__link {
-    font-weight: 500;
-    font-size: 15px;
-    letter-spacing: .02em;
-    color: #F6F5F2;
-    transition: color 200ms var(--ease-out);
+    display: inline-block;
+    line-height: 24px;
+    padding-block: 10px; margin-block: -10px; /* 44px tap target, same layout */
   }
-  .footer-badge__link:hover,
-  .footer-badge__link[aria-current="page"] { color: #E06A71; }
 
-  /* c) info line: hours • address • directions (wraps to centred lines on tablet) */
-  .footer-badge__info {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    row-gap: 6px;
-    margin: 26px auto 0;
-    max-width: none;
-    font-size: 14.5px;
-    line-height: 1.6;
-    color: #B8B8B5;
-  }
+  /* info: one item per line, no dots */
+  .footer-badge__info,
+  .footer-badge__group { flex-direction: column; gap: 10px; }
+  .footer-badge__info { margin-top: 28px; }
   .footer-badge__group,
-  .footer-badge__item { display: inline-flex; align-items: center; }
+  .footer-badge__item { display: flex; }
   .footer-badge__item + .footer-badge__item::before,
-  .footer-badge__group + .footer-badge__group::before {
-    content: "";
-    flex: none;
-    width: 4px; height: 4px;
-    margin-inline: 22px;
-    border-radius: 50%;
-    background: #C9474F;
-  }
-  /* too narrow for one line (tablet): times on line 1, place on line 2, no dot between */
-  @media (max-width: 1099px) {
-    .footer-badge__info { flex-direction: column; }
-    .footer-badge__group + .footer-badge__group::before { display: none; }
-  }
-  .footer-badge__info b { margin-left: .3em; color: #F6F5F2; font-weight: 500; white-space: nowrap; }
+  .footer-badge__group + .footer-badge__group::before { display: none; }
+  .footer-badge__addr { display: none; }
+  .footer-badge__addr-m { display: block; }
+
+  /* "Get directions": a pill button */
   .footer-badge__dir {
-    color: #E06A71;
-    font-weight: 500;
-    white-space: nowrap;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: rgba(224, 106, 113, .4);
-    text-underline-offset: 4px;
-    transition: text-decoration-color 200ms var(--ease-out);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 13px 26px;
+    border: 1px solid #E06A71;
+    border-radius: 999px;
+    font-size: 15px;
+    line-height: 18px;                       /* 18 + 26 + 2 = 46px tall */
+    color: #F6F5F2;
+    text-decoration: none;
+    transition: background-color 200ms var(--ease-out), transform 200ms var(--ease-out);
   }
-  .footer-badge__dir:hover { text-decoration-color: #E06A71; }
+  .footer-badge__dir:hover { background: rgba(224, 106, 113, .08); }
+  .footer-badge__dir:active { transform: scale(.98); }
+  .footer-badge__pin { display: block; flex: none; width: 16px; height: 16px; color: #E06A71; }
+  .footer-badge__arrow { display: none; }
 
-  /* d) social icons */
-  .footer-badge__socials { justify-content: center; gap: 12px; margin-top: 34px; }
-  .footer-badge__socials a {
-    width: 42px; height: 42px;
-    border: 1px solid #37393D;
-    background: transparent;
-    transition: border-color 200ms var(--ease-out);
-  }
-  .footer-badge__socials a:hover { background: transparent; border-color: #E06A71; }
-  .footer-badge__socials .icon { width: 17px; height: 17px; }
+  .footer-badge__socials { margin-top: 30px; }
 
-  /* e) bottom bar */
   .footer-badge__bottom {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 24px;
-    margin-top: 56px;
-    padding-top: 24px;
-    border-top: 1px solid #26272B;
-    font-size: 12.5px;
-    letter-spacing: .04em;
-    color: #818388;                            /* spec #7D7F84 is 4.4:1 on graphite; nudged to 4.6:1 for AA */
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 40px;
   }
-  .footer-badge__bottom p { margin: 0; }
 }
 
 /* ---- Half-width page artworks (≥ 768) -----------------------------------
@@ -1498,4 +1453,106 @@ p.is-placeholder::before {
     /* a graphite outline under the fill: every glyph edge meets graphite (≈3.8:1) */
     .art-run .step__num { -webkit-text-stroke: 8px var(--graphite); paint-order: stroke fill; }
   }
+}
+
+/* ==== Yearly price block (final round, 2026-12-09) ========================
+   Inside the membership band (Home + Membership), in place of the old
+   "Plans starting from Rs ____" heading. Numbers come from BF_CONFIG.PRICE
+   (js/main.js → initPrice). Red only on the label, the strike line and the
+   badge text (10% rule). The ₹ sign is not in the self-hosted Anton/Inter
+   subsets, so the big price shows it as a small Inter/system currency mark. */
+.price-block { display: grid; justify-items: start; margin-bottom: var(--space-8); }   /* price reads as one unit above the lede (also keeps the Home stroke clear at 1024) */
+.price-block__label { margin: 0 0 var(--space-4); color: var(--red-light); }
+
+.price-block__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-6);           /* phones: the wrapped old price never sits on the new one */
+  margin: 0;
+}
+/* old price: Inter at 55% of the new price, struck by a drawn line (not text-decoration) */
+.price-block__old {
+  position: relative;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(var(--fs-stat) * .55);
+  line-height: 1;
+  letter-spacing: -.01em;
+  color: var(--gray);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.price-block__old::after {
+  content: "";
+  position: absolute;
+  left: -2%; right: -2%;
+  top: calc(50% - 1px);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--red);
+  transform: rotate(-8deg);
+  transform-origin: left center;
+}
+/* new price + "/ year" never split apart, and never break inside a number */
+.price-block__now { display: inline-flex; align-items: baseline; gap: var(--space-2); white-space: nowrap; }
+.price-block__new {
+  font-family: var(--font-display);
+  font-size: var(--fs-stat);
+  line-height: .9;
+  color: var(--white);
+}
+.price-block__cur {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: .4em;
+  vertical-align: .95em;
+  margin-right: .1em;
+}
+.price-block__per { font-family: var(--font-body); font-size: 15px; color: var(--gray); }
+
+/* saving badge: a tint of the brush maroon (#5C1F24 at 55% on graphite) so the
+   13px red-light text reaches 4.6:1 (full #5C1F24 is 3.8:1) */
+.price-block__save { margin: var(--space-4) 0 0; }
+.price-block__badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(92, 31, 36, .55);
+  color: var(--red-light);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: .04em;
+}
+.price-block__note { margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--gray); }
+.price-block__note a {
+  display: inline-block;
+  padding-block: 12px; margin-block: -12px;      /* 41px+ tap height, line unchanged */
+  color: var(--white);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+.price-block__note a:hover { text-decoration-color: var(--white); }
+
+/* motion (JS adds .is-armed only when motion is allowed): the line draws once
+   from left to right when the row scrolls into view, then the badge settles in */
+.price-block.is-armed .price-block__old::after { transform: rotate(-8deg) scaleX(0); }
+.price-block.is-armed .price-block__badge { opacity: 0; transform: scale(.92); }
+.price-block.is-drawn .price-block__old::after {
+  transform: rotate(-8deg) scaleX(1);
+  transition: transform 500ms var(--ease-out);
+}
+.price-block.is-drawn .price-block__badge {
+  opacity: 1;
+  transform: none;
+  transition: opacity 300ms var(--ease-out) 500ms, transform 300ms var(--ease-out) 500ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .price-block.is-armed .price-block__old::after { transform: rotate(-8deg); transition: none; }
+  .price-block.is-armed .price-block__badge { opacity: 1; transform: none; transition: none; }
 }
