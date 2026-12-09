@@ -578,3 +578,37 @@ Five items: the mobile badge footer, the new lockers photo, the link preview ima
 - `assets/img/facility-lockers.jpg` and the 8 `-640/-800/-1024/-1600` jpg/webp files: new photo
 - `assets/img/share-building.jpg` (new), `docs/mockups/footer-mobile-badge.jpg` (new, the approved reference)
 - `DESIGN.md` (§9, §15 SEO, §23 phones, new §24), `PROGRESS.md`
+
+## Fix round (2026-12-09) — Emirates reel, reels loop, steam crop, open days, preview strip, image descriptions, price block
+
+### Decisions (prompt left blanks or was open)
+- **Which reel was "the Emirates reel"**: the blank at the top of the prompt was not filled in, and no reel mentions Emirates (posters, captions and repo checked). I replaced **"Cardio + cables" (DVyXzYbE1q0)**: it is the one whose poster file was already staged for deletion before this round, which matches "replace … remove its poster". If it should be a different one, change that one entry in `js/config.js → REELS.life` and put Cardio + cables back.
+- **Reel row "stops at the end"**: the loop code was already there, but on phones it ran without any copies. It now always adds one aria-hidden copy of the set, so it wraps the same way on every screen.
+- **Machines tour card meta**: shows "Instagram reel" like the others (the brief asks for an identical card; the clip is BODYFID's own Instagram reel and carries its watermark).
+- **Open days**: the new line also changed the Home JSON-LD `openingHours` from Mo-Su to Mo-Sa (it said "assumed, must be confirmed").
+- **Preview strip**: `PREVIEW_MODE: false`; the strip markup stays in the HTML and JS removes it (the existing switch).
+- **Image descriptions**: written from the actual photos (e.g. the "barbell squat" photo is a barbell lift set-up; the "neck down" trainer photos describe what each trainer holds). The trainers.html template card (no photo yet) reads "Portrait of a BODYFID trainer".
+- **Price intro**: kept the site's curly apostrophe in "this month’s offer".
+- **Impeccable critique (price block, 390 + 1440)**: nothing to fix: line sits through the digit middle at both sizes, old price clearly secondary, green pill text far above AA. Noted, not changed: during the 500ms wipe the leading end of the line is square until it finishes.
+
+### Checks (Playwright + Chrome, local server)
+- Reel row: 4 originals + 4 copies at 390 and 1440, all cards 250×444 / 280×498; copies aria-hidden and not focusable; no video request before a tap; on tap the mp4 plays muted + inline (`preload="none"`), removed on close. Reduced motion: 4 cards, scrollable row at 390, no movement.
+- Steam bath: full sign + door on the Home tile and in About's gallery at 390 and 1440.
+- Membership chat bubble: "… 5–10 PM. Monday to Saturday. Closed on Sunday."
+- No preview strip and no "Photo coming soon" label on any of the 7 pages.
+- Price block: strike draws once (clip 12% → 0% within ~250ms of load at 1440), static with reduced motion.
+- Home brush: 0 hits at 390, 768, 1024, 1280, 1440; 1100 unchanged (24, already there before).
+- All 7 pages at 390 and 1440: no horizontal scroll, 0 console errors.
+
+### Files changed
+- `js/config.js`: REELS.life Cardio + cables → Machines tour (self-hosted), PREVIEW_MODE false
+- `js/reels.js`: `video` reels (card link + muted inline <video> panel)
+- `js/animations.js`: infinite slider always adds one duplicate set
+- `css/components.css`: `.reel-embed video`, steam tile object-position
+- `css/sections.css`: price block (old price size/colour, strike line, green pill, wipe animation)
+- `index.html`: no-JS fallback reel card, image descriptions, aria-hidden placeholder labels, JSON-LD opening days, ?v=
+- `about.html`, `programs.html`, `trainers.html`: image descriptions, aria-hidden placeholder labels, ?v=
+- `membership.html`: open days line, intro text, ?v=
+- `join.html`, `404.html`: ?v= only
+- `assets/video/reel-machines.mp4`, `assets/img/posters/reels/reel-machines.jpg` (new); `assets/img/posters/reels/reel-DVyXzYbE1q0.jpg` (removed, nothing else used it)
+- `DESIGN.md` (§24 price block, new §25), `PROGRESS.md`

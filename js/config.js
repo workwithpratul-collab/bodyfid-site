@@ -55,11 +55,14 @@ window.BF_CONFIG = {
 
   // Instagram reels shown as cards (js/reels.js). Only the ID is needed:
   // instagram.com/reel/<ID>/ . The embed loads only when a card is tapped.
+  // Our own clip instead of Instagram: add video: "assets/video/<file>.mp4"
+  // (720x1280, muted) and any short local id; it plays in the same panel.
   // poster = 540x960 cover image for the card (leave it out for the plain card).
   REELS: {
     life: [
       { id: "DdbmakpTDxF", poster: "assets/img/posters/reels/reel-DdbmakpTDxF.jpg", label: "Leg day" },
-      { id: "DVyXzYbE1q0", poster: "assets/img/posters/reels/reel-DVyXzYbE1q0.jpg", label: "Cardio + cables" },
+      // self-hosted: id is a local name, video = our own mp4 (plays in the panel, not Instagram)
+      { id: "machines", video: "assets/video/reel-machines.mp4", poster: "assets/img/posters/reels/reel-machines.jpg", label: "Machines tour" },
       { id: "DFXMxf0Nmb6", poster: "assets/img/posters/reels/reel-DFXMxf0Nmb6.jpg", label: "Gym tour" },
       { id: "DgfX5zDBesP", poster: "assets/img/posters/reels/reel-DgfX5zDBesP.jpg", label: "Back to basics" }
     ],
@@ -78,7 +81,7 @@ window.BF_CONFIG = {
 
   // Slim "Preview: final details coming from BODYFID" strip at the top of
   // every page. Set to false for the real launch (it disappears everywhere).
-  PREVIEW_MODE: true,
+  PREVIEW_MODE: false,
 
   HOURS: {
     morning: "6–11 AM",

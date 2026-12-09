@@ -703,13 +703,13 @@ This block replaces the "Plans starting from Rs ____ / year" heading inside the 
 **Layout, top to bottom:**
 1. **Label**: `h2.detail-label.price-block__label` "Yearly plan", #E06A71. It keeps the section's `aria-labelledby` id.
 2. **Price row**: flex, wraps, baseline-aligned, gap 16 / 24.
-   - Old price: `<s class="price-block__old">` with sr-only "Regular price". Inter 400 at `--fs-stat × .55`, #B8B8B5, nowrap.
-   - Strike line: an `::after` on the old price, 2px `--red`, −2% overshoot each side, `rotate(-8deg)`, origin left.
+   - Old price: `<s class="price-block__old">` with sr-only "Regular price". Inter 400 at `--fs-stat × .5`, soft grey #8A8C91, nowrap. *(Fix round 2026-12-09)*
+   - Strike line: an `::after` on the old price: one straight line 2.5px thick, round ends, #C9474F, 4px past the ₹ and the last 9, through the middle of the digits, `rotate(-4deg)` around its own centre. *(Fix round 2026-12-09; was 2px `--red` at −8deg.)*
    - New price: `.price-block__now` holds the Anton number at `--fs-stat` (60 → 96px), white, plus "/ year" in Inter 15px gray. It is nowrap, so "/ year" always stays with the number.
    - ₹ in the big price: U+20B9 is missing from the self-hosted Anton/Inter latin subsets. `.price-block__cur` sets it as a small Inter/system mark (0.4em, weight 500, raised 0.95em) before the Anton digits.
-3. **Save pill**: Inter 600 13px, letter-spacing .04em, padding 6 / 12, radius 999.
-   - Text #E06A71 on `rgba(92,31,36,.55)`: the brush maroon at 55% over graphite, 4.65:1.
-   - Full #5C1F24 would be 3.8:1, below AA for 13px text.
+3. **Save pill** (light green since the fix round, 2026-12-09): Inter 600 13px, letter-spacing .04em, radius 999, same box as before (padding 5 / 11 + 1px border).
+   - Text #7EE2A8 on `rgba(74,222,128,.12)`, border 1px `rgba(126,226,168,.35)`. Well above AA.
+   - This green is used only here: it means "you save", next to the red label and strike.
 4. **Note**: "Call or WhatsApp us for current offers.", gray 14px.
    - Call is a `tel:` link and WhatsApp a `wa.me` link, both from config.
    - Links are white with a 1px underline and 12px of invisible tap padding.
@@ -717,14 +717,14 @@ This block replaces the "Plans starting from Rs ____ / year" heading inside the 
 The block has 32px below it, before the band's lede.
 
 **Motion:**
-- When motion is allowed, JS adds `.is-armed`: the strike line starts at scaleX 0, and the pill at opacity 0 and scale .92.
+- When motion is allowed, JS adds `.is-armed`: the strike line starts fully clipped (`clip-path: inset(0 100% 0 0)`, so the tilt stays centred), and the pill at opacity 0 and scale .92.
 - An IntersectionObserver (rootMargin −12% at the bottom, fires once) adds `.is-drawn`.
-- The line then draws in over 500ms (`--ease-out`). After a 500ms delay, the pill fades and scales in over 300ms.
+- The line then wipes in left to right over 500ms (`--ease-out`). After a 500ms delay, the pill fades and scales in over 300ms.
 - With reduced motion, no JS or no IntersectionObserver, both show statically.
 
 **Rules:**
 - If `offer` ≥ `regular`, the struck price and the pill are removed.
-- 10% rule: red only on the label, the strike line and the pill text.
+- 10% rule: red only on the label and the strike line.
 - The Home stroke (§20 C) routes through this band. The 32px gap under the block keeps the stroke clear of the reviews at 1024. Re-run `BF.brushStroke.check()` at 1024 after changing the block's height.
 
 ### Share image
@@ -740,3 +740,21 @@ The JSON-LD `image` on Home points to the same file.
 - The placeholder panels are gone.
 - Two real paragraphs: the two brothers, 2019, and the gym as spacious, organised and budget-friendly.
 - A closing line in the existing `.lede` style: "Room to train. A system that works. A fee that makes sense."
+
+## 25. Fix round (2026-12-09) — reels, steam crop, open days, image descriptions
+
+### "Life at BODYFID" reel row = infinite loop
+- `initInfiniteSlider` (`js/animations.js`) now **always** adds one full copy of the set (before, copies were added only when the set was narrower than the screen, so phones ran the 4 originals alone). More copies are added only if the strip is still too short.
+- Copies: `li.is-clone`, `aria-hidden="true"`, every link/button `tabIndex = -1`, no video inside.
+- Look, card size (250 / 280), gap and speed (30 / 42 px/s) unchanged. Pause on mouse hover; on touch, holding pauses it and it resumes 1.2s after release. It stops while off screen.
+- Reduced motion: no loop, no copies, a normal scrollable row.
+
+### Self-hosted reel card ("Machines tour")
+- `BF_CONFIG.REELS.life` entries may have `video: "assets/video/<file>.mp4"` (720×1280). The card is identical to the Instagram cards (poster, play disc, label, "Instagram reel" meta: the clip is one of BODYFID's own Instagram reels), but its link is the mp4.
+- Tapping opens the same detail panel; the panel holds `<video muted playsinline autoplay loop controls preload="none">` in the 9:16 `.reel-embed` frame (object-fit cover). The video element is created only when the panel opens, and removed on close, so nothing downloads before a tap.
+
+### Steam bath tile
+- Home facilities tile only: `.bento__tile--steam .media-ph__img { object-position: center 20%; }` so the whole STEAM BATH sign and door show. About's gallery copy is unchanged (already shows the full sign).
+
+### Image descriptions
+- No slot says "Photo coming soon: …" any more: every `aria-label` (and so the generated `alt`) describes what the photo shows. The visible "Photo: …" placeholder labels are `aria-hidden="true"`.

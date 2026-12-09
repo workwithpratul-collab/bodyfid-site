@@ -676,8 +676,8 @@
      Ref: Motion Primitives "Infinite Slider" + "Progressive Blur".
      The reels drift left forever: each reel is moved with its own transform
      and wrapped around when it leaves the strip, so there is no visible jump.
-     If 4 reels are not wide enough to fill the screen (desktop), aria-hidden
-     copies are added. Hover (mouse) or touch pauses it; you can also drag it.
+     One aria-hidden, non-focusable copy of the set is always added (more if
+     the strip is still too short). Hover (mouse) or touch pauses it; you can also drag it.
      Off screen it stops completely.
      Edges: gradient fade on phones; on desktop, layered backdrop blur on top
      of the fade (progressive blur), see components.css.
@@ -717,7 +717,9 @@
       var need = track.clientWidth + Math.max.apply(null, widths) + gap;
       var guard = 0;
       var added = false;
-      while (total < need && guard++ < 4) {
+      // always at least one full duplicate set (aria-hidden, not focusable), so
+      // the loop wraps the same way at every width; more only if still too short
+      while ((total < need || !clones.length) && guard++ < 4) {
         originals.forEach(function (li) {
           var c = li.cloneNode(true);
           c.setAttribute("aria-hidden", "true");

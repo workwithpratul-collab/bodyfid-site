@@ -598,6 +598,8 @@ button.card:hover .card__more .icon { transform: translateX(3px); }
 .media-ph.has-img { border-style: solid; border-color: transparent; }
 .media-ph.has-img .media-ph__img { opacity: 1; }
 .media-ph.has-img .media-ph__label { visibility: hidden; }
+/* Home facilities: keep the whole STEAM BATH sign and door in the tile */
+.bento__tile--steam .media-ph__img { object-position: center 20%; }
 
 /* ---- Map embed (when MAP_EMBED is set) ---------------------------------- */
 .media-ph.has-map { padding: 0; border-style: solid; }
@@ -673,6 +675,8 @@ button.card:hover .card__more .icon { transform: translateX(3px); }
   background: var(--graphite);
 }
 .reel-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* our own reel (BF_CONFIG.REELS[].video): same 9:16 frame as the Instagram embed */
+.reel-embed video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--graphite); }
 
 /* ---- Free demo popup: centred <dialog> with a soft dim -------------------
    Not touching the screen edges on phones; max 440px. Open: dim fades in,

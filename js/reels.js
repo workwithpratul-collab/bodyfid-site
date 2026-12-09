@@ -9,6 +9,11 @@
      morphs it into the shared detail panel (main.js + animations.js), and
      only then is the iframe https://www.instagram.com/reel/<ID>/embed created
      from a <template>. Closing the panel removes the iframe again.
+   - A reel with `video` (our own mp4 of one of our reels, e.g. "Machines tour")
+     is the identical card;
+     its link is the mp4 and its panel holds a muted, playsinline <video>
+     instead of the Instagram iframe. The <video> only exists once the panel
+     opens, so nothing downloads before a tap.
    Runs before animations.js, so the infinite slider measures the real cards.
    ========================================================================== */
 
@@ -36,15 +41,15 @@
 
   function card(reel, extraClass) {
     var id = safeId(reel.id), label = esc(reel.label || "Reel");
-    var poster = safePath(reel.poster);
-    return '<a class="reel-card' + (poster ? " has-poster" : "") + (extraClass || "") + '" draggable="false" href="' + reelUrl(id) + '" target="_blank" rel="noopener"' +
+    var poster = safePath(reel.poster), video = safePath(reel.video);
+    return '<a class="reel-card' + (poster ? " has-poster" : "") + (extraClass || "") + '" draggable="false" href="' + (video || reelUrl(id)) + '" target="_blank" rel="noopener"' +
       ' data-panel-target="reel-' + id + '" data-reel="' + id + '">' +
         (poster ? '<img class="reel-card__poster" src="' + poster + '" alt="" width="540" height="960" loading="lazy" decoding="async" draggable="false">' : "") +
         '<img class="emblem reel-card__emblem" src="' + EMBLEM + '" alt="" width="192" height="192" loading="lazy">' +
         '<span class="reel-card__play" aria-hidden="true">' + PLAY + "</span>" +
         '<span class="reel-card__foot">' +
           '<span class="reel-card__label"><span class="sr-only">Watch reel: </span>' + label + "</span>" +
-          '<span class="reel-card__meta">' + IG + " Instagram reel</span>" +
+          '<span class="reel-card__meta">' + IG + " Instagram reel" + "</span>" +
         "</span>" +
       "</a>";
   }
@@ -54,6 +59,17 @@
     var id = safeId(reel.id), label = esc(reel.label || "Reel");
     var tpl = document.createElement("template");
     tpl.id = "reel-" + id;
+    var video = safePath(reel.video), poster = safePath(reel.poster);
+    if (video) {
+      // our own clip: created when the panel opens, then plays muted inline
+      tpl.innerHTML =
+        "<h2>" + label + "</h2>" +
+        '<div class="reel-embed">' +
+          '<video src="' + video + '"' + (poster ? ' poster="' + poster + '"' : "") +
+          ' muted playsinline autoplay loop controls preload="none" aria-label="BODYFID reel: ' + label + '"></video>' +
+        "</div>";
+      return tpl;
+    }
     tpl.innerHTML =
       "<h2>" + label + "</h2>" +
       '<div class="reel-embed">' +

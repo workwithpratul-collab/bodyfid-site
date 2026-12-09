@@ -1471,28 +1471,29 @@ p.is-placeholder::before {
   gap: var(--space-4) var(--space-6);           /* phones: the wrapped old price never sits on the new one */
   margin: 0;
 }
-/* old price: Inter at 55% of the new price, struck by a drawn line (not text-decoration) */
+/* old price: Inter at 50% of the new price in a soft grey, struck by one drawn
+   line (not text-decoration): 2.5px, round ends, 4px past the ₹ and the last 9,
+   through the middle of the digits, tilted -4deg around its own centre */
 .price-block__old {
   position: relative;
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: calc(var(--fs-stat) * .55);
+  font-size: calc(var(--fs-stat) * .5);
   line-height: 1;
   letter-spacing: -.01em;
-  color: var(--gray);
+  color: #8A8C91;
   text-decoration: none;
   white-space: nowrap;
 }
 .price-block__old::after {
   content: "";
   position: absolute;
-  left: -2%; right: -2%;
-  top: calc(50% - 1px);
-  height: 2px;
-  border-radius: 1px;
-  background: var(--red);
-  transform: rotate(-8deg);
-  transform-origin: left center;
+  left: -4px; right: -4px;
+  top: calc(var(--strike-y, 50%) - 1.25px);
+  height: 2.5px;
+  border-radius: 999px;
+  background: #C9474F;
+  transform: rotate(-4deg);
 }
 /* new price + "/ year" never split apart, and never break inside a number */
 .price-block__now { display: inline-flex; align-items: baseline; gap: var(--space-2); white-space: nowrap; }
@@ -1516,10 +1517,11 @@ p.is-placeholder::before {
 .price-block__save { margin: var(--space-4) 0 0; }
 .price-block__badge {
   display: inline-block;
-  padding: 6px 12px;
+  padding: 5px 11px;                             /* + 1px border = same 6px/12px box as before */
+  border: 1px solid rgba(126, 226, 168, .35);
   border-radius: 999px;
-  background: rgba(92, 31, 36, .55);
-  color: var(--red-light);
+  background: rgba(74, 222, 128, .12);
+  color: #7EE2A8;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 13px;
@@ -1540,12 +1542,13 @@ p.is-placeholder::before {
 .price-block__note a:hover { text-decoration-color: var(--white); }
 
 /* motion (JS adds .is-armed only when motion is allowed): the line draws once
-   from left to right when the row scrolls into view, then the badge settles in */
-.price-block.is-armed .price-block__old::after { transform: rotate(-8deg) scaleX(0); }
+   from left to right when the row scrolls into view (clip wipe, so the tilt
+   stays centred), then the badge settles in */
+.price-block.is-armed .price-block__old::after { clip-path: inset(0 100% 0 0); }
 .price-block.is-armed .price-block__badge { opacity: 0; transform: scale(.92); }
 .price-block.is-drawn .price-block__old::after {
-  transform: rotate(-8deg) scaleX(1);
-  transition: transform 500ms var(--ease-out);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 500ms var(--ease-out);
 }
 .price-block.is-drawn .price-block__badge {
   opacity: 1;
@@ -1553,6 +1556,6 @@ p.is-placeholder::before {
   transition: opacity 300ms var(--ease-out) 500ms, transform 300ms var(--ease-out) 500ms;
 }
 @media (prefers-reduced-motion: reduce) {
-  .price-block.is-armed .price-block__old::after { transform: rotate(-8deg); transition: none; }
+  .price-block.is-armed .price-block__old::after { clip-path: none; transition: none; }
   .price-block.is-armed .price-block__badge { opacity: 1; transform: none; transition: none; }
 }
