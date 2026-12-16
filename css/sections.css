@@ -1020,10 +1020,10 @@ p.is-placeholder::before {
    ========================================================================== */
 .hero .video-slot { background: var(--graphite) center bottom / cover no-repeat; border: 0; }
 .hero .video-slot__label { display: none; }
-.hero__phone { background-image: url("../assets/img/posters/hero-mobile.webp"); }
-.hero__clip:nth-child(1) { background-image: url("../assets/img/posters/hero-1.webp"); }
-.hero__clip:nth-child(2) { background-image: url("../assets/img/posters/hero-2.webp"); }
-.hero__clip:nth-child(3) { background-image: url("../assets/img/posters/hero-3.webp"); }
+.hero__phone { background-image: url("../assets/img/posters/hero-mobile.webp?v=d5f66f72"); }
+.hero__clip:nth-child(1) { background-image: url("../assets/img/posters/hero-1.webp?v=3db1d037"); }
+.hero__clip:nth-child(2) { background-image: url("../assets/img/posters/hero-2.webp?v=2acae799"); }
+.hero__clip:nth-child(3) { background-image: url("../assets/img/posters/hero-3.webp?v=7521b569"); }
 
 /* FINAL ROUND — Life section: contain its layout/paint. ScrollTrigger's
    refresh on load made Chrome report the horizontally scrolling reel track as
@@ -1352,6 +1352,14 @@ p.is-placeholder::before {
   color: #818388;                            /* spec #7D7F84 is 4.4:1 on graphite; nudged to 4.6:1 for AA */
 }
 .footer-badge__bottom p { margin: 0; }
+/* Privacy + Terms: same size and grey as the © text */
+.footer-badge__legal { display: flex; gap: 24px; }
+.footer-badge__legal-link {
+  padding-block: 12px; margin-block: -12px;      /* 43px tap height, line unchanged */
+  transition: color 200ms var(--ease-out);
+}
+.footer-badge__legal-link:hover,
+.footer-badge__legal-link[aria-current="page"] { color: #E06A71; }
 
 /* ---- < 768: the badge footer stacked for phones ------------------------- */
 @media (max-width: 767px) {
@@ -1559,3 +1567,57 @@ p.is-placeholder::before {
   .price-block.is-armed .price-block__old::after { clip-path: none; transition: none; }
   .price-block.is-armed .price-block__badge { opacity: 1; transform: none; transition: none; }
 }
+
+/* ==== Launch round (2026-12-16) ===========================================
+   Consent checkbox, click-to-load map, privacy + terms text pages.
+   Existing tokens and parts only (choice mark, field error, link, h-card). */
+
+/* ---- Consent checkbox (join review step + free demo popup) -------------- */
+.consent { display: grid; gap: var(--space-2); }
+.consent__label {
+  position: relative;
+  display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3);
+  align-items: start;
+  padding-block: var(--space-2);
+  cursor: pointer;
+}
+.consent .choice__mark {
+  position: static; margin-top: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--gray);       /* an empty box must be seen: 3:1+ */
+}
+.consent .choice__input:checked + .choice__mark { background: var(--white); box-shadow: none; color: var(--graphite); }
+.consent .choice__input:checked + .choice__mark .icon { transform: scale(1); }
+.consent .choice__input:focus-visible + .choice__mark { outline: 2px solid var(--white); outline-offset: 3px; }
+.consent .choice__input[aria-invalid="true"] + .choice__mark { box-shadow: inset 0 0 0 2px var(--red-light); }
+.consent__text { font-size: var(--fs-sm); color: var(--gray); }
+.consent__label:hover .choice__mark { box-shadow: inset 0 0 0 1px var(--white); }
+.send-box__btn[aria-disabled="true"],
+.demo-pop .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }  /* same look as an unanswered "Next" */
+/* popup = --surface: no red text there (DESIGN.md colour rules) */
+.demo-pop .consent .link,
+.demo-pop .consent .field-error { color: var(--white); }
+.demo-pop .consent .choice__input[aria-invalid="true"] + .choice__mark { box-shadow: inset 0 0 0 2px var(--white); }
+
+/* ---- Map placeholder: same box and corners as the map, loads on click --- */
+.map-ask {
+  position: absolute; inset: 0;
+  display: grid; align-content: center; justify-items: center; gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--graphite);
+  text-align: center;
+}
+.map-ask__pin { width: 32px; height: 32px; color: var(--gray); }
+.map-ask__note { max-width: 28ch; font-size: var(--fs-sm); color: var(--gray); }
+
+/* ---- Privacy + terms: one readable column -------------------------------- */
+.legal { max-width: 70ch; font-size: var(--fs-base); color: var(--gray); }
+.legal h2 { margin-top: var(--space-12); color: var(--white); }
+.legal h2:first-child { margin-top: 0; }
+.legal h2 + * { margin-top: var(--space-4); }
+.legal p + p, .legal p + ul, .legal ul + p { margin-top: var(--space-4); }
+.legal ul { padding-left: var(--space-5); }
+.legal li + li { margin-top: var(--space-2); }
+.legal li::marker { color: var(--red-light); }
+.legal strong { color: var(--white); font-weight: 500; }
+.legal__date { font-size: var(--fs-sm); }

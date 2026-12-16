@@ -42,7 +42,7 @@
   function card(reel, extraClass) {
     var id = safeId(reel.id), label = esc(reel.label || "Reel");
     var poster = safePath(reel.poster), video = safePath(reel.video);
-    return '<a class="reel-card' + (poster ? " has-poster" : "") + (extraClass || "") + '" draggable="false" href="' + (video || reelUrl(id)) + '" target="_blank" rel="noopener"' +
+    return '<a class="reel-card' + (poster ? " has-poster" : "") + (extraClass || "") + '" draggable="false" href="' + (video || reelUrl(id)) + '" target="_blank" rel="noopener noreferrer"' +
       ' data-panel-target="reel-' + id + '" data-reel="' + id + '">' +
         (poster ? '<img class="reel-card__poster" src="' + poster + '" alt="" width="540" height="960" loading="lazy" decoding="async" draggable="false">' : "") +
         '<img class="emblem reel-card__emblem" src="' + EMBLEM + '" alt="" width="192" height="192" loading="lazy">' +
@@ -74,9 +74,9 @@
       "<h2>" + label + "</h2>" +
       '<div class="reel-embed">' +
         '<iframe src="https://www.instagram.com/reel/' + id + '/embed" title="Instagram reel: ' + label + '"' +
-        ' loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; clipboard-write; fullscreen"></iframe>' +
+        ' loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; clipboard-write; fullscreen"></iframe>' +
       "</div>" +
-      '<div class="panel__actions"><a class="btn btn--ghost" href="' + reelUrl(id) + '" target="_blank" rel="noopener">' +
+      '<div class="panel__actions"><a class="btn btn--ghost" href="' + reelUrl(id) + '" target="_blank" rel="noopener noreferrer">' +
         IG + " Watch on Instagram</a></div>";
     return tpl;
   }

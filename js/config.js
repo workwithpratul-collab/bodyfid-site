@@ -27,7 +27,7 @@ window.BF_CONFIG = {
   // Google Maps (free, no API key):
   //   MAP_URL        the gym's Google listing (reviews, photos)
   //   MAP_DIRECTIONS "Get directions" buttons (opens Google Maps directions)
-  //   MAP_EMBED      the embedded map in the footer and on About (iframe src)
+  //   MAP_EMBED      the map on About (loads only after "Show map")
   MAP_URL: "https://www.google.com/maps?cid=8505108859074839149",
   MAP_DIRECTIONS: "https://www.google.com/maps/dir/?api=1&destination=21.2099786,81.6433198",
   MAP_EMBED: "https://maps.google.com/maps?q=21.2099786,81.6433198&z=16&output=embed",

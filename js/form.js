@@ -12,7 +12,7 @@
    - Review: answers with "Edit" links. Edit → that step → Next goes straight
      back to Review.
    - Send: opens wa.me with the answers, using WHATSAPP_NUMBER from
-     js/config.js. No number yet → "coming soon" note + call button.
+     js/config.js, once the consent box is ticked. No number yet → "coming soon" note + call button.
    - ?goal=weight-loss (etc.) pre-selects a goal; ?goal=diet / ?extra=demo
      pre-tick an extra.
    - Nothing is stored or sent anywhere except the WhatsApp link.
@@ -37,6 +37,8 @@
   var review = form.querySelector("[data-review]");
   var sendBtn = form.querySelector("[data-send]");
   var sendSoon = form.querySelector("[data-send-soon]");
+  var consent = form.querySelector("[data-consent]");
+  var sendHref = "", syncConsent = null;   // the wa.me link, opened only with consent
   var REVIEW = panels.length - 1;
   var LABELS = ["Your goal", "Your experience", "Preferred time", "Extras", "Your details", "Review"];
 
@@ -266,12 +268,15 @@
 
     var link = BF.waLink ? BF.waLink(message(a)) : "";
     if (link) {
-      sendBtn.href = link;
+      sendHref = link;
+      syncConsent();                 // the link gets its href only while the box is ticked
+      consent.hidden = false;
       sendBtn.hidden = false;
       if (sendSoon) sendSoon.hidden = true;
     } else {
       sendBtn.removeAttribute("href");
       sendBtn.hidden = true;
+      consent.hidden = true;
       if (sendSoon) sendSoon.hidden = false;
     }
   }
@@ -367,6 +372,14 @@
       pointerPick = false;
       setTimeout(function () { if (input.checked && !validate(current, true)) next(); }, 260);
     }
+  });
+
+  // Consent: wired before the listener below, so a blocked click never counts as sent
+  syncConsent = BF.wireConsent({
+    box: consent.querySelector("input"),
+    send: sendBtn,
+    error: document.getElementById("err-consent"),
+    href: function () { return sendHref; }
   });
 
   // Send: the link is a normal <a target=_blank>; close the loop afterwards

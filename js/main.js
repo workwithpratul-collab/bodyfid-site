@@ -457,7 +457,7 @@
         a.classList.remove("is-pending");
         a.removeAttribute("aria-disabled");
         a.removeAttribute("title");
-        if (type !== "phone") { a.target = "_blank"; a.rel = "noopener"; }
+        if (type !== "phone") { a.target = "_blank"; a.rel = "noopener noreferrer"; }
         return;
       }
       // No value yet: still a working link. WhatsApp / call fall back to the
@@ -508,25 +508,74 @@
       else if (key === "phone-display" && (CFG.PHONE_DISPLAY || CFG.PHONE)) el.textContent = CFG.PHONE_DISPLAY || CFG.PHONE;
       else if (key === "hours-morning" && hours.morning) el.textContent = hours.morning;
       else if (key === "hours-evening" && hours.evening) el.textContent = hours.evening;
-      else if (key === "map" && /^https:\/\//.test(CFG.MAP_EMBED || "") && el.querySelector("iframe")) {
-        // the HTML already carries the map (works without JS): keep its src in step with config.js
-        var have = el.querySelector("iframe");
-        if (have.getAttribute("src") !== CFG.MAP_EMBED) have.setAttribute("src", CFG.MAP_EMBED);
-      }
-      else if (key === "map" && /^https:\/\//.test(CFG.MAP_EMBED || "")) {
-        var frame = document.createElement("iframe");
-        frame.src = CFG.MAP_EMBED;
-        frame.title = "BODYFID Fitness Center on Google Maps";
-        frame.loading = "lazy";
-        frame.referrerPolicy = "no-referrer-when-downgrade";
-        frame.allowFullscreen = true;
-        el.replaceChildren(frame);
-        el.classList.add("has-map");
-        el.removeAttribute("role");
-        el.removeAttribute("aria-label");
-      }
+      else if (key === "map") initMap(el);
     });
   }
+
+  /* ------------------------------------------------------------------------
+     5b. Map: click to load. Google Maps is requested only after the visitor
+     presses "Show map" (privacy.html says so). The box keeps its size.
+     ------------------------------------------------------------------------ */
+  function initMap(el) {
+    var btn = el.querySelector("[data-map-show]");
+    if (!btn || !/^https:\/\//.test(CFG.MAP_EMBED || "")) return;
+    btn.hidden = false;                        // without JS there is no button, only "Get directions"
+    btn.addEventListener("click", function () {
+      var frame = document.createElement("iframe");
+      frame.title = "BODYFID Fitness Center on Google Maps";
+      frame.loading = "lazy";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.allowFullscreen = true;
+      frame.src = CFG.MAP_EMBED;
+      el.replaceChildren(frame);
+      el.classList.add("has-map");
+      frame.focus({ preventScroll: true });    // the button is gone: keep keyboard users here
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     5c. Consent before sending (join form + free demo popup)
+     The send link has no href until the box is ticked, so it can't be opened
+     in any way (click, middle click, long press). It stays focusable: trying
+     it shows a plain message and moves focus to the checkbox.
+     opts: { box, send, error, href: function → the link to open }
+     Returns sync(): call it when the link changes. Nothing is stored.
+     ------------------------------------------------------------------------ */
+  function wireConsent(opts) {
+    var box = opts.box, send = opts.send, error = opts.error;
+
+    function setError(msg) {
+      error.textContent = msg;
+      error.classList.toggle("is-shown", !!msg);
+      if (msg) box.setAttribute("aria-invalid", "true");
+      else box.removeAttribute("aria-invalid");
+    }
+    function sync() {
+      if (box.checked) {
+        send.href = opts.href();
+        ["role", "tabindex", "aria-disabled"].forEach(function (n) { send.removeAttribute(n); });
+        setError("");
+      } else {
+        send.removeAttribute("href");
+        send.setAttribute("role", "link");
+        send.setAttribute("tabindex", "0");
+        send.setAttribute("aria-disabled", "true");
+      }
+    }
+    function block(e) {
+      if (box.checked) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setError("Please tick the box first, so we can contact you about your enquiry.");
+      box.focus();
+    }
+    box.addEventListener("change", sync);
+    send.addEventListener("click", block);
+    send.addEventListener("keydown", function (e) { if (e.key === "Enter") block(e); });
+    sync();
+    return sync;
+  }
+  BF.wireConsent = wireConsent;
 
   /* ------------------------------------------------------------------------
      6. Image slots
@@ -584,7 +633,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Free demo popup (every page except join.html)
+     7. Free demo popup (every page except join.html and the legal pages)
      - Appears after the visitor has scrolled 50% of the page OR after 25 s,
        whichever comes first. Never on page load (scroll only counts after 2 s).
      - Once per browser session (sessionStorage), even if closed straight away.
@@ -595,7 +644,7 @@
      - Motion (CSS): scale 0.96 → 1 + fade, dim fades; reduced motion = fade.
      ------------------------------------------------------------------------ */
   function initDemoPopup() {
-    if (document.querySelector("[data-stepper]")) return;      // not on join.html
+    if (document.querySelector("[data-stepper], [data-legal]")) return;   // not on join.html, privacy.html, terms.html
     var KEY = "bf-demo-popup-seen";
     function alreadySeen() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
     function markSeen() { try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* private mode */ } }
@@ -631,6 +680,17 @@
       var href = BF.waLink(demoText) || "join.html?extra=demo";   // no number yet → the form
       var external = href.indexOf("https://") === 0;
 
+      // WhatsApp shares the visitor's number with the gym: ask first (same box as join.html)
+      var CONSENT =
+        '<div class="consent">' +
+          '<label class="consent__label">' +
+            '<input class="choice__input" type="checkbox" name="consent" autocomplete="off" required autofocus aria-describedby="demo-pop-err">' +
+            '<span class="choice__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+            '<span class="consent__text">I agree that BODYFID can contact me on WhatsApp or phone about my enquiry. Read our <a class="link" href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a>.</span>' +
+          "</label>" +
+          '<p class="field-error" id="demo-pop-err" aria-live="polite"></p>' +
+        "</div>";
+
       pop = document.createElement("dialog");
       pop.className = "demo-pop";
       pop.setAttribute("aria-labelledby", "demo-pop-title");
@@ -643,12 +703,19 @@
           '<img class="emblem demo-pop__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192">' +
           '<h2 class="demo-pop__title" id="demo-pop-title">Your first workout’s on us</h2>' +
           '<p class="demo-pop__text" id="demo-pop-text">Come try BODYFID free. Meet a trainer, train, see if it fits.</p>' +
-          '<a class="btn btn--primary btn--block" autofocus href="' + href + '"' +
-            (external ? ' target="_blank" rel="noopener"' : "") + ">Book my free demo</a>" +
+          (external ? CONSENT : "") +
+          '<a class="btn btn--primary btn--block"' + (external ? "" : " autofocus") + ' href="' + href + '"' +
+            (external ? ' target="_blank" rel="noopener noreferrer"' : "") + ">Book my free demo</a>" +
         "</div>";
       document.body.appendChild(pop);
 
       pop.querySelector(".demo-pop__close").addEventListener("click", hide);
+      if (external) wireConsent({            // before the "close after sending" listener
+        box: pop.querySelector(".choice__input"),
+        send: pop.querySelector(".btn"),
+        error: pop.querySelector(".field-error"),
+        href: function () { return href; }
+      });
       pop.querySelector(".btn").addEventListener("click", function () { setTimeout(hide, 150); });
       // Click on the dim (the <dialog> itself, outside the box) closes it
       pop.addEventListener("click", function (e) { if (e.target === pop) hide(); });
@@ -656,7 +723,7 @@
       pop.addEventListener("cancel", function (e) { e.preventDefault(); hide(); });
 
       returnTo = document.activeElement;
-      pop.showModal();                      // focus moves to the button (autofocus)
+      pop.showModal();                      // focus moves to the checkbox (autofocus)
       BF.stopScroll && BF.stopScroll();
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { if (pop) pop.classList.add("is-visible"); });

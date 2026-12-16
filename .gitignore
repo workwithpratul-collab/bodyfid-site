@@ -1,3 +1,12 @@
 
 # Playwright CLI session logs (local checks only)
 .playwright-cli/
+
+# Internal files: kept on this computer, never public
+docs/
+DESIGN.md
+PRODUCT.md
+PROGRESS.md
+LAUNCH.md
+.impeccable/
+.claude/

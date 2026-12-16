@@ -1,4 +1,4 @@
-# PREVIEW HOSTING: GitHub Pages. LAUNCH: replace https://workwithpratul-collab.github.io/bodyfid-site/ with https://DOMAIN.example/
+# Sitemap URL: set by tools/set-domain.js
 # BODYFID Fitness Center
 User-agent: *
 Allow: /
