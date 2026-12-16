@@ -4,8 +4,10 @@
    or review needs an edit there only. index.html carries the same content as
    plain HTML (the no-JavaScript copy); this file rewrites it from config.
 
-   Loads after config.js and BEFORE animations.js (defer keeps the order), so
-   the odometer reads the final numbers. Reviews are shown word for word:
+   Loaded late by main.js (near the section, or on idle), after animations.js
+   has split the heading and built the odometers. So nothing is rewritten when
+   the HTML already says the same as config.js (keep both in step, or the
+   changed text skips its entrance effect). Reviews are shown word for word:
    never edit their wording here or in config.js.
    ========================================================================== */
 (function () {
@@ -23,6 +25,13 @@
     if (text != null) n.textContent = text;
     return n;
   }
+  // write only if it is different (keeps the word-by-word heading intact)
+  function put(n, text) { if (n.textContent !== text) n.textContent = text; }
+  // same content, ignoring the line breaks of the HTML copy
+  function same(a, b) {
+    var t = function (n) { return n.textContent.replace(/\s+/g, ""); };
+    return t(a) === t(b);
+  }
   // fill width for the .stars mask: whole stars are 1.25em tiles, a star is 1em wide
   function fill(value) {
     var v = Math.max(0, Math.min(5, Number(value) || 0)), whole = Math.floor(v);
@@ -39,22 +48,22 @@
   // links to the Google listing
   if (G.url && /^https:\/\//.test(G.url)) all("[data-google-link]").forEach(function (a) { a.href = G.url; });
 
-  // stats row: odometer targets + the star row
+  // stats row + the star row (odometer numbers: animations.js reads config itself)
   all('[data-google="rating"]').forEach(function (n) {
-    if (!hasRating) return;
+    if (!hasRating || n.classList.contains("is-odometer")) return;
     n.setAttribute("data-count-to", ratingText);
     n.textContent = ratingText;
   });
   all('[data-google="count"]').forEach(function (n) {
-    if (!hasCount) return;
+    if (!hasCount || n.classList.contains("is-odometer")) return;
     n.setAttribute("data-count-to", String(count));
     n.textContent = String(count);
   });
   all('[data-google="stars"]').forEach(function (n) { if (hasRating) n.style.setProperty("--fill", fill(rating)); });
 
   // testimonials heading, sub-line and button
-  all('[data-google="heading"]').forEach(function (n) { if (hasRating) n.textContent = ratingText + " on Google"; });
-  all('[data-google="sub"]').forEach(function (n) { if (hasCount) n.textContent = count + " reviews from people who train here."; });
+  all('[data-google="heading"]').forEach(function (n) { if (hasRating) put(n, ratingText + " on Google"); });
+  all('[data-google="sub"]').forEach(function (n) { if (hasCount) put(n, count + " reviews from people who train here."); });
   all('[data-google="more"]').forEach(function (a) {
     if (!hasCount) return;
     var t = a.firstChild;                       // the leading text node
@@ -64,7 +73,7 @@
   // review cards
   var list = document.querySelector('[data-google="reviews"]');
   if (list && G.reviews && G.reviews.length) {
-    list.replaceChildren();
+    var fresh = document.createElement("ul");
     G.reviews.forEach(function (r) {
       if (!r || !r.text || !r.name) return;
       var li = el("li", "g-review"), fig = el("figure", "g-review__fig");
@@ -76,18 +85,20 @@
       if (r.badge) { by.append(" "); by.appendChild(el("span", "g-review__badge", r.badge)); }
       fig.append(top, q, by);
       li.appendChild(fig);
-      list.appendChild(li);
+      fresh.appendChild(li);
     });
+    if (!same(fresh, list)) list.replaceChildren.apply(list, [].slice.call(fresh.children));
   }
 
   // highlight quotes
   var hl = document.querySelector('[data-google="highlights"]');
   if (hl && G.highlights && G.highlights.length) {
-    hl.replaceChildren();
+    var quotes = document.createElement("ul");
     G.highlights.forEach(function (h) {
       var li = el("li");
       li.appendChild(el("q", null, h));
-      hl.appendChild(li);
+      quotes.appendChild(li);
     });
+    if (!same(quotes, hl)) hl.replaceChildren.apply(hl, [].slice.call(quotes.children));
   }
 })();

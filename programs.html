@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- SHARED:SECURITY:START — written by tools/sync-shared.js, edit it there -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HoJ1GpxD1THtxnaT5RdrAr+l99uzBZBf1w5xQmicC40=' 'sha256-YWM8E65F068ecYP9UjDSTr8arA35RbQg1ml+Zk59nL8=' https://cdn.jsdelivr.net/npm/gsap@3.13.0/ https://cdn.jsdelivr.net/npm/lenis@1.3.4/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://www.instagram.com https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8RbcxXjb9joq4UOYc+kjeCQQLg9Wes3dGJhn9IWsDdQ=' 'sha256-HoJ1GpxD1THtxnaT5RdrAr+l99uzBZBf1w5xQmicC40=' 'sha256-YWM8E65F068ecYP9UjDSTr8arA35RbQg1ml+Zk59nL8=' 'sha256-qfHXZub/SpBxUYFFjwfcFb9LbPCsByphy1KA5GW0A54='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://www.instagram.com https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <!-- SHARED:SECURITY:END -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -54,15 +54,14 @@
        headline and body text paint in the right font straight away. -->
   <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <!-- First photo (LCP on phones): the image slot is built by JS, so preload it -->
   <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/program-personal-640.webp 640w, assets/img/program-personal-800.webp 800w, assets/img/program-personal-1024.webp 1024w, assets/img/program-personal-1600.webp 1600w" imagesizes="(min-width: 1024px) 40vw, 92vw" fetchpriority="high">
 
   <!-- Site styles: order matters (tokens → base → components → sections) -->
-  <link rel="stylesheet" href="css/tokens.css?v=202612161853">
-  <link rel="stylesheet" href="css/base.css?v=202612161853">
-  <link rel="stylesheet" href="css/components.css?v=202612161853">
-  <link rel="stylesheet" href="css/sections.css?v=202612161853">
+  <link rel="stylesheet" href="css/tokens.css?v=202612162312">
+  <link rel="stylesheet" href="css/base.css?v=202612162312">
+  <link rel="stylesheet" href="css/components.css?v=202612162312">
+  <link rel="stylesheet" href="css/sections.css?v=202612162312">
 </head>
 <body>
 
@@ -126,7 +125,7 @@
       Call the gym
     </a>
     <div class="mobile-menu__meta">
-      <img class="emblem emblem--sm" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+      <img class="emblem emblem--sm" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy" decoding="async">
       <p class="mobile-menu__hours">Morning <span data-config="hours-morning">6–11 AM</span> · Evening <span data-config="hours-evening">5–10 PM</span></p>
     </div>
   </div>
@@ -281,7 +280,7 @@
         <div class="chat__pair">
           <button class="chat__q" type="button" aria-expanded="true" aria-controls="programs-faq-title-a1">I’m a complete beginner. Is that okay?</button>
           <div class="chat__a" id="programs-faq-title-a1">
-            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
             <div class="chat__bubble"><span class="sr-only">BODYFID: </span>Yes, completely. A trainer shows you around, teaches you the basics and builds from there at your pace. Nobody expects you to know anything on day one.</div>
           </div>
@@ -289,7 +288,7 @@
         <div class="chat__pair">
           <button class="chat__q" type="button" aria-expanded="true" aria-controls="programs-faq-title-a2">Which program should I pick?</button>
           <div class="chat__a" id="programs-faq-title-a2">
-            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
             <div class="chat__bubble"><span class="sr-only">BODYFID: </span>Pick the goal that matters most to you right now. Not sure? Book a free demo and a trainer will help you choose.</div>
           </div>
@@ -297,7 +296,7 @@
         <div class="chat__pair">
           <button class="chat__q" type="button" aria-expanded="true" aria-controls="programs-faq-title-a3">Do you make diet plans?</button>
           <div class="chat__a" id="programs-faq-title-a3">
-            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
             <div class="chat__bubble"><span class="sr-only">BODYFID: </span>Yes. You get a plan built around the food you already eat and your goal. Ask about it on your free demo.</div>
           </div>
@@ -305,7 +304,7 @@
         <div class="chat__pair">
           <button class="chat__q" type="button" aria-expanded="true" aria-controls="programs-faq-title-a4">Is there a free demo?</button>
           <div class="chat__a" id="programs-faq-title-a4">
-            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
             <div class="chat__bubble"><span class="sr-only">BODYFID: </span>Yes. Your first workout is on us: come in, meet a trainer, train, and see if it fits. <a class="link" href="join.html?extra=demo">Book your free demo</a>.</div>
           </div>
@@ -313,7 +312,7 @@
         <div class="chat__pair">
           <button class="chat__q" type="button" aria-expanded="true" aria-controls="programs-faq-title-a5">How much does it cost?</button>
           <div class="chat__a" id="programs-faq-title-a5">
-            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
             <div class="chat__bubble"><span class="sr-only">BODYFID: </span>It depends on the plan length. Call us for the current price and this month’s offer.</div>
           </div>
@@ -321,7 +320,7 @@
         <div class="chat__pair">
           <button class="chat__q" type="button" aria-expanded="true" aria-controls="programs-faq-title-a6">How do I join?</button>
           <div class="chat__a" id="programs-faq-title-a6">
-            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem chat__avatar" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
             <div class="chat__bubble"><span class="sr-only">BODYFID: </span>Walk in during gym hours, call us, or answer a few questions on <a class="link" href="join.html">Find your plan</a>. We’ll help you pick a plan and a timing.</div>
           </div>
@@ -350,7 +349,7 @@
         <text><textPath href="#footer-badge-path" textLength="800" lengthAdjust="spacing">BODYFID FITNESS CENTER <tspan class="footer-badge__dot">•</tspan> RAIPUR <tspan class="footer-badge__dot">•</tspan> SINCE 2019 <tspan class="footer-badge__dot">•</tspan> </textPath></text>
       </svg>
       <span class="footer-badge__line" aria-hidden="true"></span>
-      <img class="footer-badge__emblem" src="assets/img/brand/emblem-192.webp" srcset="assets/img/brand/emblem-192.webp 192w, assets/img/brand/emblem.png 800w" sizes="176px" alt="BODYFID Fitness Center emblem" width="176" height="176" loading="lazy" decoding="async">
+      <img class="footer-badge__emblem" src="assets/img/brand/emblem-192.webp" srcset="assets/img/brand/emblem-96.webp 96w, assets/img/brand/emblem-192.webp 192w" sizes="(max-width: 767px) 140px, 176px" alt="BODYFID Fitness Center emblem" width="176" height="176" loading="lazy" decoding="async">
     </div>
 
     <nav class="footer-badge__nav" aria-label="Footer">
@@ -390,10 +389,13 @@
       </a></li>
     </ul>
 
+    <p class="footer-badge__legal"><a class="footer-badge__legal-link" href="privacy.html">Privacy Policy</a><span class="footer-badge__sep" aria-hidden="true">·</span><a class="footer-badge__legal-link" href="terms.html">Terms of Use</a></p>
+
     <div class="footer-badge__bottom">
       <p>© <span data-year>2026</span> BODYFID Fitness Center, Raipur</p>
-      <p class="footer-badge__legal"><a class="footer-badge__legal-link" href="privacy.html">Privacy</a><a class="footer-badge__legal-link" href="terms.html">Terms</a></p>
       <p>Train hard. Stay kind.</p>
+      <!-- TODO: link to https://pratul.dev when live -->
+      <p>Designed &amp; developed by <span class="footer-badge__credit">pratul.dev</span></p>
     </div>
   </div>
 </footer>
@@ -410,15 +412,15 @@
 <!-- SHARED:FOOTER:END -->
 
 <!-- Brush system first (no dependencies) -->
-<script defer src="js/brush.js?v=202612161853"></script>
+<script defer src="js/brush.js?v=202612162312"></script>
 <!-- Libraries (Phase 2 effects use these). defer = run after the HTML is parsed, in order. -->
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<script defer src="js/vendor/gsap.min.js"></script>
+<script defer src="js/vendor/ScrollTrigger.min.js"></script>
+<script defer src="js/vendor/lenis.min.js"></script>
 <!-- Site scripts -->
-<script defer src="js/config.js?v=202612161853"></script>
-<script defer src="js/animations.js?v=202612161853"></script>
-<script defer src="js/main.js?v=202612161853"></script>
-<script defer src="js/page-art.js?v=202612161853"></script>
+<script defer src="js/config.js?v=202612162312"></script>
+<script defer src="js/animations.js?v=202612162312"></script>
+<script defer src="js/main.js?v=202612162312"></script>
+<script defer src="js/page-art.js?v=202612162312"></script>
 </body>
 </html>

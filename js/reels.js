@@ -14,7 +14,8 @@
      its link is the mp4 and its panel holds a muted, playsinline <video>
      instead of the Instagram iframe. The <video> only exists once the panel
      opens, so nothing downloads before a tap.
-   Runs before animations.js, so the infinite slider measures the real cards.
+   Loaded late by main.js (near the section, or on idle). main.js then sends
+   "bf:reels", and the infinite slider in animations.js measures the real cards.
    ========================================================================== */
 
 (function () {
@@ -39,13 +40,15 @@
   }
   function reelUrl(id) { return "https://www.instagram.com/reel/" + id + "/"; }
 
+  // loading="lazy" comes before src on purpose: the infinite slider clones the
+  // cards, and a clone with src first downloads its image straight away
   function card(reel, extraClass) {
     var id = safeId(reel.id), label = esc(reel.label || "Reel");
     var poster = safePath(reel.poster), video = safePath(reel.video);
     return '<a class="reel-card' + (poster ? " has-poster" : "") + (extraClass || "") + '" draggable="false" href="' + (video || reelUrl(id)) + '" target="_blank" rel="noopener noreferrer"' +
       ' data-panel-target="reel-' + id + '" data-reel="' + id + '">' +
-        (poster ? '<img class="reel-card__poster" src="' + poster + '" alt="" width="540" height="960" loading="lazy" decoding="async" draggable="false">' : "") +
-        '<img class="emblem reel-card__emblem" src="' + EMBLEM + '" alt="" width="192" height="192" loading="lazy">' +
+        (poster ? '<img class="reel-card__poster" loading="lazy" decoding="async" src="' + poster + '" alt="" width="540" height="960" draggable="false">' : "") +
+        '<img class="emblem reel-card__emblem" loading="lazy" decoding="async" src="' + EMBLEM + '" alt="" width="192" height="192">' +
         '<span class="reel-card__play" aria-hidden="true">' + PLAY + "</span>" +
         '<span class="reel-card__foot">' +
           '<span class="reel-card__label"><span class="sr-only">Watch reel: </span>' + label + "</span>" +

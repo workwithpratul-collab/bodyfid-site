@@ -4,9 +4,10 @@
    initHeader()      header turns solid after scrolling + progress bar
    initNavBlob()     liquid cursor in the glass nav capsule (tablet + desktop)
    initMenu()        full-screen mobile menu (open/close, Esc, focus)
-   initVideoSlots()  inject <video> into placeholder slots when files exist
+   initVideoSlots()  hero <video>s: takes over the ones started in <head>
    initPanels()      program / coach cards open a detail panel (<dialog>)
    initYear()        footer year
+   initLateScripts() google.js + reels.js, only when needed
    initPrice()       yearly price block (BF_CONFIG.PRICE) + strike-line draw
 
    Runs after animations.js (both use `defer`), so window.BF already exists.
@@ -263,9 +264,14 @@
 
     function createVideo(slot) {
       // Hero files not uploaded yet → keep the placeholder, request nothing
-      if (slot.closest(".hero") && !(window.BF_CONFIG && BF_CONFIG.HERO_VIDEOS)) return;
+      // Home: the <head> script already created and placed this video
+      var early = (BF.heroVideos || {})[slot.getAttribute("data-video-src")];
+      if (slot.closest(".hero") && !(window.BF_CONFIG && BF_CONFIG.HERO_VIDEOS)) {
+        if (early) { early.removeAttribute("src"); early.load(); early.remove(); slot.classList.remove("is-ready"); }
+        return;
+      }
       var mode = slot.getAttribute("data-video-mode") || "ambient";
-      var video = document.createElement("video");
+      var video = early || document.createElement("video");
       // iOS Safari autoplays only muted + playsinline videos, and checks the
       // attributes, so set both the properties and the attributes
       video.muted = true;
@@ -273,7 +279,7 @@
       video.setAttribute("muted", "");
       video.playsInline = true;
       video.setAttribute("playsinline", "");     // older iOS needs the attribute
-      video.preload = "metadata";
+      video.preload = mode === "ambient" && !reduceMotion ? "auto" : "metadata";
       var poster = slot.getAttribute("data-video-poster");
       if (poster) video.poster = poster;
 
@@ -285,7 +291,7 @@
         video.disablePictureInPicture = true;
         video.setAttribute("disableremoteplayback", "");
         if (!reduceMotion) {
-          video.autoplay = true;                        // preload stays "metadata"
+          video.autoplay = true;
           video.setAttribute("autoplay", "");
           // some iOS versions ignore autoplay on injected videos: nudge once
           video.addEventListener("canplay", function () {
@@ -294,12 +300,13 @@
         }
       }
 
-      video.addEventListener(mode === "ambient" && !reduceMotion ? "loadeddata" : "loadedmetadata", function () {
-        slot.classList.add("is-ready");
-      }, { once: true });
+      var ready = function () { slot.classList.add("is-ready"); };
+      if (video.readyState >= 2) ready();
+      else video.addEventListener(mode === "ambient" && !reduceMotion ? "loadeddata" : "loadedmetadata", ready, { once: true });
 
       // Missing file → keep the placeholder, disable the play button
-      video.addEventListener("error", function () {
+      var missing = function () {
+        slot.classList.remove("is-ready");
         slot.classList.add("is-missing");
         video.remove();
         var btn = slot.querySelector(".play-btn");
@@ -307,10 +314,12 @@
           btn.setAttribute("aria-disabled", "true");
           btn.setAttribute("aria-label", "Video coming soon");
         }
-      }, { once: true });
+      };
+      if (video.error) { missing(); return; }
+      video.addEventListener("error", missing, { once: true });
 
-      video.src = slot.getAttribute("data-video-src");
-      slot.insertBefore(video, slot.firstChild);
+      if (!early) video.src = slot.getAttribute("data-video-src");
+      if (video.parentNode !== slot) slot.insertBefore(video, slot.firstChild);
       slot.setAttribute("data-video-loaded", "");
 
       if (mode === "ambient" && visibility) visibility.observe(slot);
@@ -884,6 +893,43 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     11. Late scripts
+     <script type="text/late" data-src="…" data-near="#section" data-done="event">
+     Loaded when the section is about 600px from the screen, or after the page
+     has loaded and the browser is idle, whichever comes first. data-done: an
+     event sent once the file has run (or failed).
+     ------------------------------------------------------------------------ */
+  function initLateScripts() {
+    document.querySelectorAll('script[type="text/late"]').forEach(function (tag) {
+      var started = false, io = null;
+      function load() {
+        if (started) return;
+        started = true;
+        if (io) io.disconnect();
+        var s = document.createElement("script");
+        s.src = tag.getAttribute("data-src");
+        s.onload = s.onerror = function () {
+          var done = tag.getAttribute("data-done");
+          if (done === "bf:reels") BF.reelsDone = true;
+          if (done) document.dispatchEvent(new CustomEvent(done));
+        };
+        document.body.appendChild(s);
+      }
+      if ("IntersectionObserver" in window) {
+        io = new IntersectionObserver(function (entries) {
+          if (entries.some(function (e) { return e.isIntersecting; })) load();
+        }, { rootMargin: "600px 0px" });
+        document.querySelectorAll(tag.getAttribute("data-near")).forEach(function (el) { io.observe(el); });
+      }
+      function idle() {
+        if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 2000 });
+        else setTimeout(load, 300);
+      }
+      if (document.readyState === "complete") idle(); else window.addEventListener("load", idle);
+    });
+  }
+
   initConfigLinks();
   initPreviewStrip();
   initWaFloat();
@@ -897,6 +943,7 @@
   initFaqChat();
   initYear();
   initPrice();
+  initLateScripts();
 
   // form.js (join.html) uses these too
   BF.initConfigLinks = initConfigLinks;

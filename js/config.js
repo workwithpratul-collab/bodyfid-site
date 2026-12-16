@@ -76,7 +76,8 @@ window.BF_CONFIG = {
 
   // Hero videos (assets/video/hero-1/2/3.mp4 desktop, hero-mobile.mp4 phones)
   // and their posters (assets/img/posters/) are uploaded. Set false to show
-  // the styled placeholders and request no video files.
+  // the styled placeholders (also remove the "Hero videos first" script in the
+  // <head> of index.html then, so no video file is requested).
   HERO_VIDEOS: true,
 
   // Slim "Preview: final details coming from BODYFID" strip at the top of

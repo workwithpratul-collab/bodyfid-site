@@ -4,7 +4,8 @@
 
    Adds or replaces ?v=YYYYMMDDHHmm on every local stylesheet and script
    (css/*.css, js/*.js) in every page, so browsers and GitHub Pages' cache
-   fetch the new files after a deploy. CDN links (GSAP, Lenis) are left alone.
+   fetch the new files after a deploy. js/vendor/ (GSAP, Lenis) is left alone:
+   those files only change with a library update.
    Hero videos + posters get ?v=<hash of the file> (index.html and
    css/sections.css), so they are only downloaded again when they change.
    Line endings of each page are kept. Not part of the website.

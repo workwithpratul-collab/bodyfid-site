@@ -36,14 +36,14 @@ const lf = f => read(f).replace(/\r\n/g, "\n");
 const ALL = ["index.html"].concat(PAGES).filter(p => fs.existsSync(path.join(ROOT, p)));
 const hashes = new Set();
 for (const page of ALL) {
-  // inline scripts without attributes (JSON-LD is data, it needs no hash)
-  for (const m of lf(page).matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+  // inline scripts: no src (a file) and no type (JSON-LD and late scripts are data, no hash)
+  for (const m of lf(page).matchAll(/<script(?![^>]*\b(?:src|type)=)[^>]*>([\s\S]*?)<\/script>/g)) {
     hashes.add("'sha256-" + crypto.createHash("sha256").update(m[1]).digest("base64") + "'");
   }
 }
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' " + [...hashes].sort().join(" ") + " https://cdn.jsdelivr.net/npm/gsap@3.13.0/ https://cdn.jsdelivr.net/npm/lenis@1.3.4/",
+  "script-src 'self' " + [...hashes].sort().join(" "),
   "style-src 'self' 'unsafe-inline'",          // a few style="" attributes + GSAP
   "img-src 'self' data:",                      // data: = the star shape in css/sections.css
   "frame-src https://www.instagram.com https://maps.google.com https://www.google.com",

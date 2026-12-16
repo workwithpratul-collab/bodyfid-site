@@ -52,7 +52,7 @@
   BF.lenis = null;
   BF.fx = BF.fx || {};
 
-  // Libraries come from a CDN. If the network blocks them the site still works:
+  // Libraries: js/vendor/. If one fails to load the site still works:
   // everything is visible by default, only smooth scroll and effects are skipped.
   var gsap = window.gsap;
   var ScrollTrigger = window.ScrollTrigger;
@@ -268,6 +268,16 @@
      ------------------------------------------------------------------------ */
   function initCountUp() {
     if (!hasST) return;
+    // Google numbers come from js/config.js (js/google.js loads later, §27)
+    var G = (window.BF_CONFIG || {}).GOOGLE || {};
+    [["rating", 1], ["count", 0]].forEach(function (k) {
+      var n = Number(G[k[0]]);
+      if (!(isFinite(n) && n > 0)) return;
+      toArray('[data-google="' + k[0] + '"]').forEach(function (el) {
+        el.textContent = n.toFixed(k[1]);
+        el.setAttribute("data-count-to", n.toFixed(k[1]));
+      });
+    });
     var els = toArray('[data-fx="count-up"]').filter(function (el) {
       return /^\d+(\.\d+)?$/.test((el.getAttribute("data-count-to") || "").trim());
     });
@@ -686,6 +696,19 @@
     if (!hasST) return;
     var track = document.querySelector('[data-fx="infinite-slider"]');
     if (!track) return;
+    if (BF.reelsDone) return startSlider(track);
+    // js/reels.js loads later: start once it has built the real cards (main.js
+    // also sends this event if the file fails, so the plain cards loop instead)
+    var stop = null;
+    function go() { stop = startSlider(track); }
+    document.addEventListener("bf:reels", go, { once: true });
+    return function () {
+      document.removeEventListener("bf:reels", go);
+      if (stop) stop();
+    };
+  }
+
+  function startSlider(track) {
     var reel = track.closest(".reel") || track.parentElement;
     var originals = toArray(":scope > li", track);
     if (originals.length < 2) return;
@@ -824,9 +847,19 @@
     state.speed = baseSpeed();
     gsap.ticker.add(tick);
 
+    // Covers are lazy; about 600px before the strip shows, fetch them all, so a
+    // card never slides in from the side without its picture
+    var near = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      near.disconnect();
+      track.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
+    }, { rootMargin: "600px 0px" });
+    near.observe(reel);
+
     return function () {
       ac.abort();
       ro.disconnect();
+      near.disconnect();
       st.kill();
       gsap.ticker.remove(tick);
       if (resumeTween) resumeTween.kill();

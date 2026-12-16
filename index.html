@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- SHARED:SECURITY:START — written by tools/sync-shared.js, edit it there -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HoJ1GpxD1THtxnaT5RdrAr+l99uzBZBf1w5xQmicC40=' 'sha256-YWM8E65F068ecYP9UjDSTr8arA35RbQg1ml+Zk59nL8=' https://cdn.jsdelivr.net/npm/gsap@3.13.0/ https://cdn.jsdelivr.net/npm/lenis@1.3.4/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://www.instagram.com https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8RbcxXjb9joq4UOYc+kjeCQQLg9Wes3dGJhn9IWsDdQ=' 'sha256-HoJ1GpxD1THtxnaT5RdrAr+l99uzBZBf1w5xQmicC40=' 'sha256-YWM8E65F068ecYP9UjDSTr8arA35RbQg1ml+Zk59nL8=' 'sha256-qfHXZub/SpBxUYFFjwfcFb9LbPCsByphy1KA5GW0A54='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://www.instagram.com https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <!-- SHARED:SECURITY:END -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -54,20 +54,66 @@
        headline and body text paint in the right font straight away. -->
   <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <!-- Hero posters: painted at once as the slot background (css/sections.css),
        so the first frame shows before any script. media = each screen fetches
        only its own posters. -->
   <link rel="preload" as="image" href="assets/img/posters/hero-mobile.webp?v=d5f66f72" media="(max-width: 1023px)" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/img/posters/hero-1.webp?v=3db1d037" media="(min-width: 1024px)">
-  <link rel="preload" as="image" href="assets/img/posters/hero-2.webp?v=2acae799" media="(min-width: 1024px)">
+  <link rel="preload" as="image" href="assets/img/posters/hero-1.webp?v=3db1d037" media="(min-width: 1024px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/posters/hero-2.webp?v=7b29220f" media="(min-width: 1024px)">
   <link rel="preload" as="image" href="assets/img/posters/hero-3.webp?v=7521b569" media="(min-width: 1024px)">
 
+  <!-- Hero videos first: they start downloading here, before the CSS and the other
+       scripts. Phones + small tablets (< 1024px, where the single phone clip shows)
+       request only hero-mobile; wider screens only hero-1/2/3, with 2 and 3 waiting
+       until hero-1 has its first frame (or 300ms). BF.placeHero() puts them in their
+       slots (called right after the hero markup) and js/main.js takes over from there.
+       Addresses: same as data-video-src below, ?v= written by tools/bump-version.js.
+       After changing this script run tools/sync-shared.js (security hash). -->
+  <script data-phone="assets/video/hero-mobile.mp4?v=3a535a2f" data-clip1="assets/video/hero-1.mp4?v=374bac44" data-clip2="assets/video/hero-2.mp4?v=5ae701f0" data-clip3="assets/video/hero-3.mp4?v=ebfcc7cd">
+    (function (d, w) {
+      var url = d.currentScript.dataset, BF = w.BF = w.BF || {};
+      var calm = w.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var made = BF.heroVideos = {};
+      function make(src) {
+        var v = d.createElement("video");
+        v.muted = v.defaultMuted = v.loop = v.playsInline = true;
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+        v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+        v.preload = calm ? "metadata" : "auto";
+        if (!calm) v.autoplay = true;
+        made[src] = v;
+        return v;
+      }
+      if (w.matchMedia("(min-width: 1024px)").matches) {
+        var one = make(url.clip1), two = make(url.clip2), three = make(url.clip3), rest = function () {
+          if (!two) return;
+          two.src = url.clip2; three.src = url.clip3; two = three = null;
+        };
+        one.addEventListener("loadeddata", rest, { once: true });
+        setTimeout(rest, 300);
+        one.src = url.clip1;
+      } else {
+        make(url.phone).src = url.phone;
+      }
+      BF.placeHero = function () {
+        d.querySelectorAll(".hero .video-slot").forEach(function (slot) {
+          var v = made[slot.getAttribute("data-video-src")];
+          if (!v) return;
+          var show = function () { slot.classList.add("is-ready"); };
+          slot.insertBefore(v, slot.firstChild);
+          if (v.readyState >= (calm ? 1 : 2)) show();
+          else v.addEventListener(calm ? "loadedmetadata" : "loadeddata", show, { once: true });
+          if (!calm) { var p = v.play(); if (p) p.catch(function () {}); }
+        });
+      };
+    })(document, window);
+  </script>
+
   <!-- Site styles: order matters (tokens → base → components → sections) -->
-  <link rel="stylesheet" href="css/tokens.css?v=202612161853">
-  <link rel="stylesheet" href="css/base.css?v=202612161853">
-  <link rel="stylesheet" href="css/components.css?v=202612161853">
-  <link rel="stylesheet" href="css/sections.css?v=202612161853">
+  <link rel="stylesheet" href="css/tokens.css?v=202612162312">
+  <link rel="stylesheet" href="css/base.css?v=202612162312">
+  <link rel="stylesheet" href="css/components.css?v=202612162312">
+  <link rel="stylesheet" href="css/sections.css?v=202612162312">
   <!-- STRUCTURED DATA (home page only). Still to confirm with the owner:
        - openingHours days: Monday to Saturday, closed on Sunday (owner, Dec 2026)
        - url: the real domain
@@ -167,7 +213,7 @@
       Call the gym
     </a>
     <div class="mobile-menu__meta">
-      <img class="emblem emblem--sm" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+      <img class="emblem emblem--sm" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy" decoding="async">
       <p class="mobile-menu__hours">Morning <span data-config="hours-morning">6–11 AM</span> · Evening <span data-config="hours-evening">5–10 PM</span></p>
     </div>
   </div>
@@ -196,26 +242,27 @@
   <!-- ================================================================
        2. HERO
        Desktop: 3 vertical clips side by side. Phone: 1 full-screen clip.
-       js/main.js only injects the <video> that matches the screen size.
+       Only the clips that match the screen size are ever requested (script in <head>).
        ================================================================ -->
   <section class="hero" id="hero" aria-labelledby="hero-title">
     <div class="hero__media" aria-hidden="true">
       <div class="hero__triptych">
-        <div class="video-slot hero__clip" data-video-src="assets/video/hero-1.mp4?v=663e9a60" data-video-poster="assets/img/posters/hero-1.webp?v=3db1d037" data-video-media="desktop" data-video-mode="ambient">
+        <div class="video-slot hero__clip" data-video-src="assets/video/hero-1.mp4?v=374bac44" data-video-poster="assets/img/posters/hero-1.webp?v=3db1d037" data-video-media="desktop" data-video-mode="ambient">
           <span class="video-slot__label">Hero video 1<code>assets/video/hero-1.mp4</code></span>
         </div>
-        <div class="video-slot hero__clip" data-video-src="assets/video/hero-2.mp4?v=6cd94f5e" data-video-poster="assets/img/posters/hero-2.webp?v=2acae799" data-video-media="desktop" data-video-mode="ambient">
+        <div class="video-slot hero__clip" data-video-src="assets/video/hero-2.mp4?v=5ae701f0" data-video-poster="assets/img/posters/hero-2.webp?v=7b29220f" data-video-media="desktop" data-video-mode="ambient">
           <span class="video-slot__label">Hero video 2<code>assets/video/hero-2.mp4</code></span>
         </div>
-        <div class="video-slot hero__clip" data-video-src="assets/video/hero-3.mp4?v=954d5a0d" data-video-poster="assets/img/posters/hero-3.webp?v=7521b569" data-video-media="desktop" data-video-mode="ambient">
+        <div class="video-slot hero__clip" data-video-src="assets/video/hero-3.mp4?v=ebfcc7cd" data-video-poster="assets/img/posters/hero-3.webp?v=7521b569" data-video-media="desktop" data-video-mode="ambient">
           <span class="video-slot__label">Hero video 3<code>assets/video/hero-3.mp4</code></span>
         </div>
       </div>
-      <div class="video-slot hero__phone" data-video-src="assets/video/hero-mobile.mp4?v=13167a7c" data-video-poster="assets/img/posters/hero-mobile.webp?v=d5f66f72" data-video-media="mobile" data-video-mode="ambient">
+      <div class="video-slot hero__phone" data-video-src="assets/video/hero-mobile.mp4?v=3a535a2f" data-video-poster="assets/img/posters/hero-mobile.webp?v=d5f66f72" data-video-media="mobile" data-video-mode="ambient">
         <span class="video-slot__label">Phone hero video<code>assets/video/hero-mobile.mp4</code></span>
       </div>
       <div class="hero__overlay"></div>
     </div>
+    <script>window.BF && BF.placeHero && BF.placeHero();</script>
 
     <div class="container hero__content">
       <!-- Brand lockup above the headline (not the h1). Rises in just before the letters. -->
@@ -642,21 +689,21 @@
       <ul class="results-grid" role="list" data-reels="results" data-reels-featured>
         <li>
           <a class="reel-card reel-card--featured" draggable="false" href="https://www.instagram.com/reel/DV81p-FDJZD/" target="_blank" rel="noopener noreferrer" data-panel-target="reel-DV81p-FDJZD" data-reel="DV81p-FDJZD" aria-label="Watch reel: Member story: before and after">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Member story: before and after</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
         </li>
         <li>
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DYFVuXstjgB/" target="_blank" rel="noopener noreferrer" data-panel-target="reel-DYFVuXstjgB" data-reel="DYFVuXstjgB" aria-label="Watch reel: Member story">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Member story</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
         </li>
         <li>
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DbDtNS7h9tU/" target="_blank" rel="noopener noreferrer" data-panel-target="reel-DbDtNS7h9tU" data-reel="DbDtNS7h9tU" aria-label="Watch reel: Member story">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Member story</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
@@ -682,28 +729,28 @@
       <ul class="reel__track" role="list" data-fx="infinite-slider" data-reels="life" data-reel-item="reel__item" aria-label="Instagram reels from the gym">
         <li class="reel__item">
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DdbmakpTDxF/" target="_blank" rel="noopener noreferrer" data-panel-target="reel-DdbmakpTDxF" data-reel="DdbmakpTDxF" aria-label="Watch reel: Leg day">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Leg day</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
         </li>
         <li class="reel__item">
           <a class="reel-card" draggable="false" href="assets/video/reel-machines.mp4" target="_blank" rel="noopener noreferrer" data-panel-target="reel-machines" data-reel="machines" aria-label="Watch reel: Machines tour">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Machines tour</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
         </li>
         <li class="reel__item">
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DFXMxf0Nmb6/" target="_blank" rel="noopener noreferrer" data-panel-target="reel-DFXMxf0Nmb6" data-reel="DFXMxf0Nmb6" aria-label="Watch reel: Gym tour">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Gym tour</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
         </li>
         <li class="reel__item">
           <a class="reel-card" draggable="false" href="https://www.instagram.com/reel/DgfX5zDBesP/" target="_blank" rel="noopener noreferrer" data-panel-target="reel-DgfX5zDBesP" data-reel="DgfX5zDBesP" aria-label="Watch reel: Back to basics">
-            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy">
+            <img class="emblem reel-card__emblem" src="assets/img/brand/emblem-96.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
             <span class="reel-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>
             <span class="reel-card__foot"><span class="reel-card__label">Back to basics</span><span class="reel-card__meta"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram reel</span></span>
           </a>
@@ -714,7 +761,7 @@
     <div class="container life__foot">
       <!-- Instagram URL comes from js/config.js (INSTAGRAM_URL) -->
       <div class="ig-row">
-        <img class="emblem emblem--avatar" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy">
+        <img class="emblem emblem--avatar" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy" decoding="async">
         <a class="btn btn--ghost" href="https://www.instagram.com/bodyfid_fitness__center/" data-link="instagram" target="_blank" rel="noopener noreferrer" data-fx="magnet">
           <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
           Follow us on Instagram
@@ -833,7 +880,7 @@
         <text><textPath href="#footer-badge-path" textLength="800" lengthAdjust="spacing">BODYFID FITNESS CENTER <tspan class="footer-badge__dot">•</tspan> RAIPUR <tspan class="footer-badge__dot">•</tspan> SINCE 2019 <tspan class="footer-badge__dot">•</tspan> </textPath></text>
       </svg>
       <span class="footer-badge__line" aria-hidden="true"></span>
-      <img class="footer-badge__emblem" src="assets/img/brand/emblem-192.webp" srcset="assets/img/brand/emblem-192.webp 192w, assets/img/brand/emblem.png 800w" sizes="176px" alt="BODYFID Fitness Center emblem" width="176" height="176" loading="lazy" decoding="async">
+      <img class="footer-badge__emblem" src="assets/img/brand/emblem-192.webp" srcset="assets/img/brand/emblem-96.webp 96w, assets/img/brand/emblem-192.webp 192w" sizes="(max-width: 767px) 140px, 176px" alt="BODYFID Fitness Center emblem" width="176" height="176" loading="lazy" decoding="async">
     </div>
 
     <nav class="footer-badge__nav" aria-label="Footer">
@@ -873,10 +920,13 @@
       </a></li>
     </ul>
 
+    <p class="footer-badge__legal"><a class="footer-badge__legal-link" href="privacy.html">Privacy Policy</a><span class="footer-badge__sep" aria-hidden="true">·</span><a class="footer-badge__legal-link" href="terms.html">Terms of Use</a></p>
+
     <div class="footer-badge__bottom">
       <p>© <span data-year>2026</span> BODYFID Fitness Center, Raipur</p>
-      <p class="footer-badge__legal"><a class="footer-badge__legal-link" href="privacy.html">Privacy</a><a class="footer-badge__legal-link" href="terms.html">Terms</a></p>
       <p>Train hard. Stay kind.</p>
+      <!-- TODO: link to https://pratul.dev when live -->
+      <p>Designed &amp; developed by <span class="footer-badge__credit">pratul.dev</span></p>
     </div>
   </div>
 </footer>
@@ -893,16 +943,18 @@
 <!-- SHARED:FOOTER:END -->
 
 <!-- Brush system first (no dependencies) -->
-<script defer src="js/brush.js?v=202612161853"></script>
+<script defer src="js/brush.js?v=202612162312"></script>
 <!-- Libraries (Phase 2 effects use these). defer = run after the HTML is parsed, in order. -->
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<script defer src="js/vendor/gsap.min.js"></script>
+<script defer src="js/vendor/ScrollTrigger.min.js"></script>
+<script defer src="js/vendor/lenis.min.js"></script>
 <!-- Site scripts -->
-<script defer src="js/config.js?v=202612161853"></script>
-<script defer src="js/google.js?v=202612161853"></script>
-<script defer src="js/reels.js?v=202612161853"></script>
-<script defer src="js/animations.js?v=202612161853"></script>
-<script defer src="js/main.js?v=202612161853"></script>
+<script defer src="js/config.js?v=202612162312"></script>
+<script defer src="js/animations.js?v=202612162312"></script>
+<script defer src="js/main.js?v=202612162312"></script>
+<!-- Not needed for the first screen: js/main.js loads these when their section is about
+     600px away, or once the page has loaded and the browser is idle. -->
+<script type="text/late" data-src="js/google.js?v=202612162312" data-near="#testimonials"></script>
+<script type="text/late" data-src="js/reels.js?v=202612162312" data-near="#results, #life" data-done="bf:reels"></script>
 </body>
 </html>
