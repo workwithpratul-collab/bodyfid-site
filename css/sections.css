@@ -685,6 +685,14 @@
 .hero__logo { display: block; width: 220px; height: auto; margin-bottom: calc(var(--space-2) * -1); }
 @media (min-width: 1024px) { .hero__logo { width: 360px; } }
 
+/* Phones: no second logo, and one short line instead of the paragraph */
+.hero__lede-short { display: none; }
+@media (max-width: 767px) {
+  .hero__logo,
+  .hero__lede-full { display: none; }
+  .hero__lede-short { display: inline; }
+}
+
 /* ---- Programs: static fanned arc (desktop) / swipe row (phone, tablet) ----
    < 1024px: the shared .rail (scroll-snap, next card peeks, no arrows).
    ≥ 1024px: 4 cards in a fixed arc. Each card pivots on its bottom centre;
