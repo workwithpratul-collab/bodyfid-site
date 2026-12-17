@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Base URL: set by tools/set-domain.js -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/</loc><priority>1.0</priority></url>
-  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/programs.html</loc><priority>0.8</priority></url>
-  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/membership.html</loc><priority>0.8</priority></url>
-  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/trainers.html</loc><priority>0.7</priority></url>
-  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/about.html</loc><priority>0.7</priority></url>
-  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/join.html</loc><priority>0.8</priority></url>
-  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/privacy.html</loc><priority>0.3</priority></url>
-  <url><loc>https://workwithpratul-collab.github.io/bodyfid-site/terms.html</loc><priority>0.3</priority></url>
+  <url><loc>https://bodyfid.com/</loc><priority>1.0</priority></url>
+  <url><loc>https://bodyfid.com/programs</loc><priority>0.8</priority></url>
+  <url><loc>https://bodyfid.com/membership</loc><priority>0.8</priority></url>
+  <url><loc>https://bodyfid.com/trainers</loc><priority>0.7</priority></url>
+  <url><loc>https://bodyfid.com/about</loc><priority>0.7</priority></url>
+  <url><loc>https://bodyfid.com/join</loc><priority>0.8</priority></url>
+  <url><loc>https://bodyfid.com/privacy</loc><priority>0.3</priority></url>
+  <url><loc>https://bodyfid.com/terms</loc><priority>0.3</priority></url>
 </urlset>

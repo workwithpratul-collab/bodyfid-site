@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://workwithpratul-collab.github.io/bodyfid-site/sitemap.xml
+Sitemap: https://bodyfid.com/sitemap.xml
