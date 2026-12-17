@@ -56,10 +56,10 @@
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Site styles: order matters (tokens → base → components → sections) -->
-  <link rel="stylesheet" href="css/tokens.css?v=202612162312">
-  <link rel="stylesheet" href="css/base.css?v=202612162312">
-  <link rel="stylesheet" href="css/components.css?v=202612162312">
-  <link rel="stylesheet" href="css/sections.css?v=202612162312">
+  <link rel="stylesheet" href="css/tokens.css?v=202612171807">
+  <link rel="stylesheet" href="css/base.css?v=202612171807">
+  <link rel="stylesheet" href="css/components.css?v=202612171807">
+  <link rel="stylesheet" href="css/sections.css?v=202612171807">
 </head>
 <body>
 
@@ -225,22 +225,15 @@
         </div>
         <div class="visit__actions">
           <a href="tel:+917999877069" class="btn btn--primary" data-link="phone" data-fx="magnet"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> Call the gym</a>
-          <div class="ig-row">
-          <img class="emblem emblem--avatar" src="assets/img/brand/emblem-96.webp" alt="BODYFID Fitness Center" width="192" height="192" loading="lazy" decoding="async">
           <a class="btn btn--ghost" href="https://www.instagram.com/bodyfid_fitness__center/" data-link="instagram" target="_blank" rel="noopener noreferrer" data-fx="magnet"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Follow us on Instagram</a>
-        </div>
         </div>
       </div>
       <div class="visit__media">
         <div class="media-ph visit__photo" data-img="assets/img/facility-parking.jpg" role="img" aria-label="BODYFID sign on Anurag Tower, seen from the parking"><span class="media-ph__label" aria-hidden="true">Photo: BODYFID building</span></div>
         <figure class="visit__mapbox">
           <div class="map-embed visit__map" data-config="map">
-            <!-- Google Maps loads only after a click on "Show map" (js/main.js), from MAP_EMBED in js/config.js -->
-            <div class="map-ask">
-              <svg class="map-ask__pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-              <button class="btn btn--ghost btn--sm" type="button" data-map-show hidden>Show map</button>
-              <p class="map-ask__note">The map comes from Google, which may set its own cookies.</p>
-            </div>
+            <!-- js/main.js puts the Google map here (MAP_EMBED in js/config.js). This link stays if there is no map address or no JavaScript. -->
+            <a class="link map-fallback" href="https://www.google.com/maps?cid=8505108859074839149" data-link="map" target="_blank" rel="noopener noreferrer">See BODYFID on Google Maps</a>
           </div>
           <a class="btn btn--ghost btn--sm map-directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=21.2099786,81.6433198" data-link="directions" target="_blank" rel="noopener noreferrer"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> Get directions</a>
         </figure>
@@ -327,15 +320,15 @@
 <!-- SHARED:FOOTER:END -->
 
 <!-- Brush system first (no dependencies) -->
-<script defer src="js/brush.js?v=202612162312"></script>
+<script defer src="js/brush.js?v=202612171807"></script>
 <!-- Libraries (Phase 2 effects use these). defer = run after the HTML is parsed, in order. -->
 <script defer src="js/vendor/gsap.min.js"></script>
 <script defer src="js/vendor/ScrollTrigger.min.js"></script>
 <script defer src="js/vendor/lenis.min.js"></script>
 <!-- Site scripts -->
-<script defer src="js/config.js?v=202612162312"></script>
-<script defer src="js/animations.js?v=202612162312"></script>
-<script defer src="js/main.js?v=202612162312"></script>
-<script defer src="js/page-art.js?v=202612162312"></script>
+<script defer src="js/config.js?v=202612171807"></script>
+<script defer src="js/animations.js?v=202612171807"></script>
+<script defer src="js/main.js?v=202612171807"></script>
+<script defer src="js/page-art.js?v=202612171807"></script>
 </body>
 </html>

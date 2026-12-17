@@ -522,24 +522,28 @@
   }
 
   /* ------------------------------------------------------------------------
-     5b. Map: click to load. Google Maps is requested only after the visitor
-     presses "Show map" (privacy.html says so). The box keeps its size.
+     5b. Map: loads by itself when the visitor scrolls within 400px of it
+     (privacy.html says so). loading="lazy" alone is not enough: Chrome starts
+     1250px+ early, so on desktop before any scroll. The box keeps its size.
+     Without MAP_EMBED the Google Maps link in the HTML stays.
      ------------------------------------------------------------------------ */
   function initMap(el) {
-    var btn = el.querySelector("[data-map-show]");
-    if (!btn || !/^https:\/\//.test(CFG.MAP_EMBED || "")) return;
-    btn.hidden = false;                        // without JS there is no button, only "Get directions"
-    btn.addEventListener("click", function () {
-      var frame = document.createElement("iframe");
-      frame.title = "BODYFID Fitness Center on Google Maps";
-      frame.loading = "lazy";
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      frame.allowFullscreen = true;
-      frame.src = CFG.MAP_EMBED;
-      el.replaceChildren(frame);
-      el.classList.add("has-map");
-      frame.focus({ preventScroll: true });    // the button is gone: keep keyboard users here
-    });
+    if (!/^https:\/\//.test(CFG.MAP_EMBED || "")) return;
+    var frame = document.createElement("iframe");
+    frame.title = "BODYFID Fitness Center on Google Maps";
+    frame.loading = "lazy";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allowFullscreen = true;
+    frame.src = CFG.MAP_EMBED;
+    el.replaceChildren();                      // the link goes now, so it never flashes before the map
+    el.classList.add("has-map");
+    if (!("IntersectionObserver" in window)) { el.appendChild(frame); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
+      el.appendChild(frame);
+    }, { rootMargin: "400px 0px" });
+    io.observe(el);
   }
 
   /* ------------------------------------------------------------------------

@@ -495,7 +495,10 @@
 .visit__info .section-head { margin-bottom: 0; }
 .visit__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
 .visit__map { --ratio: 4 / 3; }
-@media (min-width: 1024px) { .visit__grid { grid-template-columns: 1fr 1.3fr; gap: var(--space-16); } }
+@media (min-width: 1024px) {
+  .visit__grid { grid-template-columns: 1fr 1.3fr; gap: var(--space-16); }
+  .visit__actions { margin-right: -96px; }  /* narrow desktops: both buttons stay on one line, below the photo and map */
+}
 
 /* ==== join.html: guided "Find your plan" form ============================== */
 .join__grid { display: grid; gap: var(--space-12); align-items: start; }
@@ -1186,6 +1189,7 @@ p.is-placeholder::before {
   filter: invert(.9) hue-rotate(180deg) grayscale(.3);
 }
 .map-directions { margin-top: var(--space-3); }
+@media (min-width: 1024px) { .map-directions { display: none; } }  /* phones and tablets only */
 .visit__mapbox { display: grid; align-content: start; justify-items: start; }
 .visit__mapbox .map-embed { width: 100%; }
 
@@ -1579,7 +1583,7 @@ p.is-placeholder::before {
 }
 
 /* ==== Launch round (2026-12-16) ===========================================
-   Consent checkbox, click-to-load map, privacy + terms text pages.
+   Consent checkbox, map fallback link, privacy + terms text pages.
    Existing tokens and parts only (choice mark, field error, link, h-card). */
 
 /* ---- Consent checkbox (join review step + free demo popup) -------------- */
@@ -1609,16 +1613,14 @@ p.is-placeholder::before {
 .demo-pop .consent .field-error { color: var(--white); }
 .demo-pop .consent .choice__input[aria-invalid="true"] + .choice__mark { box-shadow: inset 0 0 0 2px var(--white); }
 
-/* ---- Map placeholder: same box and corners as the map, loads on click --- */
-.map-ask {
+/* ---- Map box without a map (no MAP_EMBED or no JavaScript): just a link -- */
+.map-fallback {
   position: absolute; inset: 0;
-  display: grid; align-content: center; justify-items: center; gap: var(--space-4);
+  display: grid; place-content: center;
   padding: var(--space-4);
-  background: var(--graphite);
   text-align: center;
+  color: var(--white);                            /* on --surface: no red text (DESIGN.md) */
 }
-.map-ask__pin { width: 32px; height: 32px; color: var(--gray); }
-.map-ask__note { max-width: 28ch; font-size: var(--fs-sm); color: var(--gray); }
 
 /* ---- Privacy + terms: one readable column -------------------------------- */
 .legal { max-width: 70ch; font-size: var(--fs-base); color: var(--gray); }
