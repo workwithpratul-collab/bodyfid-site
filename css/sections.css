@@ -1366,7 +1366,15 @@ p.is-placeholder::before {
 .footer-badge__bottom p { margin: 0; }
 .footer-badge__bottom p:first-child { text-align: left; }
 .footer-badge__bottom p:last-child { text-align: right; }
-.footer-badge__credit { color: #F6F5F2; font-weight: 500; border-bottom: 1px solid #3A3C40; }
+.footer-badge__credit {
+  position: relative;
+  color: #F6F5F2;
+  font-weight: 500;
+  border-bottom: 1px solid #3A3C40;
+  transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+}
+.footer-badge__credit::after { content: ""; position: absolute; inset: -14px 0; }  /* 44px tap height, line unchanged */
+.footer-badge__credit:hover { color: #E06A71; border-bottom-color: #E06A71; }
 
 /* Privacy Policy · Terms of Use, right under the icons */
 .footer-badge__legal {
