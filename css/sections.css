@@ -1460,6 +1460,12 @@ p.is-placeholder::before {
   .footer-badge__bottom p:last-child { text-align: center; }
 }
 
+/* ---- 768–1219: the credit line would end under the floating WhatsApp button,
+   so the footer gets room to stop above it (not on join.html: no button) ---- */
+@media (min-width: 768px) and (max-width: 1219px) {
+  body:has(.wa-float) .footer-badge { padding-bottom: 104px; }
+}
+
 /* ---- Half-width page artworks (≥ 768) -----------------------------------
    The box is 2/3 of the screen wide (≈66vw) and pushed 25% of its width off
    its edge, so the visible part fills exactly half the screen. object-fit
